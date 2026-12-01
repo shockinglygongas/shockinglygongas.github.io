@@ -2,6 +2,21 @@
 
 import { useEffect, useId, useState } from 'react';
 import type { Feature } from '@/lib/games';
+import { SOCIALS } from '@/lib/site';
+
+function withLinks(text: string) {
+	return text.split(/(\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+		const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+		if (!match) return part;
+		const [, label, target] = match;
+		const url = SOCIALS.find((s) => s.label.toLowerCase() === target.toLowerCase())?.url ?? target;
+		return (
+			<a key={i} href={url} target="_blank" rel="noreferrer">
+				{label}
+			</a>
+		);
+	});
+}
 
 export interface Tab {
 	id: string;
@@ -36,19 +51,19 @@ export function SectionTabs({ tabs }: { tabs: Tab[] }) {
 	const renderContent = (section: Feature) => (
 		<>
 			{section.body?.map((para, j) => (
-				<p key={j}>{para}</p>
+				<p key={j}>{withLinks(para)}</p>
 			))}
 			{section.list?.length ? (
 				section.ordered ? (
 					<ol>
 						{section.list.map((item) => (
-							<li key={item}>{item}</li>
+							<li key={item}>{withLinks(item)}</li>
 						))}
 					</ol>
 				) : (
 					<ul>
 						{section.list.map((item) => (
-							<li key={item}>{item}</li>
+							<li key={item}>{withLinks(item)}</li>
 						))}
 					</ul>
 				)
