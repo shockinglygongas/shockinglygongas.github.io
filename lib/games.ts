@@ -84,7 +84,7 @@ export const GAMES: Game[] = [
 		tags: ['map changes', 'story changes', 'nuzlocke & casual friendly', 'high difficulty', 'enhancement'],
 		description: [
 			'In a nutshell, I changed the Storyline of Sapphire, while keeping the same nostalgic feel of it by keeping the same Gen 3 Mechanics and General Dex, as well as the Story beats remaining in a similar path, but expanded upon to make you feel as if it was your first time going through Hoenn once again. All maps, encounters, trainers, learnsets, and the general story are changed.',
-			'The specifics of what parts have been changed are all in the paragraphs below!',
+			'The specifics of what parts have been changed are all in the Features tab below!',
 		],
 		credits: [
 			{
@@ -110,7 +110,7 @@ export const GAMES: Game[] = [
 				body: ['Great question! It boils down to 3 Factors in my explanation and reason:'],
 				ordered: true,
 				list: [
-					"This is a Binary hack! It uses the tools gamefreak gave us. If you want a bigger explanation on why this makes adding the split more complicated or outside unbalanced, watch KingCradi's Video on it! It's very much the same explanation I'd give.",
+					"This is a Binary hack! It uses the tools gamefreak gave us. If you want a bigger explanation on why this makes adding the split more complicated or outside unbalanced, watch [KingCradi's Video](https://youtu.be/P75Yl6xKO6M) on it! It's very much the same explanation I'd give.",
 					'I wanted to keep the Generation 3 Ruby Sapphire feel intact. Same mechanics, basically the same game as base. I want to self myself from other rom hacks and most nowadays don\'t use these mechanics so I wanted to stay true to the source material!',
 					'Adding the split would mean I\'d need to add SEVERAL moves to compensate for the lack of Physical or special moves for most types, and since this is binary, I cannot simply "Add" moves. Instead, I updated ALL learnsets to make More physical leaning mons learn Physical moves, and Special mons learn more special moves! + The game is all balanced around the old mechanics! So no worries there.',
 				],
@@ -135,9 +135,8 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Where Can I Report A Bug?',
 				body: [
-					"Join Gongas' discord and post your bug in the #✧rs-bug-reports✧ .",
+					"Join [Gongas' discord](discord) and post your bug in the #✧rs-bug-reports✧ .",
 					"MAKE SURE TO READ THE CHANNEL RULES in the Bug channel's pinned messages.",
-					'You can find the link to said discord down below in this post.',
 				],
 			},
 			{
@@ -161,7 +160,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Are There Stat Changes?',
 				body: [
-					'Only the Royal Sapphire Starters (Slowbro Sneasler Qwilfish) And their evolution line had their stats changed to be more in line with each other and have an average instead of Overqwil having a way higher BST than Slowbro-Galar, for more information on these (7 Mons) that had their stats changed, just check the Pokemon Changes in the Royal Sapphire Main Hub sheet, linked down below.',
+					'Only the Royal Sapphire Starters (Slowbro Sneasler Qwilfish) And their evolution line had their stats changed to be more in line with each other and have an average instead of Overqwil having a way higher BST than Slowbro-Galar, for more information on these (7 Mons) that had their stats changed, just check the Pokemon Changes in the Documentation link at the top of the page.',
 				],
 			},
 			{
@@ -173,7 +172,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Where Can I Find Resources For X / Y?',
 				body: [
-					'The Links below have all the resources from the game. If you need anything else or are confused, join the discord and ask in #✧rs-casual✧ or #✧rs-nuzlockes✧, people there will help you out.',
+					'The Documentation, Calc and Lua Script links at the top of the page have all the resources from the game. If you need anything else or are confused, join the [discord](discord) and ask in #✧rs-casual✧ or #✧rs-nuzlockes✧, people there will help you out.',
 				],
 			},
 			{
@@ -185,7 +184,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Where Can I Find X or Y Pokémon?',
 				body: [
-					"Use the Encounter Sheet linked below! If you can't find something and take too long and are unsure if there's a pokemon missing or a wrong typo in the document, please report it in the Discord (which you can find the link to down below) and send it in #✧rs-bug-reports✧!",
+					"Use the Encounters sheet in the Documentation link at the top of the page! If you can't find something and take too long and are unsure if there's a pokemon missing or a wrong typo in the document, please report it in the [Discord](discord) and send it in #✧rs-bug-reports✧!",
 				],
 			},
 			{
@@ -198,7 +197,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'How Can I Support You?',
 				body: [
-					"Subscribe to my Youtube, Follow my Twitch, and join my discord! You can keep up to date on all my projects and stay up to date on all things royal sapphire as well as my nuzlocke or runs through the game or any other games, as I love to create In the scene. If you don't want to, that's okay too, but I hope you enjoy the game! :)",
+					"Subscribe to my [Youtube](youtube), Follow my [Twitch](twitch), and join my [discord](discord)! You can keep up to date on all my projects and stay up to date on all things royal sapphire as well as my nuzlocke or runs through the game or any other games, as I love to create In the scene. If you don't want to, that's okay too, but I hope you enjoy the game! :)",
 				],
 			},
 		],
@@ -206,7 +205,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Generation 3 Mechanics. (No Physical/Special Split, 1/16 2x Crits)',
 				body: [
-					"Royal Sapphire uses Full generation 3 mechanics, exact same as Ruby/Sapphire, so the AI is all Expert AI (same as a Gym Leader) For every trainer, Switch AI is the exact same, There's no Physical Special Split, No Fairy type, Critical Hits are 1/16 and 2x Damage. If you want to know why that is, Check the FAQ section below.",
+					"Royal Sapphire uses Full generation 3 mechanics, exact same as Ruby/Sapphire, so the AI is all Expert AI (same as a Gym Leader) For every trainer, Switch AI is the exact same, There's no Physical Special Split, No Fairy type, Critical Hits are 1/16 and 2x Damage. If you want to know why that is, check the FAQ tab.",
 				],
 			},
 			{
@@ -311,7 +310,7 @@ export const GAMES: Game[] = [
 			{
 				heading: 'Documentation',
 				body: [
-					"The game is fully documented in the links far below, with a calculator and lua script being included for easier playthroughs and actions such as Exporting to the Calculator, Pre-Status'ing a Pokemon, or Simply checking it's IVs. The documents include Trainers, Item locations, Learnsets, Encounters, Move Changes, Trick House, Post Game, Links to important Resources and Credits.",
+					"The game is fully documented in the Documentation, Calc and Lua Script links at the top of the page, with a calculator and lua script being included for easier playthroughs and actions such as Exporting to the Calculator, Pre-Status'ing a Pokemon, or Simply checking it's IVs. The documents include Trainers, Item locations, Learnsets, Encounters, Move Changes, Trick House, Post Game, Links to important Resources and Credits.",
 				],
 			},
 			{
