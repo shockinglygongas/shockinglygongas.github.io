@@ -27,9 +27,21 @@ declare global {
 	}
 }
 
+let started = false;
+
 export function RomPatcher({ gameId, title, patch }: { gameId: string; title: string; patch: Patch }) {
 	const start = useCallback(() => {
 		const container = document.getElementById('rom-patcher-container');
+		// already set up on this exact patcher, nothing to do
+		if (!container || container.dataset.started) return;
+		// rom patcher js can only be set up once per page load, so if we
+		// got here again with a new patcher (e.g. navigating back), reload
+		if (started) {
+			window.location.reload();
+			return;
+		}
+		started = true;
+		container.dataset.started = 'true';
 		try {
 			window.RomPatcherWeb?.initialize(
 				{
@@ -62,7 +74,7 @@ export function RomPatcher({ gameId, title, patch }: { gameId: string; title: st
 			<div id="rom-patcher-container">
 				<div className="rom-patcher-row margin-bottom" id="rom-patcher-row-file-rom">
 					<div className="text-right">
-						<label htmlFor="rom-patcher-input-file-rom">ROM file:</label>
+						<label htmlFor="rom-patcher-input-file-rom">Your ROM:</label>
 					</div>
 					<div className="rom-patcher-container-input">
 						<input type="file" id="rom-patcher-input-file-rom" className="empty" disabled />
@@ -98,7 +110,7 @@ export function RomPatcher({ gameId, title, patch }: { gameId: string; title: st
 
 				<div className="rom-patcher-row margin-bottom" id="rom-patcher-row-file-patch">
 					<div className="text-right">
-						<label htmlFor="rom-patcher-input-file-patch">Patch file:</label>
+						<label htmlFor="rom-patcher-input-file-patch">Patch:</label>
 					</div>
 					<div className="rom-patcher-container-input">
 						<select id="rom-patcher-select-patch" />
@@ -106,7 +118,7 @@ export function RomPatcher({ gameId, title, patch }: { gameId: string; title: st
 				</div>
 
 				<div className="rom-patcher-row margin-bottom" id="rom-patcher-row-patch-description">
-					<div className="text-right text-mono text-muted">Description:</div>
+					<div className="text-right text-muted">Details:</div>
 					<div className="text-truncate" id="rom-patcher-patch-description" />
 				</div>
 
