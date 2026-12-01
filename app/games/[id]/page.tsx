@@ -24,6 +24,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 		<>
 			<SiteHeader
 				current="/"
+				accent={game.accent}
 				brand={
 					game.logo ? (
 						<img className="game-logo" src={game.logo} alt={game.title} />
@@ -32,7 +33,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 					)
 				}
 			/>
-			<main className="panel">
+			<main className="panel" data-theme={game.id}>
 				{game.links?.length ? (
 					<nav className="game-nav">
 						{game.links.map((link) => (

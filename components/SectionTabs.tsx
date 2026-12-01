@@ -63,6 +63,7 @@ export function SectionTabs({ tabs }: { tabs: Tab[] }) {
 					<button
 						key={tab.id}
 						id={tabId(i)}
+						data-tab={tab.id}
 						type="button"
 						role="tab"
 						aria-selected={i === active}

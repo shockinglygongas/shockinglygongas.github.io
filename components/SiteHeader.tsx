@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 const LINKS = [
 	{ href: '/', label: 'HUB' },
@@ -7,9 +7,12 @@ const LINKS = [
 	{ href: '/credits', label: 'CREDITS' },
 ];
 
-export function SiteHeader({ current, brand }: { current: string; brand?: ReactNode }) {
+export function SiteHeader({ current, brand, accent }: { current: string; brand?: ReactNode; accent?: string }) {
 	return (
-		<header className="site-header panel">
+		<header
+			className={accent ? 'site-header panel has-accent' : 'site-header panel'}
+			style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
+		>
 			<Link className="site-mascot" href="/" aria-label="Hub">
 				<img src="/img/mascot.png" alt="" />
 			</Link>
