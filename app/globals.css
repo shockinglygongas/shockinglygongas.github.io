@@ -409,7 +409,7 @@ main h2::after {
 .tablist {
 	display: grid;
 	grid-auto-flow: column;
-	grid-auto-columns: 1fr;
+	grid-auto-columns: minmax(0, 1fr);
 	gap: 8px;
 	margin-bottom: 16px;
 }
@@ -670,7 +670,19 @@ main h2::after {
 
 	.site-nav a {
 		flex: 1;
+		min-width: 0;
+		padding: 8px;
 		text-align: center;
+	}
+
+	/* more room for the buttons on small phones */
+	.panel {
+		padding: 16px;
+	}
+
+	.tablist button {
+		padding: 8px;
+		font-size: 0.9em;
 	}
 
 	.emulators thead {
