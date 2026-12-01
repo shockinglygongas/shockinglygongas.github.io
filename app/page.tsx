@@ -15,7 +15,7 @@ export default function HubPage() {
 						<GameCard key={game.id} game={game} />
 					))}
 				</div>
-				<DownloadCount label="number of downloads" />
+				<DownloadCount label="Total number of downloads" />
 			</main>
 			<SiteFooter />
 		</>
