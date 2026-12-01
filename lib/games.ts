@@ -25,6 +25,7 @@ export interface GameLink {
 export interface Feature {
 	heading?: string;
 	body?: string[];
+	groups?: { intro: string; list: string[] }[];
 	list?: string[];
 	ordered?: boolean;
 }
@@ -211,12 +212,20 @@ export const GAMES: Game[] = [
 				heading: 'New Starter Selection, Regional Forms, Added/Unavailable Mons',
 				body: [
 					'The starters are now Hisui Sneasel, Hisui Qwilfish, and Galar Slowpoke! Its a Poison trio with Fighting/Dark/Psychic.',
-					'This upcoming list of pokemon have been changed to be their Regional Forms:',
-					'Voltorb; Electrode; Growlithe; Arcanine; Exeggutor; Sandshrew; Sandslash; Raichu; Slowpoke; Slowbro; Slowking; Sneasel; Qwilfish',
-					'This Upcoming list of pokemon have been added to the game:',
-					'Sneasler; Overqwil; Meltan; Melmetal',
-					'This Upcoming List of pokemon have been removed from the game:',
-					"Ditto; Farfetch'd; Smeargle; Chimecho",
+				],
+				groups: [
+					{
+						intro: 'This upcoming list of pokemon have been changed to be their Regional Forms:',
+						list: ['Voltorb, Electrode, Growlithe, Arcanine, Exeggutor, Sandshrew, Sandslash, Raichu, Slowpoke, Slowbro, Slowking, Sneasel, Qwilfish'],
+					},
+					{
+						intro: 'This Upcoming list of pokemon have been added to the game:',
+						list: ['Sneasler, Overqwil, Meltan, Melmetal'],
+					},
+					{
+						intro: 'This Upcoming List of pokemon have been removed from the game:',
+						list: ["Ditto, Farfetch'd, Smeargle, Chimecho"],
+					},
 				],
 			},
 			{

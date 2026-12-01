@@ -50,7 +50,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 				) : null}
 
 				<div className="rom-patcher">
-					<center><h2>Download</h2></center>
+					<h2>Download</h2>
 					<div className="patcher-columns">
 						<div className="patcher-notes">
 							<p>

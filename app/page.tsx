@@ -7,7 +7,7 @@ import { GAMES } from '@/lib/games';
 export default function HubPage() {
 	return (
 		<>
-			<SiteHeader current="/" accent="#3b1f73" />
+			<SiteHeader current="/" />
 			<main className="panel">
 				<h1>Select a game for more information</h1>
 				<div className="game-grid">
