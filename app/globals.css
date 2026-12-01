@@ -623,6 +623,15 @@ main h2::after {
 	height: 18px;
 }
 
+/* the pixel font sits high on mac, trim to the letters so it centres */
+.socials span,
+.site-nav a,
+.game-nav a,
+.tablist button,
+.carousel-controls button {
+	text-box: trim-both cap alphabetic;
+}
+
 @font-face {
 	font-family: 'Power Red and Green';
 	src: url('/fonts/pkmnfl.ttf') format('truetype');

@@ -284,6 +284,8 @@
 
 	background-color: var(--brand);
 	color: #fff;
+	/* centre the pixel font on mac too */
+	text-box: trim-both cap alphabetic;
 
 	transition: background-color .15s;
 

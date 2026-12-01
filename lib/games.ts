@@ -95,7 +95,7 @@ export const GAMES: Game[] = [
 			},
 			{
 				heading: 'Rebuild / Playtesting / Balancing / Feedback Team',
-				list: ['Drayano', 'Vylegon', 'Invoise', 'Buggford', 'Dreamie', 'Bagon', 'Llamarizzi', 'Vik', 'Ordeaux26', 'Damnittom', 'E Man', 'Luducolo'],
+				list: ['Drayano', 'Vylegon', 'Buggford', 'Dreamie', 'Bagon', 'Llamarizzi', 'Vik', 'Ordeaux26', 'Damnittom', 'E Man', 'Luducolo'],
 			},
 			{
 				heading: 'Spritework & Assets',
@@ -408,7 +408,18 @@ export const GAMES: Game[] = [
 		comingSoon: true,
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
-		screenshots: [],
+		screenshots: [
+			{ src: '/img/evergreen/screenshot-01.png' },
+			{ src: '/img/evergreen/screenshot-02.png' },
+			{ src: '/img/evergreen/screenshot-03.png' },
+			{ src: '/img/evergreen/screenshot-04.png' },
+			{ src: '/img/evergreen/screenshot-05.png' },
+			{ src: '/img/evergreen/screenshot-06.png' },
+			{ src: '/img/evergreen/screenshot-07.png' },
+			{ src: '/img/evergreen/screenshot-08.png' },
+			{ src: '/img/evergreen/screenshot-09.png' },
+			{ src: '/img/evergreen/screenshot-10.png' },
+		],
 		emulators: GBA_EMULATORS,
 		credits: [
 			{
@@ -429,7 +440,7 @@ export const GAMES: Game[] = [
 			},
 			{
 				heading: 'Tools / Resources',
-				list: ['haven', 'defa', 'HZLA', '7decibel', 'shucaberry'],
+				list: ['haven', 'defa', 'HZLA', '7decibel', 'shucaberry', 'TomFinn'],
 			},
 		],
 	},
