@@ -118,6 +118,9 @@ main h2::after {
 	flex: 1;
 	display: flex;
 	justify-content: center;
+	align-items: center;
+	/* same as the logo's max height so the header doesn't jump between pages */
+	min-height: 72px;
 }
 
 .site-nav {
