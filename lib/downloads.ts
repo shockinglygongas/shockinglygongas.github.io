@@ -29,13 +29,39 @@ function markCounted(gameId: string) {
 	}
 }
 
+// keep the counts for a few minutes so moving between pages doesn't refetch
+const CACHE_KEY = 'download-counts';
+const CACHE_MS = 5 * 60 * 1000;
+
+function readCache(): DownloadCounts | null {
+	try {
+		const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null');
+		if (cached && Date.now() - cached.time < CACHE_MS) return cached.counts;
+	} catch {
+		// ignore, just fetch
+	}
+	return null;
+}
+
+function writeCache(counts: DownloadCounts) {
+	try {
+		sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), counts }));
+	} catch {
+		// ignore
+	}
+}
+
 export const downloads = {
 	async getAll(): Promise<DownloadCounts> {
 		if (!SUPABASE_URL) throw new Error('downloads: no backend');
+		const cached = readCache();
+		if (cached) return cached;
 		const res = await fetch(`${SUPABASE_URL}/rest/v1/download_counts?select=game_id,count`, { headers: headers() });
 		if (!res.ok) throw new Error(`downloads: ${res.status}`);
 		const rows: { game_id: string; count: number }[] = await res.json();
-		return Object.fromEntries(rows.map((r) => [r.game_id, r.count]));
+		const counts = Object.fromEntries(rows.map((r) => [r.game_id, r.count]));
+		writeCache(counts);
+		return counts;
 	},
 
 	async increment(gameId: string): Promise<void> {
@@ -45,7 +71,14 @@ export const downloads = {
 			headers: headers(),
 			body: JSON.stringify({ p_game_id: gameId }),
 		});
-		if (res.ok) markCounted(gameId);
+		if (res.ok) {
+			markCounted(gameId);
+			try {
+				sessionStorage.removeItem(CACHE_KEY);
+			} catch {
+				// ignore
+			}
+		}
 	},
 };
 
