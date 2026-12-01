@@ -23,7 +23,7 @@ export function SiteHeader({
 				<img src="/img/mascot.png" alt="" />
 			</Link>
 			<div className="site-brand">
-				{brand ?? <div className="slot" style={{ minWidth: 240 }}>website logoy</div>}
+				{brand ?? <img className="game-logo" src="/img/site-logo.png" alt="ShockinglyGongas" />}
 			</div>
 			<nav className="site-nav">
 				{LINKS.map((link) => (
