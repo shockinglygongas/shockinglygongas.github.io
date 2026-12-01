@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { DownloadCount } from '@/components/DownloadCount';
 import { RomPatcher } from '@/components/RomPatcher';
+import { PatchDownloadLink } from '@/components/PatchDownloadLink';
 import { Carousel } from '@/components/Carousel';
 import { SectionTabs } from '@/components/SectionTabs';
 import { VISIBLE_GAMES, getGame } from '@/lib/games';
@@ -60,9 +61,9 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 								<li>
 									Download the{' '}
 									{game.patch ? (
-										<a href={game.patch.file} download>
+										<PatchDownloadLink gameId={game.id} href={game.patch.file}>
 											{game.title} patch file
-										</a>
+										</PatchDownloadLink>
 									) : (
 										<>{game.title} patch file</>
 									)}
@@ -88,7 +89,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 							)}
 						</div>
 					</div>
-					<DownloadCount gameId={game.id} label="number of downloads" />
+					<DownloadCount gameId={game.id} label="Number of downloads" />
 				</div>
 
 				<div className="game-detail">
