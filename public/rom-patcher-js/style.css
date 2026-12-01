@@ -274,6 +274,7 @@
 
 	background-color: var(--brand);
 	color: #fff;
+	text-box: trim-both cap alphabetic;
 
 	transition: background-color .15s;
 
