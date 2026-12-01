@@ -54,6 +54,16 @@ export function SectionTabs({ tabs }: { tabs: Tab[] }) {
 			{section.body?.map((para, j) => (
 				<p key={j}>{withLinks(para)}</p>
 			))}
+			{section.groups?.map((group) => (
+				<div key={group.intro} className="feature-group">
+					<p>{withLinks(group.intro)}</p>
+					<ul>
+						{group.list.map((item) => (
+							<li key={item}>{withLinks(item)}</li>
+						))}
+					</ul>
+				</div>
+			))}
 			{section.list?.length ? (
 				section.ordered ? (
 					<ol>

@@ -7,12 +7,18 @@ const LINKS = [
 	{ href: '/credits', label: 'CREDITS' },
 ];
 
-export function SiteHeader({ current, brand, accent }: { current: string; brand?: ReactNode; accent?: string }) {
+// default header colour is the hub purple, game pages pass their own
+export function SiteHeader({
+	current,
+	brand,
+	accent = '#3b1f73',
+}: {
+	current: string;
+	brand?: ReactNode;
+	accent?: string;
+}) {
 	return (
-		<header
-			className={accent ? 'site-header panel has-accent' : 'site-header panel'}
-			style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
-		>
+		<header className="site-header panel" style={{ '--accent': accent } as CSSProperties}>
 			<Link className="site-mascot" href="/" aria-label="Hub">
 				<img src="/img/mascot.png" alt="" />
 			</Link>

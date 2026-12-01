@@ -4,6 +4,7 @@
 	--surface: #171a22;
 	--surface-2: #1f232d;
 	--ink: #e6e9f0;
+	--ink-soft: #c5cbd8;
 	--muted: #8a93a6;
 	--line: #2a2f3b;
 	--brand: #9b6dff;
@@ -41,8 +42,41 @@ a {
 }
 
 h1 {
-	margin: 0 0 16px;
+	margin: 0 0 24px;
 	font-size: 1.5rem;
+}
+
+/* section headings: divider with a short accent bar */
+main h2 {
+	position: relative;
+	margin: 32px 0 16px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--line);
+	font-size: 1.2rem;
+}
+
+main h2::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 48px;
+	height: 2px;
+	background: var(--brand);
+}
+
+.rom-patcher h2,
+.game-detail h2 {
+	margin-top: 0;
+}
+
+.rom-patcher h2 {
+	text-align: center;
+}
+
+.rom-patcher h2::after {
+	left: 50%;
+	transform: translateX(-50%);
 }
 
 /* text links: tinted text with an accent underline */
@@ -63,7 +97,7 @@ h1 {
 .panel {
 	border: 1px solid var(--line);
 	background: var(--surface);
-	padding: 20px;
+	padding: 24px;
 }
 
 .site-header {
@@ -74,8 +108,8 @@ h1 {
 	margin-bottom: 16px;
 }
 
-/* game pages: header matches the game's hub card */
-.site-header.has-accent {
+/* header matches the hub card colour (purple, or the game's colour) */
+.site-header {
 	border-color: var(--accent);
 	background: linear-gradient(160deg, var(--accent), #0b0c10);
 }
@@ -103,14 +137,10 @@ h1 {
 .site-nav a {
 	border: 1px solid var(--line);
 	background: var(--surface-2);
-	padding: 8px 12px;
+	padding: 8px 16px;
 	text-decoration: none;
 	text-align: center;
 	transition: border-color 0.15s, background 0.15s;
-}
-
-.site-nav a {
-	padding: 6px 14px;
 }
 
 .game-nav a:hover,
@@ -224,14 +254,14 @@ h1 {
 	background: var(--surface-2);
 	color: inherit;
 	font: inherit;
-	padding: 2px 12px;
+	padding: 4px 16px;
 	cursor: pointer;
 }
 
 .carousel-thumbs {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-	gap: 6px;
+	gap: 8px;
 	margin-top: 8px;
 }
 
@@ -275,7 +305,7 @@ h1 {
 	overflow: hidden;
 	border: 1px solid var(--accent, var(--line));
 	transition: transform 0.15s, filter 0.15s;
-	padding: 28px 20px;
+	padding: 32px 24px;
 	min-height: 160px;
 	text-decoration: none;
 	background: linear-gradient(160deg, var(--accent), #0b0c10);
@@ -353,6 +383,7 @@ h1 {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 24px;
+	margin-top: 32px;
 }
 
 .tag-grid {
@@ -367,12 +398,12 @@ h1 {
 .tag-grid li {
 	background: var(--brand-soft);
 	color: var(--brand-text);
-	padding: 4px 12px;
+	padding: 4px 8px;
 	font-size: 13px;
 }
 
 .tabs {
-	margin-top: 24px;
+	margin-top: 32px;
 }
 
 .tablist {
@@ -388,7 +419,7 @@ h1 {
 	background: var(--surface-2);
 	color: inherit;
 	font: inherit;
-	padding: 8px 12px;
+	padding: 8px 16px;
 	cursor: pointer;
 }
 
@@ -411,10 +442,21 @@ h1 {
 	color: #fff;
 }
 
+/* tab content */
+.tabs [role='tabpanel'] {
+	border: 1px solid var(--line);
+	background: var(--surface-2);
+	padding: 24px;
+}
+
 .tabs article {
 	border-top: 1px solid var(--line);
-	padding-top: 12px;
-	margin-top: 12px;
+	padding-top: 24px;
+	margin-top: 24px;
+	color: var(--ink-soft);
+	line-height: 1.4;
+	letter-spacing: 0.02em;
+	word-spacing: 0.1em;
 }
 
 .tabs article:first-child {
@@ -425,21 +467,51 @@ h1 {
 
 .tabs h3 {
 	margin: 0 0 8px;
-	font-size: 1rem;
+	color: var(--brand-text);
+	font-size: 1.1rem;
+	line-height: 1.3;
 }
 
 .tabs p {
-	margin: 0 0 8px;
+	margin: 0 0 16px;
 }
 
 .tabs ul,
 .tabs ol {
-	margin: 0;
-	padding-left: 20px;
+	margin: 0 0 16px;
+	padding-left: 24px;
+}
+
+.tabs p:last-child,
+.tabs ul:last-child,
+.tabs ol:last-child {
+	margin-bottom: 0;
 }
 
 .tabs li {
-	margin-bottom: 6px;
+	margin-bottom: 8px;
+	padding-left: 4px;
+}
+
+.tabs li:last-child {
+	margin-bottom: 0;
+}
+
+.tabs li::marker {
+	color: var(--brand);
+}
+
+.feature-group {
+	margin-bottom: 16px;
+}
+
+.feature-group:last-child {
+	margin-bottom: 0;
+}
+
+.tabs .feature-group p {
+	margin-bottom: 4px;
+	color: var(--ink);
 }
 
 .emulators {
@@ -454,7 +526,7 @@ h1 {
 .emulators th,
 .emulators td {
 	border-left: 1px solid var(--line);
-	padding: 12px 16px;
+	padding: 16px;
 	text-align: left;
 	vertical-align: top;
 }
@@ -480,7 +552,7 @@ h1 {
 .emulators li a {
 	display: block;
 	margin: 0 -8px;
-	padding: 6px 8px;
+	padding: 4px 8px;
 	transition: background 0.15s;
 }
 
@@ -489,14 +561,22 @@ h1 {
 }
 
 .counter {
-	text-align: center;
 	margin: 24px 0 0;
+	text-align: center;
 	color: var(--muted);
+	font-size: 0.85em;
+	letter-spacing: 0.05em;
 }
 
 .counter strong {
-	color: var(--ink);
-	font-size: 1.4em;
+	color: var(--brand-text);
+	font-size: 2.4em;
+	line-height: 1.2;
+}
+
+.rom-patcher .counter {
+	padding-top: 16px;
+	border-top: 1px solid var(--line);
 }
 
 .site-footer {
@@ -505,7 +585,7 @@ h1 {
 }
 
 .site-footer h2 {
-	margin: 0 0 12px;
+	margin: 0 0 16px;
 	color: var(--muted);
 	font-size: 0.9rem;
 	letter-spacing: 0.08em;
@@ -528,7 +608,7 @@ h1 {
 	gap: 8px;
 	border: 1px solid var(--line);
 	background: var(--surface-2);
-	padding: 10px 12px;
+	padding: 8px 16px;
 	text-decoration: none;
 	transition: border-color 0.15s, background 0.15s;
 }
@@ -613,7 +693,7 @@ h1 {
 .rom-patcher {
 	border: 1px solid var(--line);
 	background: var(--surface-2);
-	padding: 20px;
+	padding: 24px;
 	margin-top: 24px;
 }
 
@@ -641,10 +721,12 @@ h1 {
 .patcher-notes {
 	color: var(--muted);
 	font-size: 0.85em;
+	line-height: 1.4;
+	letter-spacing: 0.02em;
 }
 
 .patcher-notes p {
-	margin: 0 0 12px;
+	margin: 0 0 16px;
 }
 
 .patcher-notes h3 {
@@ -659,11 +741,18 @@ h1 {
 }
 
 .patcher-notes li {
-	margin-bottom: 6px;
+	margin-bottom: 8px;
 }
 
 .tabs summary {
 	cursor: pointer;
+}
+
+.tabs summary::marker {
+	color: var(--brand);
+}
+
+.tabs details[open] summary {
 	margin-bottom: 8px;
 }
 
