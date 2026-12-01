@@ -133,15 +133,15 @@
 	font-family: inherit;
 	font-size: 100%;
 	outline: none;
-	border: 2px solid var(--line);
-	background-color: transparent;
+	border: 1px solid var(--line);
+	background-color: var(--surface);
 	color: inherit;
 }
 
 #rom-patcher-container input[type=file]:focus:not(:disabled),
 #rom-patcher-container select:focus:not(:disabled),
 #rom-patcher-container input[type=checkbox]:focus:not(:disabled) {
-	outline: 2px solid var(--line);
+	outline: 2px solid var(--brand);
 	outline-offset: 2px;
 }
 
@@ -246,7 +246,7 @@
 	display: inline-block;
 	vertical-align: middle;
 	position: relative;
-	border: 2px solid var(--line);
+	border: 2px solid var(--brand);
 
 	background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuMiIgZmlsbD0ibm9uZSIgZD0iTSAxLjE5LDcuMTAgNi4wNywxMi4wNiAxNC44OCwzLjMyIi8+PC9zdmc+');
 	background-repeat: no-repeat;
@@ -260,7 +260,7 @@
 }
 
 #rom-patcher-container input[type=checkbox]:checked {
-	background-color: var(--muted);
+	background-color: var(--brand);
 	background-size: 12px;
 }
 
@@ -277,13 +277,13 @@
 	font-family: inherit;
 	font-size: 100%;
 	min-width: 120px;
-	border: 2px solid var(--line);
+	border: 0;
 
 	padding: 10px 20px;
 	margin: 0 5px;
 
-	background-color: transparent;
-	color: inherit;
+	background-color: var(--brand);
+	color: #fff;
 
 	transition: background-color .15s;
 
@@ -300,8 +300,7 @@
 }
 
 #rom-patcher-container button:not(:disabled):hover {
-	background-color: var(--line);
-	color: var(--bg);
+	filter: brightness(1.15);
 }
 
 #rom-patcher-container button:not(:disabled):active {
@@ -341,7 +340,7 @@
 
 #patch-builder-button-create .rom-patcher-spinner:before,
 #rom-patcher-button-apply .rom-patcher-spinner:before {
-	background-color: var(--ink);
+	background-color: #fff;
 }
 
 
@@ -409,11 +408,11 @@
 	min-width: 420px;
 	vertical-align: middle;
 	margin: auto;
-	background-color: var(--bg);
+	background-color: var(--surface);
 	color: var(--muted);
 	box-sizing: border-box;
 	padding: 20px;
-	border: 2px solid var(--line);
+	border: 1px solid var(--line);
 /*
 	transition: overlay 0.35s allow-discrete, display 0.35s allow-discrete, opacity 0.35s;
 	opacity: 0;
@@ -448,9 +447,9 @@
 }
 
 #rom-patcher-dialog-zip-file-list li:hover {
-	background-color: var(--line);
+	background-color: var(--brand);
 	cursor: pointer;
-	color: var(--bg);
+	color: #fff;
 }
 
 

@@ -1,9 +1,23 @@
 :root {
 	color-scheme: dark;
-	--ink: #e8e8e8;
-	--line: #e8e8e8;
-	--muted: #8d8d8d;
-	--bg: #15161a;
+	--bg: #0f1117;
+	--surface: #171a22;
+	--surface-2: #1f232d;
+	--ink: #e6e9f0;
+	--muted: #8a93a6;
+	--line: #2a2f3b;
+	--brand: #9b6dff;
+	--brand-soft: rgba(155, 109, 255, 0.15);
+	--brand-text: #d6c6ff;
+	--glow: #24183f;
+}
+
+/* game pages get their own colour */
+:root:has([data-theme='royal-sapphire']) {
+	--brand: #5b7cfa;
+	--brand-soft: rgba(91, 124, 250, 0.15);
+	--brand-text: #b9c7ff;
+	--glow: #1a2140;
 }
 
 * {
@@ -13,14 +27,27 @@
 body {
 	margin: 0;
 	padding: 16px;
-	background: var(--bg);
+	background: radial-gradient(1200px 600px at 50% -200px, var(--glow), transparent), var(--bg);
+	background-attachment: fixed;
 	color: var(--ink);
 	font-family: 'Power Red and Green', sans-serif;
 	font-size: 18px;
+	line-height: 1.4;
+	min-height: 100vh;
 }
 
 a {
 	color: inherit;
+}
+
+h1 {
+	margin: 0 0 16px;
+	font-size: 1.5rem;
+}
+
+.patcher-notes a,
+.tabs a {
+	color: var(--brand);
 }
 
 .shell {
@@ -29,8 +56,9 @@ a {
 }
 
 .panel {
-	border: 3px solid var(--line);
-	padding: 16px;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	padding: 20px;
 }
 
 .site-header {
@@ -38,7 +66,13 @@ a {
 	align-items: center;
 	gap: 16px;
 	flex-wrap: wrap;
-	margin-bottom: 12px;
+	margin-bottom: 16px;
+}
+
+/* game pages: header matches the game's hub card */
+.site-header.has-accent {
+	border-color: var(--accent);
+	background: linear-gradient(160deg, var(--accent), #0b0c10);
 }
 
 .site-brand {
@@ -60,27 +94,35 @@ a {
 	margin-bottom: 16px;
 }
 
-.game-nav a {
-	border: 2px solid var(--line);
+.game-nav a,
+.site-nav a {
+	border: 1px solid var(--line);
+	background: var(--surface-2);
 	padding: 8px 12px;
 	text-decoration: none;
 	text-align: center;
+	transition: border-color 0.15s, background 0.15s;
 }
 
 .site-nav a {
-	border: 2px solid var(--line);
-	padding: 4px 12px;
-	text-decoration: none;
+	padding: 6px 14px;
+}
+
+.game-nav a:hover,
+.site-nav a:hover {
+	border-color: var(--brand);
 }
 
 .site-nav a[aria-current='page'] {
-	font-weight: 700;
+	background: var(--brand);
+	border-color: var(--brand);
+	color: #fff;
 }
 
 .slot {
 	display: grid;
 	place-items: center;
-	border: 1px dashed var(--muted);
+	border: 1px dashed var(--line);
 	color: var(--muted);
 	font-size: 12px;
 	min-height: 48px;
@@ -102,6 +144,7 @@ a {
 
 .game-logo {
 	max-height: 72px;
+	max-width: min(300px, 100%);
 	width: auto;
 }
 
@@ -127,12 +170,12 @@ a {
 }
 
 .carousel:focus-visible {
-	outline: 2px solid var(--line);
+	outline: 2px solid var(--brand);
 	outline-offset: 4px;
 }
 
 .carousel-frame {
-	border: 2px solid var(--line);
+	border: 1px solid var(--line);
 	background: #000;
 	aspect-ratio: 3 / 2;
 	display: grid;
@@ -172,8 +215,8 @@ a {
 }
 
 .carousel-controls button {
-	border: 2px solid var(--line);
-	background: none;
+	border: 1px solid var(--line);
+	background: var(--surface-2);
 	color: inherit;
 	font: inherit;
 	padding: 2px 12px;
@@ -191,6 +234,7 @@ a {
 	position: relative;
 	padding: 0;
 	border: 2px solid transparent;
+	overflow: hidden;
 	background: none;
 	cursor: pointer;
 	line-height: 0;
@@ -202,7 +246,7 @@ a {
 }
 
 .carousel-thumbs button.is-active {
-	border-color: var(--line);
+	border-color: var(--brand);
 	opacity: 1;
 }
 
@@ -224,8 +268,8 @@ a {
 	display: grid;
 	place-items: center;
 	overflow: hidden;
-	border: 2px solid var(--accent, var(--line));
-	border-radius: 12px;
+	border: 1px solid var(--accent, var(--line));
+	transition: transform 0.15s, filter 0.15s;
 	padding: 28px 20px;
 	min-height: 160px;
 	text-decoration: none;
@@ -233,7 +277,8 @@ a {
 }
 
 .game-card:hover:not([data-status='coming-soon']) {
-	filter: brightness(1.2);
+	filter: brightness(1.15);
+	transform: translateY(-2px);
 }
 
 .game-card>* {
@@ -289,7 +334,7 @@ a {
 }
 
 .game-card[data-status='unrevealed'] {
-	border: 2px dashed var(--muted);
+	border: 1px dashed var(--line);
 	background: none;
 	color: var(--muted);
 }
@@ -315,8 +360,9 @@ a {
 }
 
 .tag-grid li {
-	border: 1px solid var(--line);
-	padding: 4px 8px;
+	background: var(--brand-soft);
+	color: var(--brand-text);
+	padding: 4px 12px;
 	font-size: 13px;
 }
 
@@ -333,22 +379,35 @@ a {
 }
 
 .tablist button {
-	border: 2px solid var(--line);
-	background: none;
+	border: 1px solid var(--line);
+	background: var(--surface-2);
 	color: inherit;
 	font: inherit;
 	padding: 8px 12px;
 	cursor: pointer;
 }
 
+/* game coloured tabs (credits page) */
+.tablist button[data-tab='royal-sapphire'] {
+	--brand: #5b7cfa;
+}
+
+.tablist button[data-tab='evergreen'] {
+	--brand: #3fae6a;
+}
+
+.tablist button:hover {
+	border-color: var(--brand);
+}
+
 .tablist button.is-active {
-	background: var(--line);
-	color: var(--bg);
-	font-weight: 700;
+	background: var(--brand);
+	border-color: var(--brand);
+	color: #fff;
 }
 
 .tabs article {
-	border-top: 1px solid var(--muted);
+	border-top: 1px solid var(--line);
 	padding-top: 12px;
 	margin-top: 12px;
 }
@@ -387,10 +446,14 @@ a {
 
 .emulators th,
 .emulators td {
-	border: 2px solid var(--line);
+	border: 1px solid var(--line);
 	padding: 8px;
 	text-align: left;
 	vertical-align: top;
+}
+
+.emulators th {
+	background: var(--surface-2);
 }
 
 .emulators ul {
@@ -400,16 +463,23 @@ a {
 
 .counter {
 	text-align: center;
-	margin: 24px 0;
+	margin: 24px 0 0;
+	color: var(--muted);
+}
+
+.counter strong {
+	color: var(--ink);
+	font-size: 1.4em;
 }
 
 .site-footer {
-	margin-top: 12px;
+	margin-top: 16px;
 	text-align: center;
 }
 
 .site-footer h2 {
 	margin: 0 0 12px;
+	color: var(--muted);
 	font-size: 0.9rem;
 	letter-spacing: 0.08em;
 }
@@ -429,14 +499,16 @@ a {
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	border: 2px solid var(--line);
+	border: 1px solid var(--line);
+	background: var(--surface-2);
 	padding: 10px 12px;
 	text-decoration: none;
+	transition: border-color 0.15s, background 0.15s;
 }
 
 .socials a:hover {
-	background: var(--line);
-	color: var(--bg);
+	border-color: var(--brand);
+	background: var(--brand-soft);
 }
 
 .socials svg {
@@ -510,8 +582,9 @@ a {
 }
 
 .rom-patcher {
-	border: 2px solid var(--line);
-	padding: 16px;
+	border: 1px solid var(--line);
+	background: var(--surface-2);
+	padding: 20px;
 	margin-top: 24px;
 }
 
