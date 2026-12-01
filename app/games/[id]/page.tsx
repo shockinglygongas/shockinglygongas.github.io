@@ -49,11 +49,45 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 
 				<div className="rom-patcher">
 					<center><h2>Download</h2></center>
-					{game.patch ? (
-						<RomPatcher gameId={game.id} title={game.title} patch={game.patch} />
-					) : (
-						<div className="slot" style={{ minHeight: 160, marginTop: 24 }}>todo: need BPS</div>
-					)}
+					<div className="patcher-columns">
+						<div className="patcher-notes">
+							<p>
+								Select your clean, unmodified copy of {game.baseRom ?? 'the original game'} and the site
+								will apply the {game.title} patch and download the finished game for you.
+							</p>
+							<h3>Patching manually</h3>
+							<ol>
+								<li>
+									Download the{' '}
+									{game.patch ? (
+										<a href={game.patch.file} download>
+											{game.title} patch file
+										</a>
+									) : (
+										<>{game.title} patch file</>
+									)}
+									.
+								</li>
+								<li>
+									Open{' '}
+									<a href="https://www.marcrobledo.com/RomPatcher.js/" target="_blank" rel="noreferrer">
+										ROM Patcher JS
+									</a>{' '}
+									in your browser.
+								</li>
+								<li>Choose your clean {game.baseRom ?? 'original game'} ROM in the ROM file field.</li>
+								<li>Choose the {game.title} patch file you downloaded in the Patch file field.</li>
+								<li>Select Apply patch, then save the finished game.</li>
+							</ol>
+						</div>
+						<div>
+							{game.patch ? (
+								<RomPatcher gameId={game.id} title={game.title} patch={game.patch} />
+							) : (
+								<div className="slot" style={{ minHeight: 160 }}>todo: need BPS</div>
+							)}
+						</div>
+					</div>
 					<DownloadCount gameId={game.id} label="number of downloads" />
 				</div>
 

@@ -12,8 +12,12 @@
 }
 
 #rom-patcher-container .text-mono {
-	font-family: monospace;
-	font-size: 12px;
+	font-family: inherit;
+}
+
+#rom-patcher-container #rom-patcher-rom-info,
+#rom-patcher-container #rom-patcher-row-patch-requirements {
+	display: none !important;
 }
 
 #rom-patcher-container .text-muted {
