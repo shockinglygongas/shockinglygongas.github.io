@@ -301,6 +301,14 @@ main h2::after {
 	gap: 16px;
 }
 
+/* each slot spans two shared rows: cards on top (so they all match height), captions under */
+.game-slot {
+	display: grid;
+	grid-row: span 2;
+	grid-template-rows: subgrid;
+	row-gap: 8px;
+}
+
 .game-card {
 	position: relative;
 	display: grid;
@@ -397,20 +405,20 @@ main h2::after {
 @keyframes star-fly {
 	from {
 		left: 110%;
-		top: 30%;
+		top: 40%;
 		opacity: 1;
 	}
 
 	30% {
 		left: -10%;
-		top: 60%;
+		top: 62%;
 		opacity: 1;
 	}
 
 	31%,
 	to {
 		left: -10%;
-		top: 60%;
+		top: 62%;
 		opacity: 0;
 	}
 }
@@ -502,12 +510,15 @@ main h2::after {
 .logo-twinkles {
 	display: grid;
 	place-items: center;
-	max-width: 85%;
+	/* same size the bare cover image gets (85% of the card, never past its natural 864px) */
+	width: 85%;
+	max-width: 864px;
 }
 
 .logo-twinkles .game-cover {
 	position: relative;
 	z-index: 1;
+	width: 100%;
 	max-width: 100%;
 }
 
@@ -617,7 +628,8 @@ main h2::after {
 }
 
 .coming-soon {
-	margin: 8px 0 0;
+	margin: 0;
+	text-align: center;
 	font-weight: 700;
 	font-style: italic;
 }

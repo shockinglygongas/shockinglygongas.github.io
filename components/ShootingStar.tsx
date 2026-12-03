@@ -7,11 +7,12 @@ import type { CSSProperties, ReactNode } from 'react';
 
 const TRAVEL = 1.2; // star travel time, keep in sync with star-fly
 
-// trail sparkles: t = 0..1 along the star's path, with a fixed vertical scatter
+// trail sparkles: t = 0..1 along the star's path (40% -> 62% down the card, keep in sync with star-fly),
+// with a fixed vertical scatter
 const JITTER = [0, -6, 4, -3, 7, -5, 2, -8, 5, -2, 6, -4, 3, -7, 1, 5, -6, 4, -1, 7, -3, 2, -5, 6];
 const TRAIL = JITTER.map((jitter, i) => {
 	const t = (i + 0.5) / JITTER.length;
-	return { left: 110 - 120 * t, top: 30 + 30 * t + jitter, delay: t * TRAVEL };
+	return { left: 110 - 120 * t, top: 40 + 22 * t + jitter, delay: t * TRAVEL };
 });
 
 // logo twinkles: % of the cover image (the logo text spans roughly 18-83% x, 38-61% y).
