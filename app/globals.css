@@ -344,21 +344,61 @@ main h2::after {
 	display: block;
 }
 
+/* --s = screen px per sprite pixel (set per bubble in Bubbles.tsx) */
 .bubble {
 	position: absolute;
-	bottom: -40px;
-	animation: bubble-rise 3s ease-in infinite;
+	bottom: -64px;
+	display: flex;
+	flex-direction: column;
+	width: calc(var(--s) * 32);
+	/* centre on its left % */
+	margin-left: calc(var(--s) * -16);
+	opacity: 0.9;
+	/* rise on a 2px grid instead of gliding */
+	animation: bubble-rise 4.2s steps(200) infinite;
+}
+
+.bubble-strip {
+	height: calc(var(--s) * 2);
+	background: url('/img/bubble.png') no-repeat 0 calc(var(--s) * -2 * var(--row)) / calc(var(--s) * 32);
+	image-rendering: pixelated;
+	/* each strip sways a bit behind the one above it, so a wave rolls through */
+	animation: bubble-wave 0.8s infinite;
+	animation-delay: calc(var(--row) * -0.06s);
 }
 
 @keyframes bubble-rise {
 	from {
 		transform: translateY(0);
-		opacity: 0.9;
 	}
 
+	/* far enough to clear the top of the card, so no fade is needed */
 	to {
-		transform: translateY(-280px);
-		opacity: 0;
+		transform: translateY(-400px);
+	}
+}
+
+/* whole sprite-pixel jumps, no in-between */
+@keyframes bubble-wave {
+	0%,
+	100% {
+		transform: translateX(0);
+		animation-timing-function: steps(1, end);
+	}
+
+	25% {
+		transform: translateX(var(--s));
+		animation-timing-function: steps(1, end);
+	}
+
+	50% {
+		transform: translateX(0);
+		animation-timing-function: steps(1, end);
+	}
+
+	75% {
+		transform: translateX(calc(var(--s) * -1));
+		animation-timing-function: steps(1, end);
 	}
 }
 
