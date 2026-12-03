@@ -5,7 +5,7 @@ const TRAVEL = 1.2;
 const JITTER = [0, -6, 4, -3, 7, -5, 2, -8, 5, -2, 6, -4, 3, -7, 1, 5, -6, 4, -1, 7, -3, 2, -5, 6];
 const TRAIL = JITTER.map((jitter, i) => {
 	const t = (i + 0.5) / JITTER.length;
-	return { left: 110 - 120 * t, top: 30 + 30 * t + jitter, delay: t * TRAVEL };
+	return { left: 110 - 120 * t, top: 40 + 22 * t + jitter, delay: t * TRAVEL };
 });
 
 const LOGO_START = 1.3;
