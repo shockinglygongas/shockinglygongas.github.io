@@ -360,6 +360,257 @@ main h2::after {
 	}
 }
 
+/* evergreen: firered-style shooting star (timeline in ShootingStar.tsx, 4s loop) */
+.shooting-star,
+.twinkle-layer {
+	/* size of one sprite pixel */
+	--px: 2px;
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	display: none;
+}
+
+.game-card:hover .shooting-star,
+.game-card:hover .twinkle-layer {
+	display: block;
+}
+
+.shooting-star .star,
+.shooting-star .sparkle,
+.twinkle-layer .twinkle {
+	position: absolute;
+	image-rendering: pixelated;
+	translate: -50% -50%;
+	background: no-repeat center / 100%;
+}
+
+/* star crosses in 1.2s (30% of 4s) */
+.shooting-star .star {
+	z-index: 1;
+	width: calc(var(--px) * 16);
+	height: calc(var(--px) * 16);
+	animation: star-fly 4s linear infinite;
+}
+
+@keyframes star-fly {
+	from {
+		left: 110%;
+		top: 30%;
+		opacity: 1;
+	}
+
+	30% {
+		left: -10%;
+		top: 60%;
+		opacity: 1;
+	}
+
+	31%,
+	to {
+		left: -10%;
+		top: 60%;
+		opacity: 0;
+	}
+}
+
+/* Sprites pop in and out on hard cuts like the GBA did, no smooth fades.
+   Flicker patterns are ms of on, off, on, off... with the gaps getting longer. */
+
+/* trail: spins through small_1-4 twice (130ms a frame), then flickers out */
+.shooting-star .sparkle {
+	width: calc(var(--px) * 8);
+	height: calc(var(--px) * 8);
+	opacity: 0;
+	animation:
+		small-spin 4s step-end infinite,
+		trail-flicker 4s step-end infinite;
+}
+
+@keyframes small-spin {
+	0% {
+		background-image: url('/img/evergreen/stars/sparkle_small_1.png');
+	}
+
+	3.25% {
+		background-image: url('/img/evergreen/stars/sparkle_small_2.png');
+	}
+
+	6.5% {
+		background-image: url('/img/evergreen/stars/sparkle_small_3.png');
+	}
+
+	9.75% {
+		background-image: url('/img/evergreen/stars/sparkle_small_4.png');
+	}
+
+	13% {
+		background-image: url('/img/evergreen/stars/sparkle_small_1.png');
+	}
+
+	16.25% {
+		background-image: url('/img/evergreen/stars/sparkle_small_2.png');
+	}
+
+	19.5% {
+		background-image: url('/img/evergreen/stars/sparkle_small_3.png');
+	}
+
+	22.75% {
+		background-image: url('/img/evergreen/stars/sparkle_small_4.png');
+	}
+}
+
+/* on 520, off 60, on 160, off 80, on 120, off 120, on 60 */
+@keyframes trail-flicker {
+	0% {
+		opacity: 1;
+	}
+
+	13% {
+		opacity: 0;
+	}
+
+	14.5% {
+		opacity: 1;
+	}
+
+	18.5% {
+		opacity: 0;
+	}
+
+	20.5% {
+		opacity: 1;
+	}
+
+	23.5% {
+		opacity: 0;
+	}
+
+	26.5% {
+		opacity: 1;
+	}
+
+	28%,
+	to {
+		opacity: 0;
+	}
+}
+
+/* logo: the cover image sits on top of the twinkles */
+.logo-twinkles {
+	display: grid;
+	place-items: center;
+	max-width: 85%;
+}
+
+.logo-twinkles .game-cover {
+	position: relative;
+	z-index: 1;
+	max-width: 100%;
+}
+
+/* large twinkles play large_1-4 once (150ms a frame), then vanish */
+.twinkle-layer .twinkle {
+	width: calc(var(--px) * 32);
+	height: calc(var(--px) * 32);
+	opacity: 0;
+	animation:
+		large-twinkle 4s step-end infinite,
+		large-show 4s step-end infinite;
+}
+
+@keyframes large-twinkle {
+	0% {
+		background-image: url('/img/evergreen/stars/sparkle_large_1.png');
+	}
+
+	3.75% {
+		background-image: url('/img/evergreen/stars/sparkle_large_2.png');
+	}
+
+	7.5% {
+		background-image: url('/img/evergreen/stars/sparkle_large_3.png');
+	}
+
+	11.25% {
+		background-image: url('/img/evergreen/stars/sparkle_large_4.png');
+	}
+}
+
+@keyframes large-show {
+	0% {
+		opacity: 1;
+	}
+
+	15%,
+	to {
+		opacity: 0;
+	}
+}
+
+/* small logo sparkles spin through small_1-4 twice (120ms a frame), then vanish */
+.twinkle-layer .twinkle.small {
+	width: calc(var(--px) * 8);
+	height: calc(var(--px) * 8);
+	animation:
+		small-twinkle 4s step-end infinite,
+		small-show 4s step-end infinite;
+}
+
+@keyframes small-twinkle {
+	0% {
+		background-image: url('/img/evergreen/stars/sparkle_small_1.png');
+	}
+
+	3% {
+		background-image: url('/img/evergreen/stars/sparkle_small_2.png');
+	}
+
+	6% {
+		background-image: url('/img/evergreen/stars/sparkle_small_3.png');
+	}
+
+	9% {
+		background-image: url('/img/evergreen/stars/sparkle_small_4.png');
+	}
+
+	12% {
+		background-image: url('/img/evergreen/stars/sparkle_small_1.png');
+	}
+
+	15% {
+		background-image: url('/img/evergreen/stars/sparkle_small_2.png');
+	}
+
+	18% {
+		background-image: url('/img/evergreen/stars/sparkle_small_3.png');
+	}
+
+	21% {
+		background-image: url('/img/evergreen/stars/sparkle_small_4.png');
+	}
+}
+
+@keyframes small-show {
+	0% {
+		opacity: 1;
+	}
+
+	24%,
+	to {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.game-card:hover .shooting-star,
+	.game-card:hover .twinkle-layer {
+		display: none;
+	}
+}
+
 .game-card[data-status='coming-soon'] {
 	opacity: 0.6;
 	cursor: not-allowed;
@@ -709,7 +960,9 @@ main h2::after {
 		margin-bottom: 4px;
 	}
 
-	.game-card:hover .bubbles {
+	.game-card:hover .bubbles,
+	.game-card:hover .shooting-star,
+	.game-card:hover .twinkle-layer {
 		display: none;
 	}
 }

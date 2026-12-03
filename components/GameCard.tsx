@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { Game } from '@/lib/games';
 import { Bubbles } from '@/components/Bubbles';
+import { LogoTwinkles, ShootingStar } from '@/components/ShootingStar';
 
 export function GameCard({ game }: { game: Game }) {
 	if (game.status === 'unrevealed') {
@@ -15,7 +16,16 @@ export function GameCard({ game }: { game: Game }) {
 	if (game.comingSoon) {
 		return (
 			<div className="game-card" data-status="coming-soon" style={{ '--accent': game.accent } as CSSProperties}>
-				{game.cover ? <img className="game-cover" src={game.cover} alt={game.title} loading="lazy" /> : null}
+				{game.effect === 'shooting-star' ? <ShootingStar /> : null}
+				{game.cover ? (
+					game.effect === 'shooting-star' ? (
+						<LogoTwinkles>
+							<img className="game-cover" src={game.cover} alt={game.title} loading="lazy" />
+						</LogoTwinkles>
+					) : (
+						<img className="game-cover" src={game.cover} alt={game.title} loading="lazy" />
+					)
+				) : null}
 				<p className="coming-soon">coming soon</p>
 			</div>
 		);
@@ -30,6 +40,7 @@ export function GameCard({ game }: { game: Game }) {
 			style={{ '--accent': game.accent } as CSSProperties}
 		>
 			{game.effect === 'bubbles' ? <Bubbles /> : null}
+			{game.effect === 'shooting-star' ? <ShootingStar /> : null}
 			{game.cover ? (
 				<img className="game-cover" src={game.cover} alt="" loading="lazy" />
 			) : (

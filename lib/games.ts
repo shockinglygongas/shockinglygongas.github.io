@@ -49,7 +49,7 @@ export interface Game {
 	cover?: string;
 	comingSoon?: boolean;
 	accent?: string;
-	effect?: 'bubbles';
+	effect?: 'bubbles' | 'shooting-star';
 	trailer?: string;
 	screenshots?: Screenshot[];
 	emulators?: EmulatorSupport;
@@ -408,6 +408,7 @@ export const GAMES: Game[] = [
 		comingSoon: true,
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
+		effect: 'shooting-star',
 		screenshots: [
 			{ src: '/img/evergreen/screenshot-01.png' },
 			{ src: '/img/evergreen/screenshot-02.png' },
