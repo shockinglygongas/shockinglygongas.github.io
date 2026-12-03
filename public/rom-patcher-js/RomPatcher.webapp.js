@@ -1722,6 +1722,9 @@ const PatchBuilderWeb = (function (romPatcherWeb) {
 
 
 const ROM_PATCHER_LOCALE = {
+	'en': {
+		'Source ROM checksum mismatch': 'Source ROM checksum mismatch<br />This is likely an incorrect ROM or version of the ROM',
+	},
 	'fr': {
 		'Creator mode': 'Mode créateur',
 		'Settings': 'Configurations',
