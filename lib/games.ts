@@ -114,7 +114,7 @@ export const GAMES: Game[] = [
 				body: ['Great question! It boils down to 3 Factors in my explanation and reason:'],
 				ordered: true,
 				list: [
-					"This is a Binary hack! It uses the tools gamefreak gave us. If you want a bigger explanation on why this makes adding the split more complicated or outside unbalanced, watch [KingCradi's Video](https://youtu.be/P75Yl6xKO6M) on it! It's very much the same explanation I'd give.",
+					"This is a Binary hack! It uses the tools gamefreak gave us, so adding the split would mean rebalancing the whole game around newer moves and mechanics that binary just can't handle.",
 					'I wanted to keep the Generation 3 Ruby Sapphire feel intact. Same mechanics, basically the same game as base. I want to self myself from other rom hacks and most nowadays don\'t use these mechanics so I wanted to stay true to the source material!',
 					'Adding the split would mean I\'d need to add SEVERAL moves to compensate for the lack of Physical or special moves for most types, and since this is binary, I cannot simply "Add" moves. Instead, I updated ALL learnsets to make More physical leaning mons learn Physical moves, and Special mons learn more special moves! + The game is all balanced around the old mechanics! So no worries there.',
 				],
