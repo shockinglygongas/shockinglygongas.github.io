@@ -412,6 +412,12 @@ export const GAMES: Game[] = [
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
 		effect: 'shooting-star',
+		links: [
+			{
+				label: 'Calc',
+				url: '/calc/index.html?data=19280cb763bc08ba5050&dmgGen=3&gen=8&switchIn=3&types=3',
+			},
+		],
 		screenshots: [
 			{ src: '/img/evergreen/screenshot-01.png' },
 			{ src: '/img/evergreen/screenshot-02.png' },
