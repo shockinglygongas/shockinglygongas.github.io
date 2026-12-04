@@ -131,4 +131,8 @@ option { background: #1f1f1f; color: var(--eg-text); }
     .poke-info .info-group.left-table { margin-top: 12px; }
     .poke-info .info-group.left-table td, .poke-info .info-group.left-table th { padding-top: 2px; padding-bottom: 2px; }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { margin-bottom: 4px; }
+    .poke-info .info-group.left-table .total {
+        display: inline-block; min-width: 3ch; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .poke-info .info-group.left-table .total.totalMod { margin-left: 0; }
 }
