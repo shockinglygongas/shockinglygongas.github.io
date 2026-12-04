@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -7,10 +7,17 @@ import { RomPatcher } from '@/components/RomPatcher';
 import { PatchDownloadLink } from '@/components/PatchDownloadLink';
 import { Carousel } from '@/components/Carousel';
 import { SectionTabs } from '@/components/SectionTabs';
+import { LogoTwinkles } from '@/components/ShootingStar';
 import { VISIBLE_GAMES, getGame } from '@/lib/games';
 
 export function generateStaticParams() {
 	return VISIBLE_GAMES.map((game) => ({ id: game.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+	const { id } = await params;
+	const game = getGame(id);
+	return game ? { title: game.title } : {};
 }
 
 export default async function GamePage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,9 +32,16 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 			<SiteHeader
 				current="/"
 				accent={game.accent}
+				effect={game.effect}
 				brand={
 					game.logo ? (
-						<img className="game-logo" src={game.logo} alt={game.title} />
+						game.effect === 'shooting-star' ? (
+							<LogoTwinkles cropped>
+								<img className="game-logo" src={game.logo} alt={game.title} />
+							</LogoTwinkles>
+						) : (
+							<img className="game-logo" src={game.logo} alt={game.title} />
+						)
 					) : (
 						<div className="slot" style={{ minWidth: 240 }}>{game.title} logo</div>
 					)
@@ -40,8 +54,8 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 							<a
 								key={link.label}
 								href={link.url}
-								target={link.url.startsWith('http') ? '_blank' : undefined}
-								rel={link.url.startsWith('http') ? 'noreferrer' : undefined}
+								target="_blank"
+								rel="noreferrer"
 							>
 								{link.label}
 							</a>

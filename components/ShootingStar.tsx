@@ -43,11 +43,13 @@ export function ShootingStar() {
 	);
 }
 
-export function LogoTwinkles({ children }: { children: ReactNode }) {
+const CROPPED = TWINKLES.map((s) => ({ ...s, left: ((s.left - 18) / 65) * 100, top: ((s.top - 38) / 23) * 100 }));
+
+export function LogoTwinkles({ children, cropped = false }: { children: ReactNode; cropped?: boolean }) {
 	return (
 		<span className="logo-twinkles">
 			<span className="twinkle-layer" aria-hidden="true">
-				{TWINKLES.map((s, i) => (
+				{(cropped ? CROPPED : TWINKLES).map((s, i) => (
 					<span
 						key={i}
 						className={s.small ? 'twinkle small' : 'twinkle'}
