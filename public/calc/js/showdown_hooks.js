@@ -340,9 +340,7 @@ $(document).ready(function() {
         var set = ""
         const nextIdRaw = $(this).attr('data-next')
         const nextId = parseInt(nextIdRaw, 10)
-        if (TITLE === 'Hardlove Gold' && this.classList.contains('rival')) {
-            localStorage.setItem('hardlove:starter', this.textContent)
-        }
+        
         const pokemonNullOrderReroutes = {
             5000: "Spewpa (Lvl 11 Root Academy Trainer #1 Slot2 |Root Academy|)",
             5001: "Pidgey (Lvl 12 Root Academy Trainer #1 Slot3 |Root Academy|)",
@@ -354,15 +352,7 @@ $(document).ready(function() {
             5007: "Ponyta (Lvl 28 Root Academy Trainer #4 Slot3 |Root Academy|)"
         }
 
-        if (TITLE.includes(" Null") && !Number.isNaN(nextId) && pokemonNullOrderReroutes[nextId]) {
-            set = pokemonNullOrderReroutes[nextId]
-        }
-        else if (TITLE.includes("Imperium")) {
-            set = nextIdRaw
-        }
-        else {
-            set = customLeads[nextIdRaw].split("[")[0]
-        }
+        set = customLeads[nextIdRaw].split("[")[0]
 
         $("#weather-bar label").first().click()
 
@@ -399,10 +389,12 @@ $(document).ready(function() {
    $(document).on('mouseleave', '.trainer-pok.left-side', hideBoxDamageTooltip)
 
 
+   // Evergreen: the player panel's Dex chip opens the Pokédex on the selected Pokémon.
    $(document).on('click', '#learnset-show', function(e) {
-        get_current_learnset()
-        $('#learnset-container').toggle()
-         e.stopPropagation();
+        e.stopPropagation();
+        if (typeof window.openEvergreenDex === "function") {
+            window.openEvergreenDex(createPokemon($("#p1")).name)
+        }
    })
 
    $(document).on('click', 'body', function() {
@@ -882,12 +874,7 @@ $(document).ready(function() {
                 e.preventDefault()
                 $('.panel-mid').toggle()
                 $('.panel:not(.panel-mid)').toggleClass('third')
-            } else if ((e.altKey || e.metaKey) && (e.key == "b" || e.key == "∫") && saveUploaded && (baseGame == "Pt" || baseGame == "HGSS")) {
-                e.preventDefault()
-                if (confirm("Put full party to sleep?")) {
-                    bedtime()
-                }
-            } else if (e.altKey && e.key == "c" || e.key == "ç") {
+            } else { if (e.altKey && e.key == "c" || e.key == "ç") {
                 e.preventDefault()
                 $("#critR1")[0].checked = !$("#critR1")[0].checked
                 $("#critR2")[0].checked = !$("#critR2")[0].checked
@@ -902,7 +889,7 @@ $(document).ready(function() {
             } else if ((e.altKey || e.metaKey) && (e.key == "t" || e.key == "†")) {
                 e.preventDefault()
                 beginManualTagPartnerSelection()
-            }
+            } }
         }
     })
 
@@ -980,7 +967,8 @@ $(document).ready(function() {
 
    $(document).on('click', '#weather-bar label', function() {
         var weather = $(this).text()
-        var sprite = $('#p2 .poke-sprite').attr('src')
+        // Evergreen's ROM sprites have no weather forms, so swap forms on the calc's older sprite (kept in data-fallback).
+        var sprite = $('#p2 .poke-sprite').attr('data-fallback') || $('#p2 .poke-sprite').attr('src')
 
         lastClickedWeather = weather
 
@@ -1008,7 +996,7 @@ $(document).ready(function() {
             $('#p2 .poke-sprite').attr('src', sprite.replace(cherr_regx, "cherrim"))
         } else if (weather == "None"  && $('.forme').last().val().includes("Castform")) {
             $('.forme').last().val("Castform").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cast_regx, "castform"))
+            $('#p2 .poke-sprite').attr('src', evergreenSpriteSrc('front', 'Castform'))
         }     
     })
 

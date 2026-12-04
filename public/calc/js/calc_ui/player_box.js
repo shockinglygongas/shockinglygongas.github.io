@@ -207,10 +207,7 @@ function findBoxSortCardsBySetId(root, setId) {
 
 function getBoxFilterToggleAbilities() {
     var toggleAbilities = BOX_FILTER_TOGGLE_ABILITIES.slice()
-    if (typeof TITLE === "string" && TITLE.includes(" Null")) {
-        toggleAbilities.push("Illuminate")
-        toggleAbilities.push("Protean")
-    }
+    
     return toggleAbilities
 }
 
@@ -1019,33 +1016,6 @@ $(document).on('change', '#enemy-preview-boxrolls', function() {
 
 syncEnemyPreviewBoxFilterToggle()
 
-function sort_box_by_set(attr) {
-    var box = $('.player-poks'),
-    mons = box.children('.trainer-pok');
- 
-    mons.sort(function(a,b){
-        mon1_id = a.getAttribute('data-id')
-        mon1_species = mon1_id.split(" (")[0]
-        mon1_data = setdex[mon1_species]["My Box"]
-
-        mon2_id = b.getAttribute('data-id')
-        mon2_species = mon2_id.split(" (")[0]
-        mon2_data = setdex[mon2_species]["My Box"]
-
-        var an = mon1_data[attr],
-            bn = mon2_data[attr];
-     
-        if(an > bn) {
-            return 1;
-        }
-        if(an < bn) {
-            return -1;
-        }
-        return 0;
-    });   
-    mons.detach().appendTo(box);
-}
-
 function setBoxToLevelCap() {
     const levelCap = parseInt($('#lvl-cap').val());
     if (confirm(`Set Box to level ${levelCap}?`)) {
@@ -1064,35 +1034,6 @@ $('#lvl-cap').on('contextmenu', function(e) {
     e.preventDefault()
     setBoxToLevelCap()
 })
-
-function sort_box_by_dex(attr) {
-    var box = $('.player-poks'),
-    mons = box.children('.trainer-pok');
- 
-    mons.sort(function(a,b){
-        mon1_id = a.getAttribute('data-id')
-        mon1_species = mon1_id.split(" (")[0]
-        mon1_data = pokedex[mon1_species]
-
-        mon2_id = b.getAttribute('data-id')
-        mon2_species = mon2_id.split(" (")[0]
-        mon2_data = pokedex[mon2_species]
-
-        var an = mon1_data[attr],
-            bn = mon2_data[attr];
-     
-        
-
-        if(an > bn) {
-            return 1;
-        }
-        if(an < bn) {
-            return -1;
-        }
-        return 0;
-    });   
-    mons.detach().appendTo(box);
-}
 
 function abv(s, containerSelector = '.player-party', maxLength = 13, force = false) {
     if (!s) {
@@ -1383,28 +1324,6 @@ function isTagPartnerClearedForSelectedTrainer(selectedSetId) {
     return currentTrainerId && clearedTagPartnerLockedTrainerIds.includes(currentTrainerId)
 }
 
-function sort_box_by_name(aToZ = true, selector = '.player-poks') {
-    var box = $(selector),
-    mons = box.children('.trainer-pok');
- 
-    mons.sort(function(a,b){
-        mon1_id = a.getAttribute('data-id');
-        mon1_species = mon1_id.split(" (")[0];
-
-        mon2_id = b.getAttribute('data-id');
-        mon2_species = mon2_id.split(" (")[0];
-
-        if(mon1_species > mon2_species) {
-            return aToZ ? 1 : -1;
-        }
-        if(mon1_species < mon2_species) {
-            return aToZ ? -1 : 1;
-        }
-        return 0;
-    });   
-    mons.detach().appendTo(box);
-}
-
 function isMegaBoxEntry(speciesName) {
     return typeof speciesName === "string" && speciesName.includes("-Mega")
 }
@@ -1420,7 +1339,7 @@ function buildBoxSpriteHTML(setId, highlights) {
     var highlightClasses = highlights ? ` ${highlights.trim()}` : ""
     return `<div class="box-sort-card${highlightClasses}" data-set-id="${setId}">
         <div class="box-sort-metric"></div>
-        <img class="trainer-pok left-side ${sprite_style} ${highlights}" src="./img/${sprite_style}/${pok_name}.png" data-id="${setId}">
+        <img class="trainer-pok left-side ${sprite_style} ${highlights}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="./img/${sprite_style}/${pok_name}.png" data-id="${setId}">
     </div>`
 }
 
@@ -1428,7 +1347,7 @@ function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveC
     var sprite_name = getPreviewSpriteName(speciesName)
     var imageClass = interactiveClass ? ` ${interactiveClass}` : ""
     var pok = `<div class="trainer-pok-container">
-        <img class="trainer-pok${imageClass}" src="./img/${sprite_style}/${sprite_name}.png" data-id="${dataId}">`
+        <img class="trainer-pok${imageClass}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="./img/${sprite_style}/${sprite_name}.png" data-id="${dataId}">`
 
     if (showItem && setData['item']) {
         var item_name = setData['item'].toLowerCase().replace(" ", "_").replace("'", "")
@@ -1550,7 +1469,6 @@ function displayParty() {
 
         for (i in currentParty) {
 
-
             let pok = ""
             try {
                 species_name = currentParty[i]
@@ -1580,7 +1498,6 @@ function displayParty() {
     refreshTagPartnerPreview()
     if (typeof queuePokemonNullWanderingSpiritRefresh === 'function') queuePokemonNullWanderingSpiritRefresh()
 }
-
 
 function get_box() {
     var names = get_trainer_names()
@@ -1639,7 +1556,6 @@ function get_box() {
         }   
     }
 
-
     $('.player-poks').html(box_html)
     $('.player-megas').html(mega_box_html)
     var renderedSetIds = $('.player-poks .box-sort-card, .player-megas .box-sort-card').map(function() {
@@ -1655,13 +1571,7 @@ function get_box() {
     syncBoxSortControls()
     filter_box()
 
-
-
     return box
-}
-
-function applyHighlights() {
-
 }
 
 function filter_box() {
@@ -1706,16 +1616,11 @@ function filter_box() {
 
         let learnset = null
 
-
-
         try {
-            if (TITLE.includes("Imperium")) {
-                 learnset = JSON.stringify(learnsets[baseSet.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()]).toLowerCase()
-            }
+            
         } catch {
             
         }        
-
 
         const lowerCasePokName = set.toLowerCase()
         if (setInfo.includes(search_string) || lowerCasePokName.includes(search_string) || pokedexInfo.includes(search_string) || backupDataInfo.includes(search_string)) {
@@ -1914,9 +1819,7 @@ function mobileBoxShortcutCardMatchesSearch(card, searchString) {
     ]
 
     try {
-        if (TITLE.includes("Imperium") && learnsets && learnsets[baseSpeciesName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()]) {
-            chunks.push(JSON.stringify(learnsets[baseSpeciesName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()]))
-        }
+        
     } catch {
 
     }
@@ -2022,8 +1925,6 @@ function box_rolls() {
     return {"killers": killers, "defenders": defenders, "faster": faster}  
 }
 
-
-
 // check if ai mon has >= 50% chance kills player
 function can_kill(damages, hp) {
     damages = normalize_damage(damages)
@@ -2075,122 +1976,3 @@ function normalize_damage(damages) {
     return summed
 }
 
-function sortTms () {
-      let rows = $(".tms .ls-row").get();
-
-      rows.sort(function (a, b) {
-        let aText = $(a).find(".ls-level").text();
-        let bText = $(b).find(".ls-level").text();
-
-        // Extract type (TM/HM) and number
-        let aMatch = aText.match(/(TM|HM)(\d+)/);
-        let bMatch = bText.match(/(TM|HM)(\d+)/);
-
-        if (!aMatch || !bMatch) return 0;
-
-        let aType = aMatch[1];
-        let bType = bMatch[1];
-        let aNum = parseInt(aMatch[2], 10);
-        let bNum = parseInt(bMatch[2], 10);
-
-        // Sort by type: TM first, then HM
-        if (aType !== bType) {
-          return aType === "TM" ? -1 : 1;
-        }
-
-        // Sort by number
-        return aNum - bNum;
-      });
-
-      // Append in sorted order
-      $(".tms").append(rows);
-    }
-
-function get_current_learnset() {
-    var pok_name = createPokemon($("#p1")).name
-    if (pok_name.includes("-Mega")) {
-        pok_name = pok_name.split("-Mega")[0]
-    } else if (pok_name.includes("-Primal")) {
-         pok_name = pok_name.split("-Primal")[0]
-    }
-    if (pok_name.includes("Ogerpon")) {
-        pok_name = "Ogerpon"
-    }
-
-    if (pok_name.includes("Maushold")) {
-        pok_name = "Maushold"
-    }
-
-    console.log(pok_name)
-    pok_name = pok_name.replaceAll("é", "é")
-    current_learnset = em_imp_primary_mons[pok_name]
-    
-    if (!current_learnset || !TITLE.includes("1.3")) {
-        // $("#learnset-show").hide()
-        return
-    } else {
-        $("#learnset-show").show()
-    }
-
-    current_learnset = current_learnset["learnset_info"]
-
-    var ls_html = ""
-
-    for (let i = 0; i < current_learnset["learnset"].length; i++) {
-        var lvl = current_learnset["learnset"][i][0]
-        var mv_name = current_learnset["learnset"][i][1]
-        ls_html += `<div class='ls-row'><div class='ls-level'>${lvl}</div><div class='ls-name'>${mv_name}</div></div>`
-    }
-    $(".lvl-up-moves").html(ls_html)
-
-    var tm_html = ""
-
-    if (current_learnset["tms"]) {
-        for (let i = 0; i < current_learnset["tms"].length; i++) {
-            var mv_name = current_learnset["tms"][i]
-
-            let tm_index = ""
-            if (tms["tms"][mv_name]) {
-                tm_index = `TM${tms["tms"][mv_name]}`
-            } else if (tms["hms"][mv_name]) {
-                tm_index = `HM${tms["hms"][mv_name]}`
-            }
-
-            let isLegal = (localStorage.legalTms && localStorage.legalTms.includes(mv_name)) || typeof localStorage.legalTms == 'undefined'
-
-            tm_html += `<div class='ls-row ${isLegal ? '' : 'illegal'}'><div class='ls-level'>${tm_index}</div><div class='ls-name'>${mv_name}</div></div>`
-        }
-    }    
-    $(".tms").html(tm_html)
-    sortTms()
-
-    var egg_html = ""
-
-    var eggData = []
-    if (evoData[pok_name] && evoData[pok_name].anc && em_imp_primary_mons[evoData[pok_name].anc]["learnset_info"]["egg"]) {
-        eggData = em_imp_primary_mons[evoData[pok_name].anc]["learnset_info"]["egg"]
-    }
-    
-    for (let i = 0; i < eggData.length; i++) {
-        var mv_name = eggData[i]
-        egg_html += `<div class='ls-row'><div class='ls-name'>${mv_name}</div></div>`
-    }
-
-    $(".egg").html(egg_html)
-
-    let evo_html = ""
-    if (em_imp_primary_mons[pok_name] && em_imp_primary_mons[pok_name]["evos"]) {
-        let evos = em_imp_primary_mons[pok_name]["evos"]
-
-    
-        for (evo of evos) {
-            let method = formatString(evo.method)
-            let parameter = formatString(evo.parameter)
-            let target = formatString(evo.target)
-            
-            evo_html += `<div class='ls-row'><div class='ls-level'>${method}: ${parameter}</div><div class='ls-name'>${target}</div></div>`
-        }
-        $(".evos").html(evo_html)   
-    }
-    return current_learnset    
-}

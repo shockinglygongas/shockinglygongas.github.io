@@ -31,9 +31,7 @@ var result_1 = require("../result");
 var util_1 = require("./util");
 var ADV_SPECIAL_TYPES = ['Water', 'Grass', 'Fire', 'Ice', 'Electric', 'Psychic', 'Dragon', 'Dark', 'Fairy'];
 function isFireRedDeluxeWeatherBall(move) {
-    return typeof TITLE === 'string' &&
-        ['Fire Red Deluxe Hard Mode', 'Fire Red Deluxe Normal Mode'].includes(TITLE) &&
-        move.named('Weather Ball', 'Weather Ball (Water)', 'Weather Ball (Fire)');
+    return false;
 }
 function shouldUsePhysSpecSplitADV() {
     if (typeof settings !== 'undefined' && settings && typeof settings.physSpecSplit !== 'undefined') {
@@ -57,7 +55,7 @@ function applyMoveCategoryADV(move) {
 }
 function calculateADV(gen, attacker, defender, move, field) {
     var _a;
-    (0, util_1.applyBeatUpTitleOverride)(move, typeof TITLE === "string" ? TITLE : "");
+    (0, util_1.applyBeatUpTitleOverride)(move, TITLE);
     (0, util_1.checkAirLock)(attacker, field);
     (0, util_1.checkAirLock)(defender, field);
     (0, util_1.checkForecast)(attacker, field.weather);
@@ -296,11 +294,7 @@ function calculateAttackADV(gen, attacker, defender, move, desc, isCritical, fie
         desc.attackerAbility = attacker.ability;
     }
     if (!attacker.hasItem('Sea Incense') && move.hasType((0, items_1.getItemBoostType)(attacker.item))) {
-        if (TITLE == "Autumn Red" || TITLE.includes("Colors")) {
-           at = Math.floor(at * 1.2);
-        } else {
-           at = Math.floor(at * 1.1); 
-        }
+        at = Math.floor(at * 1.1);
         
         desc.attackerItem = attacker.item;
     }

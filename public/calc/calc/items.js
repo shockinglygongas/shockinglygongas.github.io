@@ -380,9 +380,7 @@ const GEN5_FLING_POWER = {
 function getFlingPower(item, gameGen, species) {
     if (!item)
         return 0;
-    if (item === 'Big Nugget' && typeof TITLE === 'string' && (0, util_1.isPlatinumKaizoTitle)(TITLE)) {
-        return 250;
-    }
+    
     if (gameGen === 4 || gameGen === 5) {
         if (gameGen === 5) {
             if ((species?.startsWith('Giratina') && item === 'Griseous Orb') ||
@@ -436,9 +434,7 @@ function getFlingPower(item, gameGen, species) {
 exports.getFlingPower = getFlingPower;
 function getNaturalGift(gen, item) {
     var _a;
-    if (TITLE.includes("Cascade")) {
-        gen.items.gen = 7;
-    }
+    
     var gift = (_a = gen.items.get((0, util_1.toID)(item))) === null || _a === void 0 ? void 0 : _a.naturalGift;
     return gift ? { t: gift.type, p: gift.basePower } : { t: 'Normal', p: 1 };
 }

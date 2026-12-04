@@ -220,11 +220,11 @@ function getGen3TypeBasedCategory(type) {
 }
 
 function shouldUseGen3IndexedHiddenPowerMoves() {
-    return typeof TITLE === "string" && (TITLE == "Emerald Kaizo" || TITLE == "Emerald but Bad");
+    return false;
 }
 
 function shouldUseGen3EmeraldPhase2Scores() {
-    return typeof TITLE === "string" && (TITLE == "Emerald Kaizo" || TITLE == "Emerald Kaizo 1.1");
+    return false;
 }
 
 function getGen3EmeraldMoveTableName(moveName) {
@@ -237,7 +237,7 @@ function getGen3EmeraldMoveTableName(moveName) {
             return "Hidden Power";
         }
         // Emerald but Bad exports separate move-table entries under the HP names.
-        return (TITLE == "Emerald but Bad" ? "HP " : "Hidden Power ") + hiddenPowerVariant[1];
+        return ("Hidden Power ") + hiddenPowerVariant[1];
     }
     if (moveName == "Hidden Power" || moveName == "HP") {
         return "Hidden Power";

@@ -249,7 +249,7 @@ function resolveSavGrowthRateBySpeciesId(speciesId) {
         return null;
     }
 
-    var currentTitle = typeof TITLE === "string" ? TITLE : "";
+    var currentTitle = TITLE;
     if (
         isBb2Vw2ReduxSaveGrowthTitle(currentTitle)
         && Object.prototype.hasOwnProperty.call(BB2_VW2_REDUX_SAV_GROWTH_OVERRIDES, normalizedSpeciesId)

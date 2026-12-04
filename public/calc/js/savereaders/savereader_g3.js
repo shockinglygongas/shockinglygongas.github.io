@@ -1,3 +1,29 @@
+// Gen 3 substructure orders (growth, attacks, EVs, misc) by personality % 24.
+const orderFormats = [[1,2,3,4],         
+                        [1,2,4,3],          
+                        [1,3,2,4],          
+                        [1,3,4,2],          
+                        [1,4,2,3],          
+                        [1,4,3,2],          
+                        [2,1,3,4],
+                        [2,1,4,3],
+                        [2,3,1,4],
+                        [2,3,4,1],
+                        [2,4,1,3],
+                        [2,4,3,1],
+                        [3,1,2,4],
+                        [3,1,4,2],
+                        [3,2,1,4],
+                        [3,2,4,1],
+                        [3,4,1,2],
+                        [3,4,2,1],
+                        [4,1,2,3],
+                        [4,1,3,2],
+                        [4,2,1,3],
+                        [4,2,3,1],
+                        [4,3,1,2],
+                        [4,3,2,1]];
+
 const G3_SECTOR_SIZE = 0x1000;
 const G3_SECTOR_DATA_SIZE = 0x0F80;
 const G3_MAIN_SECTION_COUNT = 14;
@@ -51,9 +77,7 @@ const G3_VARIANT_FRLG = {
 };
 
 $(document).ready(function () {
-    if (window.baseGame !== 'g3' && (typeof settings === 'undefined' || settings.damageGen != 3)) {
-        return;
-    }
+    
 
     $('#read-save').off('click.g3save').on('click.g3save', function () {
         if ($('#save-upload').length > 0) {
@@ -112,15 +136,6 @@ $(document).ready(function () {
 });
 
 function g3ShouldHandleSaveUpload() {
-    if (window.baseGame !== 'g3') {
-        return false;
-    }
-    if (typeof TITLE === 'string' && TITLE.includes('Unbound')) {
-        return false;
-    }
-    if ((typeof TITLE === 'string' && TITLE.includes('Imperium')) || TITLE === 'Pokemon Null') {
-        return false;
-    }
     return true;
 }
 
@@ -472,11 +487,9 @@ function g3ResolveLevel(speciesName, exp) {
     }
 }
 
+// Evergreen's species, moves and items by ROM index (js/savereaders/save_constants/evergreen.js).
 function g3GetFireRedDeluxeTables() {
-    if (typeof TITLE !== 'string' || !window.fireRedDeluxeSaveConstants) return null;
-    if (TITLE === 'Fire Red Deluxe Hard Mode') return window.fireRedDeluxeSaveConstants.frd || null;
-    if (TITLE === 'Fire Red Deluxe Normal Mode') return window.fireRedDeluxeSaveConstants.frdnormal || null;
-    return null;
+    return window.evergreenSaveConstants || null;
 }
 
 function g3ResolveGrowthRate(speciesName) {

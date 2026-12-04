@@ -79,9 +79,7 @@ function renderAiBlocks(blocks) {
 }
 
 function getAiHeaderLinkHtml() {
-    if (!isPlatinumKaizoTitle(TITLE)) {
-        return ""
-    }
+    return ""
 
     return `<a class="ai-header-link" href="https://gist.github.com/hzla/2af68d802a571d6f1ba5e061981a36cc" target="_blank" rel="noopener noreferrer">Click Here to see detailed PK AI changes</a>`
 }
@@ -128,19 +126,6 @@ function formatPlatinumKaizoMoveAiPageName(moveName) {
 function getPlatinumKaizoMoveAiUrl(moveName) {
     let pageName = formatPlatinumKaizoMoveAiPageName(moveName)
     return pageName ? PLATINUM_KAIZO_MOVE_AI_BASE_URL + "move" + pageName + ".html" : ""
-}
-
-function openPlatinumKaizoMoveAiPage(moveName) {
-    let url = getPlatinumKaizoMoveAiUrl(moveName)
-    if (!url) {
-        return false
-    }
-
-    let openedWindow = window.open(url, "_blank", "noopener,noreferrer")
-    if (openedWindow) {
-        openedWindow.opener = null
-    }
-    return true
 }
 
 if (typeof window !== "undefined") {
@@ -306,12 +291,7 @@ $(document).on('click', '#show-ai', function(event) {
         }
 
         let move = (gameGen == 5 ? selectedMoveBtn.attr('title') || selectedMoveBtn.text() : selectedMoveBtn.text()).trim()
-        if (isPlatinumKaizoTitle(TITLE)) {
-            event.preventDefault()
-            $("#ai-container").hide().empty()
-            openPlatinumKaizoMoveAiPage(move)
-            return
-        }
+        
 
         if (gameGen == 4) {
             $("#ai-container").toggle()

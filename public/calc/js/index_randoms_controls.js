@@ -94,7 +94,6 @@ function performCalculations() {
 	var p1field = createField();
 	var p2field = p1field.clone().swap();
 
-
 	refreshChipDamageDisplays();
 	damageResults = calculateAllMoves(settings.damageGen, p1, p1field, p2, p2field);
 
@@ -111,7 +110,6 @@ function performCalculations() {
 	} else {
 		p1info.find(".sp .totalMod").attr('style', '')	
 	}
-
 
 	if ($('#mistralton').prop('checked')) {
 		if (isAirborne(p1)) {
@@ -158,12 +156,6 @@ function performCalculations() {
 		p1info.find(".sp .totalMod").css('color', '#ff5555')
 	}
 
-
-
-
-
-
-
 	var fastestSide = p1.stats.spe > p2.stats.spe ? 0 : p1.stats.spe === p2.stats.spe ? "tie" : 1;
 
 	var result, maxDamage;
@@ -194,9 +186,7 @@ function performCalculations() {
 
 		var p1DamageText = result.moveDesc(notation);
 		var doublePowerMoves = ["Avalanche", "Payback", "Assurance", "Revenge", "Retaliate", "Stomping Tantrum"]
-		if (TITLE.includes("Cascade")) {
-			doublePowerMoves = doublePowerMoves.concat(["Thrash", "Temper Flare", "Seething Cold", "Uproar"])
-		}
+		
 		if (doublePowerMoves.indexOf(p1.moves[i].name) != -1) {
 			p1DamageText += " (can double power)";
 		}
@@ -293,7 +283,6 @@ $(".result-move").change(function () {
 			}
 		}
 	}
-
 
 	var move = $(".results-right .visually-hidden:checked + .btn").text()    
 });
@@ -504,21 +493,6 @@ function findDamageResult(resultMoveObj) {
 	}
 }
 
-function checkStatBoost(p1, p2) {
-	if ($('#StatBoostL').prop("checked")) {
-		for (var stat in p1.boosts) {
-			if (stat === 'hp') continue;
-			p1.boosts[stat] = Math.min(6, p1.boosts[stat] + 1);
-		}
-	}
-	if ($('#StatBoostR').prop("checked")) {
-		for (var stat in p2.boosts) {
-			if (stat === 'hp') continue;
-			p2.boosts[stat] = Math.min(6, p2.boosts[stat] + 1);
-		}
-	}
-}
-
 function getBeatUpBaseAttack(speciesName) {
 	var speciesData = pokedex && (pokedex[speciesName] || pokedex[speciesName.replace(" ", "-")] || pokedex[speciesName.replace("-", " ")] || pokedex[speciesName.split("-")[0]]);
 	var baseStats = speciesData && (speciesData.baseStats || speciesData.bs);
@@ -613,16 +587,8 @@ function getRightBeatUpParty() {
 
 function configureBeatUpMove(move, party) {
 	if (!move || (move.name !== "Beat Up" && move.originalName !== "Beat Up")) return;
-	if (typeof TITLE === "string" && isPlatinumKaizoTitle(TITLE)) {
-		move.beatUpParty = undefined;
-		move.hits = 1;
-		return;
-	}
-	if (typeof TITLE === "string" && (TITLE.includes("Emerald Imperium") || TITLE.includes("Radical Red"))) {
-		move.beatUpParty = undefined;
-		move.hits = Math.max(1, Number(move.listedHits) || Number(move.hits) || 1);
-		return;
-	}
+	
+	
 	move.beatUpParty = party.slice(0, 6).map(function(member) { return Object.assign({}, member); });
 	move.hits = move.beatUpParty.length;
 }
@@ -632,70 +598,6 @@ function getMaximumResultDamage(result) {
 	var hasPerHitDistributions = Array.isArray(result.damage) && Array.isArray(result.damage[0]);
 	return hasPerHitDistributions ? maximum : maximum * (result.move.hits || 1);
 }
-
-
-function rolls_less_than(rolls, k, winsTie) {
-
-	if (k == 0) {
-		return 0
-	}
-
-	if (rolls == 0) {
-		return 16
-	}
-
-	for (n in rolls) {
-		
-		if (winsTie) {
-			if (rolls[n] > k) {
-				return parseInt(n)
-			} 
-		} else {
-			if (rolls[n] >= k) {
-				return parseInt(n)
-			} 
-		}
-		
-	}
-
-	return 16
-}
-
-function calculate_probabilities(results) {
-	// for each move's damage range
-	var probabilities = []
-
-	for (let i = 0; i < 4; i++) {
-		var probability = 0
-		// for each damage roll
-
-		for (let n = 0; n < 16; n++) {
-			// get number of rolls in other moves that are less than current roll
-
-			if (results[i].damage == 0) {
-				break
-			}
-
-			m1_roll_count = rolls_less_than(results[(i + 1) % 4].damage, results[i].damage[n], (i < 3))
-			if (m1_roll_count == 0) {
-				continue
-			}
-			m2_roll_count = rolls_less_than(results[(i + 2) % 4].damage, results[i].damage[n], (i < 2))
-			if (m2_roll_count == 0) {
-				continue
-			}
-			m3_roll_count = rolls_less_than(results[(i + 3) % 4].damage, results[i].damage[n], (i < 1))
-			if (m3_roll_count == 0) {
-				continue
-			}
-			probability += (0.0625) * (m1_roll_count / 16) * (m2_roll_count / 16) * (m3_roll_count / 16)
-		}
-		probabilities.push(probability)
-	}
-	return probabilities
-}
-
-
 
 function calculateAllMoves(gen, p1, p1field, p2, p2field, displayProbabilities=true) {
 	if (typeof applyActiveImposterTransforms === "function") {
@@ -744,9 +646,7 @@ function calculateAllMoves(gen, p1, p1field, p2, p2field, displayProbabilities=t
 			p1 = createPokemon(p1info);
 		}
 
-
 		
-
 
 		results[0][i] = calc.calculate(gen, p1, getDefensiveMoveTypeOverridePokemon(p2, $("#p2")), p1.moves[i], p1field);
 		results[1][i] = calc.calculate(gen, p2, getDefensiveMoveTypeOverridePokemon(p1, $("#p1")), p2.moves[i], p2field);
@@ -765,21 +665,10 @@ function calculateLeftMoves(gen, p1, p1field, p2, p2field) {
 	return results;
 }
 
-
-function calculateSingleSidedMoves(gen, attacker, defender, field) {
-	var results = [];
-
-	for (var i = 0; i < 4; i++) {
-		results[i] = calc.calculate(gen, attacker, defender, attacker.moves[i], field);
-	}
-	return results;
-}
-
 function calculateAllLeftVisibleRight(gen, p1, p1field, p2, p2field) {
 	var results = [[], []];
 	
 	var movePool = p1.getDamagingMovePool()
-
 
 	for (var i = 0; i < Math.max(movePool.length, 4); i++) {
 		results[0][i] = calc.calculate(gen, p1, getDefensiveMoveTypeOverridePokemon(p2, $("#p2")), movePool[i] || movePool[i - 1], p1field);
@@ -789,8 +678,6 @@ function calculateAllLeftVisibleRight(gen, p1, p1field, p2, p2field) {
 	}
 	return results;
 }
-
-
 
 $(".mode").change(function () {
 	var params = new URLSearchParams(window.location.search);

@@ -191,7 +191,7 @@ var Pokemon = (function () {
             speciesId = this.name.split("-Mega")[0]
         } 
            
-        if (typeof em_imp_primary_mons[speciesId] === 'undefined' || typeof em_imp_primary_mons[speciesId].learnset_info === 'undefined') {
+        if (typeof em_imp_primary_mons === 'undefined' || typeof em_imp_primary_mons[speciesId] === 'undefined' || typeof em_imp_primary_mons[speciesId].learnset_info === 'undefined') {
             return this.moves
         }
 
@@ -337,12 +337,7 @@ var Pokemon = (function () {
         return stats_1.Stats.calcStat(gen, stat, this.species.baseStats[stat], this.ivs[stat], this.evs[stat], this.level, this.nature);
     };
     Pokemon.getForme = function (gen, speciesName, item, moveName) {
-        if (typeof TITLE === "string" && TITLE.indexOf("Little Emerald") !== -1) {
-            var littleEmeraldForme = getCalcLittleEmeraldItemForme(speciesName, item);
-            if (littleEmeraldForme) {
-                return littleEmeraldForme;
-            }
-        }
+        
         var species = gen.species.get((0, util_1.toID)(speciesName));
         if (!(species === null || species === void 0 ? void 0 : species.otherFormes)) {
             return speciesName;

@@ -93,7 +93,6 @@ function hashPokemonPair(arr) {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-
 function updateBoxAnim() {
     // Shake box
     $('.player-poks, .player-megas').addClass('shake')
@@ -140,35 +139,6 @@ function bytesToBase64(bytes) {
 function pack12BitIntsToBase64(values, maxLen) {
   return bytesToBase64(pack12BitInts(values, maxLen));
 }
-
-/**
- * Optional decoder (useful for testing roundtrips).
- */
-function unpack12BitInts(bytes, count) {
-  if (!(bytes instanceof Uint8Array)) throw new TypeError("bytes must be Uint8Array");
-  if (!Number.isInteger(count) || count < 0) throw new RangeError("bad count");
-
-  const neededBits = count * 12;
-  if (bytes.length * 8 < neededBits) throw new RangeError("not enough data");
-
-  const out = new Array(count);
-  let bitPos = 0;
-
-  for (let i = 0; i < count; i++) {
-    let x = 0;
-    for (let b = 0; b < 12; b++) {
-      const byteIndex = bitPos >> 3;
-      const bitIndex = bitPos & 7;
-      const bit = (bytes[byteIndex] >> bitIndex) & 1;
-      x |= (bit << b); // LSB-first
-      bitPos++;
-    }
-    out[i] = x + 1; // back to 1..2048
-  }
-
-  return out;
-}
-
 
 function checkAndLoadScript(src, options = {}) {
     const {
@@ -232,37 +202,6 @@ function isValidJSON(str) {
     }
 }
 
-function getLastInteger(str) {
-  // find all numbers
-  let matches = str.match(/\d+/g);
-  if (!matches) return null;
-  return parseInt(matches[matches.length - 1], 10);
-}
-
-function filterStringsByNumber(targetNum, strArray) {
-    // Define the acceptable range
-    const minNum = targetNum - 3;
-    const maxNum = targetNum + 3;
-    
-    // Helper function to find numbers that follow "Lvl " in a string
-    const findLevelNumbersInString = (str) => {
-        const matches = str.match(/Lvl (-?\d+)/g);
-        if (!matches) return [];
-        
-        // Extract just the numbers from the matches
-        return matches.map(match => parseInt(match.replace('Lvl ', '')));
-    };
-    
-    // Filter the array
-    return strArray.filter(str => {
-        const numbers = findLevelNumbersInString(str);
-        
-        // Check if any number in the string is within range
-        return numbers.some(num => 
-            num >= minNum && num <= maxNum
-        );
-    });
-}
 function extractPokemonName(str) {
     // Match everything before the opening parenthesis and trim whitespace
     const match = str.match(/^(.+?)\s*\(/);
@@ -276,14 +215,6 @@ function toTitleCase(str) {
   return str
     .toLowerCase()
     .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
-function formatString(str) {
-  return str
-    .toLowerCase()
-    .split('_')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
@@ -314,8 +245,6 @@ function getTrainerName(str) {
   const m = normalized.match(/\(Lvl\s+-?\d+\s+([^)]+)\)/);
   return m ? m[1].trimEnd() : null;
 }
-
-function padArray(array, length, fill) {   return length > array.length ? array.concat(Array(length - array.length).fill(fill)) : array; }
 
 function construct_type_chart() {
     var type_names = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice",
@@ -410,7 +339,6 @@ function get_type_info(pok_types, modifier=false) {
         }
     }
 
-
     var type_name = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice",
                  "Fighting", "Poison", "Ground", "Flying", "Psychic",
                  "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy","None"]
@@ -471,7 +399,6 @@ function get_type_info(pok_types, modifier=false) {
    
     var type1 = type_name.indexOf(pok_types[0])
     var type2 = type_name.indexOf(pok_types[1])
-
 
     for (i in types) {    
       result[type_name[i]] = (applyInverseTypeEffectiveness(types[i][type1]) * applyInverseTypeEffectiveness(types[i][type2]))

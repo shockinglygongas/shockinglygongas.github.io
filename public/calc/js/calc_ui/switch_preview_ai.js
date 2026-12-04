@@ -108,36 +108,6 @@ function summarizeSwitchPreviewDebugDamage(damage) {
     return damage
 }
 
-function getTrainerPreviewMaximumDamage(result) {
-    if (!result || typeof result.range !== "function") {
-        return 0
-    }
-
-    var range = result.range()
-    var maximum = Array.isArray(range) ? Number(range[1]) : 0
-    if (!Number.isFinite(maximum)) {
-        return 0
-    }
-
-    var hasPerHitDistributions = Array.isArray(result.damage) && Array.isArray(result.damage[0])
-    if (!hasPerHitDistributions) {
-        maximum *= Math.max(1, Number(result.move && result.move.hits) || 1)
-    }
-
-    return maximum
-}
-
-function getHighestTrainerPreviewDamage(results) {
-    if (!Array.isArray(results)) {
-        return 0
-    }
-
-    return results.reduce(function(highestDamage, result) {
-        return Math.max(highestDamage, getTrainerPreviewMaximumDamage(result))
-    }, 0)
-}
-
-
 // Attacker is Player, Defender is AI
 function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, isCurrent=false) {
     disableKOChanceCalcs = true
@@ -170,7 +140,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
     let adjustedSpeed = adjustSpeed(defender.rawStats.spe, defender.ability, defenderField.weather, defenderField.terrain, defender.item)
     let playerDamageDebug = []
 
-
     let isFaster = adjustedSpeed >= p1RawSpeed
     let movesFirst = false
 
@@ -184,7 +153,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
         bestMoveAgainstCurrentIndex = 0
 
         currentAiMoves = get_current_in().moves
-
 
         bestAiDmgAgainstCurrent = 0
         bestAiMoveAgainstCurrent = ""
@@ -228,7 +196,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
             continue;
         }
 
-
         if (turnsToKill == 1 && (defender.item != 'Focus Sash') && defender.ability != "Sturdy") {
             isOhkod = true
         }
@@ -265,8 +232,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
         }   
     }
 
-
-
     // AI can see it's own focus sash
     if (defender.item == 'Focus Sash' && attackerFastestKill > 0) {
         attackerFastestKill = Math.max(2, attackerFastestKill)
@@ -275,7 +240,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
     // Check ai moves against player pok
     for (moveIndex in defender.moves) {
         let move = defender.moves[moveIndex]
-
 
         if (movePPs[currentlyCalcingAgainst] && parseInt(movePPs[currentlyCalcingAgainst][moveIndex]) == 0) {
             continue;
@@ -296,8 +260,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
             }
         }
 
-
-
         if (damage[0] > highestDmgDealt) {
             highestDmgDealt = damage[0]
         }
@@ -306,7 +268,6 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
         // count how many turns to kill including status/hazards and recovery items
         let koData = getKOChance(genInfo, defender, attacker, move, defenderField, damage, false, true)
         let turnsToKill = getSwitchPreviewTurnsToKill(koData)
-
 
         // 0 means too insignificant to matter
         if (turnsToKill == 0) {
@@ -388,15 +349,12 @@ function postKoMatchupData(attackerVDefenderResults, defenderVAttackerResults, i
         }
     }
 
-
    
     if (defenderBestMoveHasPrio && !attackerBestMoveHasPrio) {
         movesFirst = true
     } else if ( (defenderBestMoveHasPrio && attackerBestMoveHasPrio) || (!defenderBestMoveHasPrio && !attackerBestMoveHasPrio)) {
         movesFirst = isFaster
     }
-
-
 
     let debug = {defenderBestMoveHasPrio: defenderBestMoveHasPrio, attackerBestMoveHasPrio: attackerBestMoveHasPrio, attackerFastestKill: attackerFastestKill, defenderFastestKill: defenderFastestKill, attackerFastestPrioKill: attackerFastestPrioKill, isFaster: isFaster, movesFirst: movesFirst, winsMidTurn1v1: winsMidTurn1v1}
     let matchupData = {aiHasSE: aiHasSE, defenderBestMoveHasPrio: defenderBestMoveHasPrio, attackerBestMoveHasPrio: attackerBestMoveHasPrio, wins1v1: wins1v1, isFaster: movesFirst, isRevenge: isRevenge, isThreaten: isThreaten, maxDmg: highestDmgDealt, move: bestMove, attackerBestMove: attackerBestMove, isTrapper: isTrapper, isOhkod: isOhkod, winsMidTurn1v1: winsMidTurn1v1, attackerFastestKill: attackerFastestKill, defenderFastestKill: defenderFastestKill}
@@ -559,9 +517,6 @@ function compressTrainerPok(pok) {
     }
 }
 
-
-
-
 const EVERGREEN_EXP_YIELDS = {"bulbasaur":64,"ivysaur":141,"venusaur":208,"charmander":65,"charmeleon":142,"charizard":209,"squirtle":66,"wartortle":143,"blastoise":210,"caterpie":53,"metapod":72,"butterfree":160,"weedle":52,"kakuna":71,"beedrill":159,"pidgey":55,"pidgeotto":113,"pidgeot":172,"rattataalola":57,"raticatealola":116,"spearow":58,"fearow":162,"ekans":62,"arbok":147,"pikachu":82,"raichualola":122,"sandshrewalola":93,"sandslashalola":163,"nidoranf":59,"nidorina":117,"nidoqueen":194,"nidoranm":60,"nidorino":118,"nidoking":195,"clefairy":68,"clefable":129,"vulpix":63,"ninetales":178,"jigglypuff":76,"wigglytuff":109,"zubat":54,"golbat":171,"oddish":78,"gloom":132,"vileplume":184,"paras":70,"parasect":128,"venonat":75,"venomoth":138,"diglettalola":81,"dugtrioalola":153,"meowthgalar":69,"perrserker":148,"psyduck":80,"golduck":174,"mankey":74,"primeape":149,"growlithe":91,"arcanine":213,"poliwag":77,"poliwhirl":131,"poliwrath":185,"abra":73,"kadabra":145,"alakazam":186,"machop":88,"machoke":146,"machamp":193,"bellsprout":84,"weepinbell":151,"victreebel":191,"tentacool":105,"tentacruel":205,"geodudealola":86,"graveleralola":134,"golemalola":177,"ponyta":152,"rapidash":192,"slowpoke":99,"slowbro":164,"magnemite":89,"magneton":161,"noivern":187,"doduo":96,"dodrio":158,"seel":100,"dewgong":176,"grimeralola":90,"mukalola":157,"shellder":97,"cloyster":203,"gastly":95,"haunter":126,"gengar":190,"onix":108,"drowzee":102,"hypno":165,"krabby":115,"kingler":206,"voltorbhisui":103,"electrodehisui":150,"exeggcute":98,"exeggutor":212,"cubone":87,"marowakalola":124,"hitmonlee":139,"hitmonchan":140,"lickitung":127,"koffing":114,"weezing":173,"rhyhorn":135,"rhydon":204,"chansey":255,"tangela":166,"kangaskhan":175,"horsea":83,"seadra":155,"goldeen":111,"seaking":170,"staryu":106,"starmie":207,"mrmime":136,"scyther":187,"jynx":137,"electabuzz":156,"magmar":167,"pinsir":200,"tauros":211,"magikarp":20,"gyarados":214,"lapras":219,"ditto":61,"eevee":92,"vaporeon":196,"jolteon":197,"flareon":198,"porygon":130,"omanyte":120,"omastar":199,"kabuto":119,"kabutops":201,"aerodactyl":202,"snorlax":154,"articunogalar":215,"zapdosgalar":216,"moltresgalar":217,"dratini":67,"dragonair":144,"dragonite":218,"mewtwo":220,"mew":64,"chikorita":64,"bayleef":141,"meganium":208,"cyndaquil":65,"quilava":142,"typhlosionhisui":209,"totodile":66,"croconaw":143,"feraligatr":210,"sentret":57,"furret":116,"hoothoot":58,"noctowl":162,"ledyba":54,"ledian":134,"spinarak":54,"ariados":134,"crobat":204,"chinchou":90,"lanturn":156,"pichu":42,"cleffa":37,"igglybuff":39,"togepi":74,"togetic":114,"natu":73,"xatu":171,"mareep":59,"flaaffy":117,"ampharos":194,"bellossom":184,"marill":58,"azumarill":153,"sudowoodo":135,"politoed":185,"hoppip":74,"skiploom":136,"jumpluff":176,"aipom":94,"riolu":57,"lucario":184,"yanma":147,"wooperpaldea":52,"clodsire":137,"espeon":197,"umbreon":197,"murkrow":107,"slowking":164,"misdreavus":147,"unown":61,"wobbuffet":177,"girafarig":149,"pineco":60,"forretress":118,"munna":58,"gligar":108,"steelix":196,"snubbull":63,"granbull":178,"qwilfish":100,"scizor":200,"shuckle":80,"heracross":200,"sneasel":132,"teddiursa":124,"ursaring":189,"slugma":78,"magcargo":154,"swinub":78,"piloswine":160,"corsola":113,"remoraid":78,"octillery":164,"noibat":49,"mantine":168,"skarmory":168,"houndour":114,"houndoom":204,"kingdra":207,"phanpy":124,"donphan":189,"porygon2":180,"stantler":165,"smeargle":106,"tyrogue":91,"hitmontop":138,"smoochum":87,"elekid":106,"magby":117,"miltank":200,"blissey":255,"ragingbolt":216,"gougingfire":217,"walkingwake":215,"larvitar":67,"pupitar":144,"tyranitar":218,"lugia":220,"hooh":220,"celebi":64,"treecko":65,"grovyle":141,"sceptile":208,"torchic":65,"combusken":142,"blaziken":209,"mudkip":65,"marshtomp":143,"swampert":210,"poochyena":55,"mightyena":128,"zigzagoon":60,"linoone":128,"wurmple":54,"silcoon":71,"beautifly":161,"cascoon":72,"dustox":160,"lotad":74,"lombre":141,"ludicolo":181,"seedot":74,"nuzleaf":141,"shiftry":181,"nincada":65,"ninjask":155,"shedinja":95,"taillow":59,"swellow":162,"shroomish":65,"breloom":165,"spinda":85,"wingull":64,"pelipper":164,"surskit":63,"masquerain":128,"wailmer":137,"wailord":206,"skitty":65,"delcatty":138,"kecleon":132,"baltoy":58,"claydol":189,"nosepass":108,"torkoal":161,"sableye":98,"barboach":92,"whiscash":158,"luvdisc":110,"corphish":111,"crawdaunt":161,"feebas":61,"milotic":213,"carvanha":88,"sharpedo":175,"trapinch":73,"vibrava":126,"flygon":197,"makuhita":87,"hariyama":184,"electrike":104,"manectric":168,"numel":88,"camerupt":175,"spheal":75,"sealeo":128,"walrein":192,"cacnea":97,"cacturne":177,"snorunt":74,"glalie":187,"lunatone":150,"solrock":150,"azurill":33,"spoink":89,"grumpig":164,"plusle":120,"minun":120,"mawile":98,"meditite":91,"medicham":153,"swablu":74,"altaria":188,"wynaut":44,"duskull":97,"dusclops":179,"roselia":152,"slakoth":83,"vigoroth":126,"slaking":210,"gulpin":75,"swalot":168,"tropius":169,"whismur":68,"loudred":126,"exploud":184,"clamperl":142,"huntail":178,"gorebyss":178,"absol":174,"shuppet":97,"banette":179,"seviper":165,"zangoose":165,"relicanth":198,"aron":96,"lairon":152,"aggron":205,"castform":145,"volbeat":146,"illumise":146,"lileep":121,"cradily":201,"anorith":119,"armaldo":200,"ralts":70,"kirlia":140,"gardevoir":208,"bagon":89,"shelgon":144,"salamence":218,"beldum":103,"metang":153,"metagross":210,"regirock":217,"regice":216,"registeel":215,"kyogre":218,"groudon":218,"rayquaza":220,"latias":211,"latios":211,"jirachi":215,"deoxys":215,"musharna":170}
 
 function get_next_in() {  
@@ -569,27 +524,14 @@ function get_next_in() {
         return
     }
 
-    if (TITLE === EMERALD_BLITZ_TITLE) {
-        return CURRENT_TRAINER_POKS.flatMap(setId => {
-            const set = getSetDataFromSetId(setId)
-            return set ? [[setId, 0, "", set.sub_index, set.moves.slice(), ""]] : []
-        }).sort(sort_subindex)
-    }
+    
 
     if (typeof expYields === "undefined") {
-        if (TITLE === "Evergreen") {
-            // Evergreen: base exp yields read from the ROM (covers regional forms and new species).
+        // Evergreen: base exp yields read from the ROM (covers regional forms and new species).
             expYields = EVERGREEN_EXP_YIELDS
-        } else if (isPlatinumKaizoTitle(TITLE)) {
-            expYields = pkExpYields
-        } else if (settings.gameSwitchIn == 5)  {
-            expYields = vanillaG5ExpYields
-        } else {
-            expYields = vanillaExpYields
-        }
     }
 
-    if (settings.gameSwitchIn == 4 || isPlatinumKaizoTitle(TITLE)) {
+    if (settings.gameSwitchIn == 4) {
         return get_next_in_g4()
     }
 
@@ -622,8 +564,8 @@ function get_next_in() {
     // A saved selection can outlive its imported box; keep enemy navigation usable.
     var hasPlayerPokemon = Boolean(p1 && p1.name && Array.isArray(p1.types) && p1.types[0] && p1.types[0] !== "???")
     var showAdvancedSwitchInfo = localStorage.switchInfo == '1' && hasPlayerPokemon
-    var showInclementPreviewDamage = typeof TITLE === "string" && TITLE.includes("Inclement Emerald")
-    var canCalculateInclementPreviewDamage = showInclementPreviewDamage && hasPlayerPokemon
+    var showInclementPreviewDamage = false
+    var canCalculateInclementPreviewDamage = false
 
     if (p1.ability == "Intimidate") {
         p1.ability = "Run Away"
@@ -631,14 +573,11 @@ function get_next_in() {
 
     var currentp2 = createPokemon(p2info)
 
-
     p1RawSpeed = parseInt($('#p1 .totalMod').text())
 
     var p1field = createField();
 
-
     var p2field = p1field.clone().swap();
-
 
     ranked_trainer_poks = []
     let trainerMatchups = []
@@ -653,10 +592,7 @@ function get_next_in() {
 
         let isCurrent = currentp2.name == p2.name
 
-
         expYield = Math.floor(Math.floor(expYields[cleanString(p2.name)] * p2.level / 7) * 1.5);
-
-
 
         // Remove intimidate unless you're calcing against the current in pokemon and intimidate is on
         // TODO: fix so that if current player mon has been intimidated, it needs to apply the dmg reduction to dmg done to all ai trainer pokemon
@@ -680,10 +616,9 @@ function get_next_in() {
             }
         }
 
-
         let matchup = {}
         var all_results = null
-        if (showAdvancedSwitchInfo || canCalculateInclementPreviewDamage) {
+        if (showAdvancedSwitchInfo) {
             var wasCalcingForSwitchIns = calcingForSwitchIns
             calcingForSwitchIns = true
             p1Name = p1.name
@@ -705,9 +640,7 @@ function get_next_in() {
             p1name = p1.name
         }
 
-        var previewDamage = canCalculateInclementPreviewDamage
-            ? getHighestTrainerPreviewDamage(all_results && all_results[1])
-            : null
+        var previewDamage = null
        
 
         let pok_name = trainer_poks[subIndex].split(" (")[0]
@@ -903,7 +836,6 @@ function get_next_in() {
 
         }
 
-
         ranked_trainer_poks.push([trainerMatchup.trainer_pok, switchInScore, matchup.move, sub_index, pok_data["moves"], analysis, matchup,null,expYield,null,previewDamage])
     }
 
@@ -920,10 +852,7 @@ function get_next_in() {
        
     }
 
-
-
     ranked_trainer_poks.sort(sort_subindex)
-
 
     console.log(ranked_trainer_poks)
     
@@ -969,7 +898,6 @@ function simplifySwitchScores() {
         let score = parseFloat($(this).text())
         let order = rawScores.indexOf(score)
 
-
         if (score < 0) {
             $(this).text("Loses 1v1 after")
         } else {
@@ -983,16 +911,6 @@ function simplifySwitchScores() {
 
             
     })
-}
-
-// sort by switch in score, break ties on trainer order
-function sort_trpoks(a, b) {
-    if (a[1] === b[1]) {
-        return (b[3] > a[3]) ? -1 : 1;
-    }
-    else {
-        return (b[1] < a[1]) ? -1 : 1;
-    }
 }
 
 function sort_subindex(a, b) {

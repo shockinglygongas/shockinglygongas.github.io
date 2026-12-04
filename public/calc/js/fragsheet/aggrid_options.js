@@ -64,7 +64,6 @@ function syncSplitTabVisibility(splitConfig) {
 }
 
 function initializeSplits() {
-    TITLE = SOURCES[params.get('data')] || TITLE
     $('#sheet-title').text(`${TITLE} Sheet`)
     refreshFragsheetSplitConfig()
     if (typeof localStorage.encounters != "undefined" && localStorage.encounters != "") {
@@ -97,10 +96,6 @@ function refreshFragsheetSplitConfig() {
 // Custom cell renderers
 const statusCellRenderer = (params) => {
     return `<span class="status-${params.value.toLowerCase()}">${params.value}</span>`;
-};
-
-const pokemonImageRenderer = (params) => {
-    return `<span class="pokemon-sprite">${params.value}</span>`;
 };
 
 const progressBarRenderer = (params) => {
@@ -202,7 +197,6 @@ function updateEncounterSetData(field, species, value) {
     encounters[species].setData["My Box"][field] = value
     localStorage.encounters = JSON.stringify(encounters)
 }
-
 
 function watchLocalStorageProperty(propertyName, callback) {
   window.addEventListener('storage', (event) => {
@@ -1177,66 +1171,6 @@ window.shouldHideImportedPrevo = function(speciesName, sourceData) {
     return Boolean(findLatestImportedLaterEvolution(speciesName, sourceData))
 }
 
-function findAnyLaterEvolutionInEncounters(speciesName, encounters) {
-    if (!encounters || typeof encounters !== "object") {
-        return null
-    }
-
-    let resolved = resolveEvoEntry(speciesName)
-    if (!resolved) {
-        return null
-    }
-
-    let evolutionChain = getEvolutionChain(speciesName)
-    let sourceIndex = evolutionChain.indexOf(resolved.resolvedSpeciesName)
-    if (sourceIndex < 0) {
-        sourceIndex = evolutionChain.indexOf(speciesName)
-    }
-
-    if (sourceIndex < 0) {
-        return null
-    }
-
-    for (let i = sourceIndex + 1; i < evolutionChain.length; i++) {
-        let evolvedSpecies = evolutionChain[i]
-        if (typeof encounters[evolvedSpecies] != "undefined") {
-            return evolvedSpecies
-        }
-    }
-
-    return null
-}
-
-function findAnyLaterEvolutionInBoxOrEncounters(speciesName, encounters, boxSets) {
-    let resolved = resolveEvoEntry(speciesName)
-    if (!resolved) {
-        return null
-    }
-
-    let evolutionChain = getEvolutionChain(speciesName)
-    let sourceIndex = evolutionChain.indexOf(resolved.resolvedSpeciesName)
-    if (sourceIndex < 0) {
-        sourceIndex = evolutionChain.indexOf(speciesName)
-    }
-
-    if (sourceIndex < 0) {
-        return null
-    }
-
-    let currentBoxSets = boxSets || getStoredCustomSetsForSpeciesHelpers()
-    for (let i = sourceIndex + 1; i < evolutionChain.length; i++) {
-        let evolvedSpecies = evolutionChain[i]
-        if (
-            speciesExistsInEncounterMap(evolvedSpecies, encounters) ||
-            speciesExistsInCustomSets(evolvedSpecies, currentBoxSets)
-        ) {
-            return evolvedSpecies
-        }
-    }
-
-    return null
-}
-
 function prevoData(speciesName, encounters) {
     let resolved = resolveEvoEntry(speciesName)
     if (!resolved) {
@@ -1264,8 +1198,6 @@ function prevoData(speciesName, encounters) {
     console.log("prevo data not found")
     return [0, [], false, false]
 }
-
-
 
 function createRowData() {
     allKos = 0
@@ -1454,33 +1386,8 @@ $('#delete-enc').click(function() {
         localStorage.toDelete = speciesName
         localStorage.customsets = JSON.stringify(sets)
 
-
-
-
     }
 })
-
-
-function addRowTitles(gridApi) {
-
-   for (index in rowData) {
-        
-        let rowElement = $(`[row-id="${index}"]`)
-
-        let ivs = rowData[index].ivs
-        let ivInfo = `${ivs["hp"]} HP / ${ivs["at"]} Atk / ${ivs["df"]} Def / ${ivs["sa"]} SpA / ${ivs["sd"]} SpD / ${ivs["sp"]} Spe`
-
-        let setInfo = `${rowData[index].ability} ${rowData[index].nature} ${ivInfo}`
-
-        console.log(rowData[index].species)
-
-
-        $(rowElement).attr('title', setInfo)
-   }
-}
-
-
-
 
 function ensureFragsheetGridInitialized() {
     if (fragsheetGridInitialized) {
@@ -1492,9 +1399,7 @@ function ensureFragsheetGridInitialized() {
         return null;
     }
 
-    if (typeof TITLE !== "string") {
-        return null;
-    }
+    
 
     initializeSplits()
     setColumnDefs()

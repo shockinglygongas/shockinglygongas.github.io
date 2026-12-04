@@ -464,10 +464,8 @@ abilityChanges = {
 	}
 }
 
-
 itemChanges = {
 }
-
 
 if(typeof CHANGES === 'undefined') {
 
@@ -610,9 +608,7 @@ function normalizeImportedMoveName(move, importOptions) {
 		}
 	}
 
-	if (!TITLE.includes("Sterling") && !TITLE.includes("Maximum") && !TITLE.includes("Ancestral")) {
-		move = move.replace("HP ", "Hidden Power")
-	}
+	move = move.replace("HP ", "Hidden Power")
 
 	// "Vice Grip" is a common misspelling of the canonical move name.
 	if (cleanString(move) === "vicegrip") {
@@ -621,9 +617,6 @@ function normalizeImportedMoveName(move, importOptions) {
 
 	return resolveImportedMoveNameFromDex(move);
 }
-
-
-
 
 function placeBsBtn() {
 	var importBtn = "<button id='import' class='bs-btn bs-btn-default'>Import</button>";
@@ -827,7 +820,6 @@ $('#save-pok').click(function () {
 		addSaveBtn()
 	}
 
-
 	$('.import-team-text').val("")
 	displayParty()
 	
@@ -1004,7 +996,7 @@ function extractGenderFromImportHeader(headerLine) {
 }
 
 function isRadicalRedImportContext(importOptions) {
-	if (typeof TITLE !== "undefined" && /radical\s*red/i.test(String(TITLE))) {
+	if (/radical\s*red/i.test(String(TITLE))) {
 		return true;
 	}
 	if (importOptions && /radical\s*red/i.test(String(importOptions.title || importOptions.gameTitle || importOptions.romTitle || ""))) {
@@ -1468,13 +1460,7 @@ function inferImperiumRandomizedAbilitySlotIndex(baseSpeciesName, currentAbility
 
 function getDerivedMegaAbility(baseSetData, megaSpeciesName, baseSpeciesName) {
 	var fallbackAbility = getMegaPrimaryAbility(megaSpeciesName, baseSetData && baseSetData.ability);
-	if (
-		!baseSetData ||
-		!TITLE.includes("Imperium") ||
-		localStorage.randomized != "1"
-	) {
-		return fallbackAbility;
-	}
+	return fallbackAbility;
 
 	var trainerIdSecret = baseSetData.trainerIdSecret;
 	if (!Number.isFinite(Number(trainerIdSecret))) {
@@ -1626,19 +1612,7 @@ function buildDexObject(poke, importOptions) {
 	}
 
 	if (isInt(poke.ability)) {
-		if (TITLE.includes("Imperium")) {
-			var abilityIndex = parseInt(poke.ability);
-			var abilityList = (typeof abilsPrimary === "object" && abilsPrimary) ? abilsPrimary[speciesName] : null;
-			if (!Array.isArray(abilityList) && typeof abils === "object" && abils) {
-				abilityList = abils[speciesName];
-			}
-			if (!Array.isArray(abilityList) && typeof em_imp_primary_mons === "object" && em_imp_primary_mons[speciesName]) {
-				abilityList = em_imp_primary_mons[speciesName]['abilities'];
-			}
-			if (Array.isArray(abilityList) && abilityList[abilityIndex]) {
-				dexObject.ability = abilityList[abilityIndex];
-			}
-		}
+		
 	}
 
 	dexObject.level = poke.level;
@@ -1715,18 +1689,6 @@ function upsertImportedSet(customsets, poke, importOptions) {
 	return importedSet;
 }
 
-function addToDex(poke) {
-	var customsets = replaceDeadMons
-		? removeMyBoxEntries(getStoredCustomSets())
-		: getStoredCustomSets();
-	var importBatchId = createBoxImportBatchId();
-	poke.boxImportBatchId = importBatchId;
-	var importedSet = upsertImportedSet(customsets, poke);
-	reconcileMegaImports([{ speciesName: importedSet.speciesName }], customsets);
-	rememberLatestBoxImportBatchId(importBatchId);
-	updateDex(customsets);
-}
-
 function getCustomSetBuckets() {
 	return [SETDEX_SS, SETDEX_SM, SETDEX_XY, SETDEX_BW, SETDEX_DPP, SETDEX_ADV, SETDEX_GSC, SETDEX_RBY];
 }
@@ -1788,16 +1750,6 @@ function isValidJSON(str) {
     } catch (error) {
         return false;
     }
-}
-
-function isDsPackedBoxTitle(title) {
-	return typeof title === "string" && (
-		title.includes("Platinum") ||
-		title.includes("Black") ||
-		title.includes("White") ||
-		title.includes("Gold") ||
-		title.includes("Silver")
-	);
 }
 
 var DDEX_TEMP_OPPONENT_MARKER = "### DDEX_TEMP_OPPONENT v1";
@@ -1962,35 +1914,6 @@ function importDdexTemporaryOpponent(text) {
 	return true;
 }
 
-function looksLikeImportableShowdownText(text) {
-	if (typeof text !== "string" || !text.trim() || isValidJSON(text)) {
-		return false;
-	}
-
-	var rows = text.split("\n");
-	var foundHeader = false;
-	var foundBody = false;
-
-	for (var i = 0; i < rows.length; i++) {
-		var trimmed = rows[i].trim();
-		if (!trimmed) {
-			continue;
-		}
-
-		if (!foundHeader && findImportedSpeciesNameFromHeader(trimmed)) {
-			foundHeader = true;
-		}
-		if (!foundBody && (trimmed.indexOf("Level:") === 0 || trimmed.indexOf("- ") === 0)) {
-			foundBody = true;
-		}
-		if (foundHeader && foundBody) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
 function importShowdownTextIntoImporter(showdownText, clearAfterImport, importOptions) {
 	pendingShowdownImportOptions = importOptions && typeof importOptions === "object" ? importOptions : null;
 	$('.import-team-text').val(showdownText);
@@ -2000,47 +1923,10 @@ function importShowdownTextIntoImporter(showdownText, clearAfterImport, importOp
 	}
 }
 
-function tryImportShowdownTextFromClipboard(options) {
-	var importOptions = options && typeof options === "object" ? options : null;
-	if (typeof navigator === "undefined" || !navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
-		console.warn("Clipboard fallback is unavailable in this browser context.");
-		return Promise.resolve(false);
-	}
-
-	return navigator.clipboard.readText()
-		.then(function (clipboardText) {
-			if (!looksLikeImportableShowdownText(clipboardText)) {
-				console.warn("Clipboard fallback found no importable showdown text.");
-				return false;
-			}
-			console.log("Importing showdown text from clipboard fallback.");
-			if (importOptions) {
-				applyImportedSnapshot({
-					showdownImport: clipboardText,
-					deadMons: [],
-					source: importOptions.source || "import",
-					replaceDeadMons: importOptions.replaceDeadMons !== false,
-				});
-			} else {
-				importShowdownTextIntoImporter(clipboardText, false);
-			}
-			return true;
-		})
-		.catch(function (err) {
-			console.warn("Clipboard fallback failed to read text.", err);
-			return false;
-		});
-}
-
 function importLuaJsonDumpForCurrentTitle(pokes) {
 	const parsed = typeof pokes === "string" ? JSON.parse(pokes) : pokes;
 
-	if (isDsPackedBoxTitle(TITLE)) {
-		if (typeof loadPokeLuaGen4RawBoxDump !== "function") {
-			throw new Error("DS Lua box dump importer is unavailable");
-		}
-		return loadPokeLuaGen4RawBoxDump(parsed);
-	}
+	
 
 	if (typeof loadPokeLuaGen3RawBoxDump !== "function") {
 		throw new Error("Lua box dump importer is unavailable");
@@ -2605,7 +2491,6 @@ function addSets(pokes, name, importOptions) {
 			}
 			
 
-
 				var importSpecies = settings.blankDevMode ? pokedex : calc.SPECIES[8];
 				if (importSpecies[currentSpeciesCandidate] !== undefined) {
 					if (!importedSpeciesName || currentSpeciesCandidate !== importedSpeciesName || importedHeaderProcessed) {
@@ -2627,11 +2512,7 @@ function addSets(pokes, name, importOptions) {
 				}
 				currentPoke.isCustomSet = true;
 
-				if (INC_EM) {
-					currentPoke.ability = getAbility(rows[i + 4].split(":"), currentPoke.name);
-				} else {
-					currentPoke.ability = getAbility(rows[i + 1].split(":"));
-				}
+				currentPoke.ability = getAbility(rows[i + 1].split(":"));
 				
 				currentPoke = getStats(currentPoke, rows, i + 1, importOptions);
 				currentPoke = getMoves(currentPoke, rows, i, importOptions);
@@ -2724,9 +2605,7 @@ function checkExeptions(poke, importOptions) {
 	case 'Pikachu-PhD':
 	case 'Pikachu-Pop-Star':
 	case 'Pikachu-Rock-Star':
-		if (!TITLE.includes("Imperium")) {
-			poke = "Pikachu";
-		}		
+		poke = "Pikachu";		
 		break;
 	case 'Vivillon-Fancy':
 	case 'Vivillon-Pokeball':
@@ -2761,8 +2640,6 @@ function checkExeptions(poke, importOptions) {
 	}
 	
 
-
-
 	// try replacing spaces with dashes
 	if (typeof pokedex[poke] == 'undefined' && pokedex[poke.replace(" ", "-")]) {
 		poke = poke.replace(" ", "-")
@@ -2780,7 +2657,6 @@ function checkExeptions(poke, importOptions) {
 		poke = poke.split("-")[0]
 		return poke
 	}
-
 
 	return poke;
 
@@ -2809,66 +2685,7 @@ function delayMs(ms) {
 }
 
 let syncLuaInFlight = false;
-const LUA_UPDATE_MAX_ATTEMPTS = 6;
-const LUA_UPDATE_BASE_RETRY_MS = 400;
-const LUA_UPDATE_URL = "http://127.0.0.1:31124/update";
-const LUA_BOX_URL = "http://127.0.0.1:31124/box";
 const LUA_PLATINUM_PACKED_BOX_URL = "http://127.0.0.1:31124/box/packed";
-
-function computeLuaRetryDelayMs(attempt, baseDelayMs) {
-	var base = Number(baseDelayMs) || 200;
-	if (base < 50) base = 50;
-	var step = Math.max(0, (Number(attempt) || 1) - 1);
-	var next = Math.min(1800, base * Math.pow(2, step));
-	return Math.floor(next);
-}
-
-function isRetryableLuaFetchError(err) {
-	if (!err) return false;
-	var msg = String(err.message || err || "");
-	var cause = String((err.cause && err.cause.message) || err.cause || "");
-	var blob = (msg + " " + cause).toLowerCase();
-	return (
-		blob.indexOf("err_empty_response") !== -1 ||
-		blob.indexOf("connection refused") !== -1 ||
-		blob.indexOf("empty response") !== -1 ||
-		blob.indexOf("failed to fetch") !== -1 ||
-		blob.indexOf("networkerror") !== -1 ||
-		blob.indexOf("load failed") !== -1
-	);
-}
-
-function fetchLuaTextWithRetry(url, attempt, maxAttempts, retryDelayMs) {
-	return fetch(url, { cache: "no-store" })
-		.then(function (response) {
-			if (!response.ok) {
-				throw new Error("HTTP " + response.status + " from " + url);
-			}
-			return response.text();
-		})
-		.then(function (text) {
-			if (text && text.trim().length > 0) {
-				return text;
-			}
-			if (attempt >= maxAttempts) {
-				throw new Error("Empty response from " + url);
-			}
-			return delayMs(computeLuaRetryDelayMs(attempt, retryDelayMs)).then(function () {
-				return fetchLuaTextWithRetry(url, attempt + 1, maxAttempts, retryDelayMs);
-			});
-			})
-			.catch(function (err) {
-				if (!isRetryableLuaFetchError(err)) {
-					throw err;
-				}
-				if (attempt >= maxAttempts) {
-					throw err;
-				}
-				return delayMs(computeLuaRetryDelayMs(attempt, retryDelayMs)).then(function () {
-				return fetchLuaTextWithRetry(url, attempt + 1, maxAttempts, retryDelayMs);
-			});
-			});
-}
 
 function fetchLuaBytesOnce(url) {
 	return fetch(url, { cache: "no-store" })
@@ -2887,73 +2704,8 @@ function fetchLuaBytesOnce(url) {
 		});
 }
 
-function fetchLuaBytesWithRetry(url, attempt, maxAttempts, retryDelayMs) {
-	return fetchLuaBytesOnce(url)
-		.catch(function (err) {
-			if (!isRetryableLuaFetchError(err)) {
-				throw err;
-			}
-			if (attempt >= maxAttempts) {
-				throw err;
-			}
-			return delayMs(computeLuaRetryDelayMs(attempt, retryDelayMs)).then(function () {
-				return fetchLuaBytesWithRetry(url, attempt + 1, maxAttempts, retryDelayMs);
-			});
-		});
-}
-
-function fetchDsPackedBoxWithClipboardFallback(url, maxAttempts, retryDelayMs) {
-	return fetchLuaBytesOnce(url)
-		.then(function (bytes) {
-			var payload = decodeDsPackedBoxPayload(bytes);
-			if (!payload || ((!payload.showdownImport || !payload.showdownImport.trim()) && (!payload.deadMons || !payload.deadMons.length))) {
-				throw new Error("Empty decoded /box/packed payload");
-			}
-			applyDsPackedBoxSyncPayload(payload);
-			return "endpoint";
-		})
-		.catch(function (firstErr) {
-			console.warn("First DS /box/packed fetch attempt failed; checking clipboard fallback.", firstErr);
-			return tryImportShowdownTextFromClipboard({
-				source: "desmume",
-				replaceDeadMons: true,
-			}).then(function (importedFromClipboard) {
-				if (importedFromClipboard) {
-					console.log("DS sync completed from clipboard fallback.");
-					return "clipboard";
-				}
-				if (maxAttempts <= 1) {
-					throw firstErr;
-				}
-				console.warn("Clipboard fallback unavailable; retrying DS /box/packed endpoint.");
-				return fetchLuaBytesWithRetry(url, 2, maxAttempts, retryDelayMs).then(function (bytes) {
-					var payload = decodeDsPackedBoxPayload(bytes);
-					if (!payload || ((!payload.showdownImport || !payload.showdownImport.trim()) && (!payload.deadMons || !payload.deadMons.length))) {
-						throw new Error("Empty decoded /box/packed payload");
-					}
-					applyDsPackedBoxSyncPayload(payload);
-					return "endpoint";
-				});
-			});
-		});
-}
-
-function applyDsPackedBoxSyncPayload(payload) {
-	applyImportedSnapshot({
-		showdownImport: payload.showdownImport,
-		deadMons: payload.deadMons,
-		source: "desmume",
-		replaceDeadMons: true,
-	});
-
-	publishDsPackedSaveBattleLog(payload, { activate: false });
-}
-
 function publishDsPackedSaveBattleLog(payload, options) {
-	if (baseGame != "BW" || typeof window.updateSaveFileBattleLog !== "function"
-		|| !payload || !payload.gen5BattleLogData) {
-		return false;
-	}
+	return false;
 	window.updateSaveFileBattleLog(
 		payload.gen5BattleLogData,
 		Array.isArray(payload.gen5BattleLogMons) ? payload.gen5BattleLogMons : [],
@@ -3125,404 +2877,6 @@ function decodeDsPackedBoxPayload(payloadBytes) {
 	};
 }
 
-function decodeNullPackedBoxToShowdownText(payloadBytes) {
-	var bytes = payloadBytes instanceof Uint8Array
-		? payloadBytes
-		: new Uint8Array(payloadBytes || new ArrayBuffer(0));
-	if (bytes.length === 0) {
-		return "";
-	}
-
-	var MON_BITS = 112;
-	var bitStart = 0;
-	var trainerId = null;
-	var secretId = null;
-	if (
-		bytes.length >= 8 &&
-		bytes[0] === 78 && // N
-		bytes[1] === 66 && // B
-		bytes[2] === 88 && // X
-		bytes[3] === 49    // 1
-	) {
-		trainerId = (bytes[4] | (bytes[5] << 8)) >>> 0;
-		secretId = (bytes[6] | (bytes[7] << 8)) >>> 0;
-		bitStart = 64;
-		try {
-			if (typeof localStorage !== "undefined") {
-				var combinedTrainerKey = (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)) >>> 0;
-				localStorage.lastTid = String(combinedTrainerKey);
-			}
-		} catch (_err) {
-		}
-	}
-	var totalBits = (bytes.length * 8) - bitStart;
-	if (totalBits < 0) {
-		totalBits = 0;
-	}
-	var monCount = Math.floor(totalBits / MON_BITS);
-
-	var mons = Array.isArray(window.nullMons) ? window.nullMons : [];
-	var moves = Array.isArray(window.nullMoves) ? window.nullMoves : [];
-	var items = Array.isArray(window.nullItems) ? window.nullItems : [];
-	var natures = Array.isArray(window.nullNatures) ? window.nullNatures : [];
-	var locations = Array.isArray(window.nullLocations) ? window.nullLocations : [];
-	var abilitiesBySpecies = (window.nullAbilities && typeof window.nullAbilities === "object") ? window.nullAbilities : {};
-
-	function readBits(startBit, width) {
-		var value = 0;
-		for (var i = 0; i < width; i += 1) {
-			var bitIndex = startBit + i;
-			var byteIndex = bitIndex >> 3;
-			if (byteIndex >= bytes.length) break;
-			var bitOffset = bitIndex & 7;
-			if (((bytes[byteIndex] >> bitOffset) & 1) !== 0) {
-				value |= (1 << i);
-			}
-		}
-		return value >>> 0;
-	}
-
-	function cleanSpeciesKey(speciesName) {
-		return String(speciesName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-	}
-
-	function resolveAbilityName(speciesName, abilitySlot) {
-		if (typeof nullResolveAbilityName === "function") {
-			try {
-				var direct = nullResolveAbilityName(speciesName, abilitySlot);
-				if (direct) return direct;
-			} catch (_err) {
-			}
-		}
-		var speciesKey = cleanSpeciesKey(speciesName);
-		var abilities = abilitiesBySpecies[speciesKey];
-		if (!abilities || typeof abilities !== "object") {
-			return "Unknown";
-		}
-		var preferredKeys = (abilitySlot === 0)
-			? ["0", "1", "H"]
-			: (abilitySlot === 1)
-				? ["1", "0", "H"]
-				: ["H", "0", "1"];
-		for (var i = 0; i < preferredKeys.length; i += 1) {
-			var ability = abilities[preferredKeys[i]];
-			if (ability && ability !== "-" && ability !== "None") {
-				return ability;
-			}
-		}
-		return "Unknown";
-	}
-
-	var sections = [];
-	for (var monIndex = 0; monIndex < monCount; monIndex += 1) {
-		var bitPos = bitStart + (monIndex * MON_BITS);
-
-		var speciesId = readBits(bitPos, 11); bitPos += 11;
-		var level = readBits(bitPos, 7); bitPos += 7;
-		var hpIV = readBits(bitPos, 5); bitPos += 5;
-		var atkIV = readBits(bitPos, 5); bitPos += 5;
-		var defIV = readBits(bitPos, 5); bitPos += 5;
-		var spaIV = readBits(bitPos, 5); bitPos += 5;
-		var spdIV = readBits(bitPos, 5); bitPos += 5;
-		var speIV = readBits(bitPos, 5); bitPos += 5;
-		var move1 = readBits(bitPos, 10); bitPos += 10;
-		var move2 = readBits(bitPos, 10); bitPos += 10;
-		var move3 = readBits(bitPos, 10); bitPos += 10;
-		var move4 = readBits(bitPos, 10); bitPos += 10;
-		var natureId = readBits(bitPos, 5); bitPos += 5;
-		var itemId = readBits(bitPos, 10); bitPos += 10;
-		var abilitySlot = readBits(bitPos, 2); bitPos += 2;
-		var metLocationId = readBits(bitPos, 7); bitPos += 7;
-
-		if (!speciesId) {
-			continue;
-		}
-
-		if (level < 1) level = 1;
-		if (level > 127) level = 127;
-
-		var speciesName = (speciesId > 0 && speciesId <= mons.length && mons[speciesId - 1])
-			? mons[speciesId - 1]
-			: ("Species-" + String(speciesId));
-		var natureName = (natureId >= 0 && natureId < natures.length && natures[natureId])
-			? natures[natureId]
-			: "Hardy";
-		var itemName = (itemId > 0 && itemId <= items.length && items[itemId - 1])
-			? items[itemId - 1]
-			: "";
-		var abilityName = resolveAbilityName(speciesName, abilitySlot);
-		var metLocationName = (metLocationId >= 0 && metLocationId < locations.length && locations[metLocationId])
-			? locations[metLocationId]
-			: ("Unknown Location (0x" + metLocationId.toString(16).toUpperCase().padStart(2, "0") + ")");
-		var moveIds = [move1, move2, move3, move4];
-		var moveLines = [];
-		for (var moveIdx = 0; moveIdx < moveIds.length; moveIdx += 1) {
-			var moveId = moveIds[moveIdx];
-			if (!moveId) continue;
-			var moveName = (moveId >= 0 && moveId < moves.length && moves[moveId])
-				? moves[moveId]
-				: ("Move " + String(moveId));
-			moveLines.push("- " + moveName);
-		}
-
-		var lead = speciesName;
-		if (itemName) {
-			lead += " @ " + itemName;
-		}
-
-			var monLines = [
-				lead,
-				"Ability: " + abilityName,
-				"Level: " + String(level),
-				natureName + " Nature",
-				"IVs: " + String(hpIV) + " HP / " + String(atkIV) + " Atk / " + String(defIV) + " Def / " + String(spaIV) + " SpA / " + String(spdIV) + " SpD / " + String(speIV) + " Spe",
-				"Met: " + metLocationName,
-			];
-		for (var lineIdx = 0; lineIdx < moveLines.length; lineIdx += 1) {
-			monLines.push(moveLines[lineIdx]);
-		}
-		sections.push(monLines.join("\n"));
-	}
-
-	var tidLine = "";
-	if (trainerId != null && secretId != null) {
-		tidLine = "TID: " + String(trainerId) + ":" + String(secretId) + "\n";
-	}
-	if (sections.length <= 0) {
-		return tidLine;
-	}
-	return tidLine + sections.join("\n\n") + "\n\n";
-}
-
-function decodeImperiumPackedBoxToShowdownText(payloadBytes) {
-	var bytes = payloadBytes instanceof Uint8Array
-		? payloadBytes
-		: new Uint8Array(payloadBytes || new ArrayBuffer(0));
-	if (bytes.length === 0) {
-		return "";
-	}
-
-	var MON_BITS = 113;
-	var bitStart = 0;
-	var trainerId = null;
-	var secretId = null;
-	if (
-		bytes.length >= 8 &&
-		bytes[0] === 78 && // N
-		bytes[1] === 66 && // B
-		bytes[2] === 88 && // X
-		bytes[3] === 49    // 1
-	) {
-		trainerId = (bytes[4] | (bytes[5] << 8)) >>> 0;
-		secretId = (bytes[6] | (bytes[7] << 8)) >>> 0;
-		bitStart = 64;
-		try {
-			if (typeof localStorage !== "undefined") {
-				var combinedTrainerKey = (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)) >>> 0;
-				localStorage.lastTid = String(combinedTrainerKey);
-			}
-		} catch (_err) {
-		}
-	}
-
-	var totalBits = (bytes.length * 8) - bitStart;
-	if (totalBits < 0) {
-		totalBits = 0;
-	}
-	var monCount = Math.floor(totalBits / MON_BITS);
-
-	var mons = (typeof emImpMons !== "undefined" && Array.isArray(emImpMons)) ? emImpMons : [];
-	var moves = (typeof pokeemeraldMoves !== "undefined" && Array.isArray(pokeemeraldMoves)) ? pokeemeraldMoves : [];
-	var items = (typeof emImpItems !== "undefined" && Array.isArray(emImpItems)) ? emImpItems : [];
-	var natureNames = (typeof natures !== "undefined" && Array.isArray(natures)) ? natures : [];
-	var emLocations = (typeof locations !== "undefined" && locations && Array.isArray(locations["EM"])) ? locations["EM"] : [];
-	var primaryAbilitiesBySpecies = (typeof abilsPrimary === "object" && abilsPrimary) ? abilsPrimary : {};
-	var fallbackAbilitiesBySpecies = (typeof abils === "object" && abils) ? abils : {};
-	var primaryAbilityKeyLookup = {};
-	var fallbackAbilityKeyLookup = {};
-	for (var primaryAbilitySpecies in primaryAbilitiesBySpecies) {
-		if (!Object.prototype.hasOwnProperty.call(primaryAbilitiesBySpecies, primaryAbilitySpecies)) {
-			continue;
-		}
-		var primaryCleaned = String(primaryAbilitySpecies || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-		if (primaryCleaned && !primaryAbilityKeyLookup[primaryCleaned]) {
-			primaryAbilityKeyLookup[primaryCleaned] = primaryAbilitiesBySpecies[primaryAbilitySpecies];
-		}
-	}
-	for (var fallbackAbilitySpecies in fallbackAbilitiesBySpecies) {
-		if (!Object.prototype.hasOwnProperty.call(fallbackAbilitiesBySpecies, fallbackAbilitySpecies)) {
-			continue;
-		}
-		var fallbackCleaned = String(fallbackAbilitySpecies || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-		if (fallbackCleaned && !fallbackAbilityKeyLookup[fallbackCleaned]) {
-			fallbackAbilityKeyLookup[fallbackCleaned] = fallbackAbilitiesBySpecies[fallbackAbilitySpecies];
-		}
-	}
-
-	function readBits(startBit, width) {
-		var value = 0;
-		for (var i = 0; i < width; i += 1) {
-			var bitIndex = startBit + i;
-			var byteIndex = bitIndex >> 3;
-			if (byteIndex >= bytes.length) break;
-			var bitOffset = bitIndex & 7;
-			if (((bytes[byteIndex] >> bitOffset) & 1) !== 0) {
-				value |= (1 << i);
-			}
-		}
-		return value >>> 0;
-	}
-
-	function formatItemName(itemName) {
-		if (!itemName) {
-			return "";
-		}
-		var raw = String(itemName);
-		if (raw === "NONE") {
-			return "";
-		}
-		if (typeof itemTitleize === "function") {
-			try {
-				var titleized = itemTitleize(raw);
-				if (titleized) {
-					return titleized;
-				}
-			} catch (_err) {
-			}
-		}
-		return raw
-			.toLowerCase()
-			.split(/[_\s-]+/)
-			.map(function (part) { return part ? (part.charAt(0).toUpperCase() + part.slice(1)) : ""; })
-			.join(" ")
-			.trim();
-	}
-
-	function resolveAbilityName(speciesName, abilitySlot) {
-		var list = primaryAbilitiesBySpecies[speciesName];
-		if (!Array.isArray(list)) {
-			list = fallbackAbilitiesBySpecies[speciesName];
-		}
-		if (!Array.isArray(list)) {
-			var speciesKey = String(speciesName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-			list = primaryAbilityKeyLookup[speciesKey];
-			if (!Array.isArray(list)) {
-				list = fallbackAbilityKeyLookup[speciesKey];
-			}
-		}
-		if (!Array.isArray(list)) {
-			return "Unknown";
-		}
-
-		var preferredIndexes;
-		if (abilitySlot === 0) {
-			preferredIndexes = [0, 1, 2];
-		} else if (abilitySlot === 1) {
-			preferredIndexes = [1, 0, 2];
-		} else {
-			preferredIndexes = [2, 0, 1];
-		}
-
-		for (var i = 0; i < preferredIndexes.length; i += 1) {
-			var abilityName = list[preferredIndexes[i]];
-			if (abilityName && abilityName !== "None" && abilityName !== "-") {
-				return abilityName;
-			}
-		}
-		for (var j = 0; j < list.length; j += 1) {
-			var fallbackAbility = list[j];
-			if (fallbackAbility && fallbackAbility !== "None" && fallbackAbility !== "-") {
-				return fallbackAbility;
-			}
-		}
-		return "Unknown";
-	}
-
-	var sections = [];
-	for (var monIndex = 0; monIndex < monCount; monIndex += 1) {
-		var bitPos = bitStart + (monIndex * MON_BITS);
-
-		var speciesId = readBits(bitPos, 11); bitPos += 11;
-		var level = readBits(bitPos, 7); bitPos += 7;
-		var hpIV = readBits(bitPos, 5); bitPos += 5;
-		var atkIV = readBits(bitPos, 5); bitPos += 5;
-		var defIV = readBits(bitPos, 5); bitPos += 5;
-		var spaIV = readBits(bitPos, 5); bitPos += 5;
-		var spdIV = readBits(bitPos, 5); bitPos += 5;
-		var speIV = readBits(bitPos, 5); bitPos += 5;
-		var move1 = readBits(bitPos, 10); bitPos += 10;
-		var move2 = readBits(bitPos, 10); bitPos += 10;
-		var move3 = readBits(bitPos, 10); bitPos += 10;
-		var move4 = readBits(bitPos, 10); bitPos += 10;
-		var natureId = readBits(bitPos, 5); bitPos += 5;
-		var itemId = readBits(bitPos, 10); bitPos += 10;
-		var abilitySlot = readBits(bitPos, 2); bitPos += 2;
-		var metLocationId = readBits(bitPos, 8); bitPos += 8;
-
-		if (!speciesId) {
-			continue;
-		}
-
-		if (level < 1) level = 1;
-		if (level > 127) level = 127;
-
-		var speciesName = (speciesId >= 0 && speciesId < mons.length && mons[speciesId])
-			? mons[speciesId]
-			: ("Species-" + String(speciesId));
-		if (typeof pokedex !== "undefined" && speciesName && speciesName !== "Species-" + String(speciesId) && !pokedex[speciesName]) {
-			speciesName = speciesName.replaceAll(" ", "-");
-		}
-
-		var natureName = (natureId >= 0 && natureId < natureNames.length && natureNames[natureId])
-			? natureNames[natureId]
-			: "Hardy";
-		var itemName = (itemId > 0 && itemId < items.length && items[itemId])
-			? formatItemName(items[itemId])
-			: "";
-		var abilityName = resolveAbilityName(speciesName, abilitySlot);
-		var metLocationName = (metLocationId >= 0 && metLocationId < emLocations.length && emLocations[metLocationId])
-			? emLocations[metLocationId]
-			: ("Unknown Location (0x" + metLocationId.toString(16).toUpperCase().padStart(2, "0") + ")");
-		var moveIds = [move1, move2, move3, move4];
-		var moveLines = [];
-		for (var moveIdx = 0; moveIdx < moveIds.length; moveIdx += 1) {
-			var moveId = moveIds[moveIdx];
-			if (!moveId) continue;
-			var moveName = (moveId >= 0 && moveId < moves.length && moves[moveId])
-				? moves[moveId]
-				: ("Move " + String(moveId));
-			moveLines.push("- " + moveName);
-		}
-
-		var lead = speciesName;
-		if (itemName) {
-			lead += " @ " + itemName;
-		}
-
-		var monLines = [
-			lead,
-			"Ability: " + abilityName,
-			"Level: " + String(level),
-			natureName + " Nature",
-			"IVs: " + String(hpIV) + " HP / " + String(atkIV) + " Atk / " + String(defIV) + " Def / " + String(spaIV) + " SpA / " + String(spdIV) + " SpD / " + String(speIV) + " Spe",
-			"Met: " + metLocationName,
-		];
-		for (var lineIdx = 0; lineIdx < moveLines.length; lineIdx += 1) {
-			monLines.push(moveLines[lineIdx]);
-		}
-		sections.push(monLines.join("\n"));
-	}
-
-	var tidLine = "";
-	if (trainerId != null && secretId != null) {
-		tidLine = "TID: " + String(trainerId) + ":" + String(secretId) + "\n";
-	}
-	if (sections.length <= 0) {
-		return tidLine;
-	}
-	return tidLine + sections.join("\n\n") + "\n\n";
-}
-
 $("#sync-lua").click(() => {
 	if (syncLuaInFlight) {
 		console.warn("Sync already in progress; ignoring duplicate click.");
@@ -3533,62 +2887,9 @@ $("#sync-lua").click(() => {
 		syncLuaInFlight = false;
 	};
 
-	if (TITLE.includes("Imperium")) {
-		console.log("Fetching Box")
-		fetchLuaBytesWithRetry(LUA_BOX_URL, 1, LUA_UPDATE_MAX_ATTEMPTS, LUA_UPDATE_BASE_RETRY_MS).then(function (bytes) {
-			
-			var showdownText = decodeImperiumPackedBoxToShowdownText(bytes);
-			
-			if (!showdownText || !showdownText.trim()) {
-				throw new Error("Empty decoded /box payload");
-			}
-			applyImportedSnapshot({
-				showdownImport: showdownText,
-				deadMons: [],
-				source: "desmume",
-				replaceDeadMons: true,
-			});
-		}).catch(function (err) {
-			console.error("Lua sync failed", err);
-			alert("Please ensure Lua script is running and MGBA is unpaused.\nDownload the Latest Lua script here: https://github.com/hzla/Dynamic-Calc-Decomps/blob/decomp/lua/emeraldimperium.lua\n\n Last Updated 3/10/2026");
-		}).finally(resetSyncState);
-		return;
-	}
-	if (TITLE.includes(" Null")) {
-		console.log("Fetching Box")
-		fetchLuaBytesWithRetry(LUA_BOX_URL, 1, LUA_UPDATE_MAX_ATTEMPTS, LUA_UPDATE_BASE_RETRY_MS).then(function (bytes) {
-			var showdownText = decodeNullPackedBoxToShowdownText(bytes);
-			if (!showdownText || !showdownText.trim()) {
-				throw new Error("Empty decoded /box payload");
-			}
-			applyImportedSnapshot({
-				showdownImport: showdownText,
-				deadMons: [],
-				source: "desmume",
-				replaceDeadMons: true,
-			});
-		}).catch(function (err) {
-			console.error("Lua sync failed", err);
-			const nullLuaBase = "https://github.com/hzla/Dynamic-Calc-Decomps/blob/decomp/lua/";
-			const nullLuaFile = TITLE === "Pokemon Null 1.2.6" ? "pokemonnull1.2.6.lua"
-				: TITLE === "Pokemon Null 1.2.5" ? "pokemonnull1.2.5.lua"
-				: TITLE === "Pokemon Null 1.2" ? "pokemonnull1.2.lua" : "pokemonnullv1.1.lua";
-			const null126Link = TITLE === "Pokemon Null 1.2" || TITLE === "Pokemon Null 1.2.5"
-				? "\nFor the 1.2.6 ROM: " + nullLuaBase + "pokemonnull1.2.6.lua" : "";
-			alert("Please ensure Lua script is running and MGBA is unpaused.\nDownload the matching Lua script here: "
-				+ nullLuaBase + nullLuaFile + null126Link
-				+ "\n\nYou can view logs/frags on the Battle Logs tab of the Fragsheet page.");
-		}).finally(resetSyncState);
-		return;
-	}
-	if (isDsPackedBoxTitle(TITLE)) {
-		console.log("Fetching DS packed box")
-		fetchDsPackedBoxWithClipboardFallback(LUA_PLATINUM_PACKED_BOX_URL, LUA_UPDATE_MAX_ATTEMPTS, LUA_UPDATE_BASE_RETRY_MS).catch(function (err) {
-			console.error("Lua sync failed", err);
-			alert("Please ensure DeSmuME Nuzlockers Edition is running, the Pokemon HTTP API is enabled, and Pokemon HTTP API Game is set to the matching DS game profile. \n\nhttps://github.com/hzla/Desmume-Pokemon-Nuzlockers-Edition");
-		}).finally(resetSyncState);
-		return;
-	}
+	
+	
+	
 	resetSyncState();
 });
 

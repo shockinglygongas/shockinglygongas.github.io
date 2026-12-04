@@ -34,7 +34,7 @@ var romhacks_1 = require("./romhacks");
 var romhack_helpers_1 = require("./romhacks/helpers");
 var gen4_switch_1 = require("./gen4-switch");
 function calculateDPP(gen, attacker, defender, move, field) {
-    var title = typeof TITLE === "string" ? TITLE : "";
+    var title = TITLE;
     var isSwitchPreview = typeof calcingForSwitchIns !== "undefined" && calcingForSwitchIns;
     var profile = (0, romhacks_1.getMechanicsProfile)(title, gen.num);
     if (isSwitchPreview && profile.id === "vanilla") {
@@ -218,9 +218,7 @@ function calculateDPP(gen, attacker, defender, move, field) {
     var firstEffectiveness = typeMatchups[0].eff;
     var secondEffectiveness = typeMatchups[1] ? typeMatchups[1].eff : 1;
     // The ROM applies the 13/10 entries to damage without setting a type status flag.
-    var typeFlagEffectiveness = title === "Absolute SoulSilver: The End"
-        ? (type1Effectiveness === 1.3 ? 1 : type1Effectiveness) * (type2Effectiveness === 1.3 ? 1 : type2Effectiveness)
-        : typeEffectiveness;
+    var typeFlagEffectiveness = typeEffectiveness;
     var ignoresWonderGuard = move.hasType('???') || move.named('Fire Fang') || (!scoresFutureSightAsSwitchMove && (move.named('Doom Desire') || move.named('Future Sight')));
     // Kaizo's post-KO scorer doesn't run the on-hit Dry Skin healing script.
     var ignoresDrySkin = isSwitchPreview && profile.id === 'platinum-kaizo';

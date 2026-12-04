@@ -39,7 +39,7 @@ function startsWith(string, target) {
 }
 
 function titleIncludesEmeraldImperium() {
-	return typeof TITLE === 'string' && TITLE.includes('Emerald Imperium');
+	return false;
 }
 
 function isLeftPlayerPoke(pokeObj) {
@@ -893,7 +893,7 @@ function getBerryHealingGenNum() {
 	var mechanicsGen = typeof gameGen === "undefined" ? genNum : Number(gameGen);
 	// gen789 profiles use modern berries unless the hack uses Gen 7 recovery.
 	if (mechanicsGen >= 7) {
-		return typeof TITLE === "string" && ["Photonic Sun/Prismatic Moon", "Photonic Sun Rebalanced", MEISSA_MOON_TITLE].includes(TITLE) ? 7 : 8;
+		return 8;
 	}
 	return genNum;
 }
@@ -1307,7 +1307,6 @@ $(".current-hp, .percent-hp").on("input keyup change blur", function () {
 	syncHpInputsAndPersist(this);
 });
 
-
 function currentPokewebAbilities() {
 	const data = typeof backup_data === "undefined" ? undefined : backup_data;
 	return globalThis.PokewebCalcRules?.active(data);
@@ -1384,10 +1383,7 @@ function showAbilityExtras(abilityObj, resetMoveTypeToggle) {
 
 	var TOGGLE_ABILITIES = ['Flash Fire', 'Intimidate', 'Minus', 'Plus', 'Slow Start', 'Unburden', 'Stakeout', 'Teraform Zero', 'Bull Rush', 'Quill Rush', 'Illusion', 'Dauntless Shield', 'Intrepid Sword', 'Download', 'Imposter', 'Electromorphosis'];
 
-	if (TITLE.includes(" Null")) {
-		TOGGLE_ABILITIES.push("Illuminate")
-		TOGGLE_ABILITIES.push("Protean")
-	}
+	
 
 	const abilityToggle = pokeObj.find(".abilityToggle");
 	const data = currentPokewebAbilities();
@@ -1396,18 +1392,18 @@ function showAbilityExtras(abilityObj, resetMoveTypeToggle) {
 	syncPokewebAbilityControls(pokeObj, data, recipe, abilityToggle);
 	if (!recipe) {
 		const previousToggleAbility = abilityToggle.attr("data-ability");
-		const blitzToggle = TITLE === EMERALD_BLITZ_TITLE && {Forecast: "Switch-in", Eelevate: "After KO"}[ability];
-		const showToggle = !!blitzToggle || TOGGLE_ABILITIES.includes(ability);
-		if ((blitzToggle || ["Imposter", "Electromorphosis"].includes(ability)) && (resetMoveTypeToggle || previousToggleAbility !== ability)) {
+		const blitzToggle = false;
+		const showToggle = TOGGLE_ABILITIES.includes(ability);
+		if ((["Imposter", "Electromorphosis"].includes(ability)) && (resetMoveTypeToggle || previousToggleAbility !== ability)) {
 			abilityToggle.prop("checked", ability === "Imposter");
 		}
-		const blitzLabel = blitzToggle ? ability + ": " + blitzToggle : "";
+		const blitzLabel = "";
 		abilityToggle.attr({
 			"data-ability": ability,
 			"title": blitzLabel || (ability === "Electromorphosis" ? "Charged: boost the next Electric move" : "Is this ability active?"),
 			"aria-label": blitzLabel || (ability === "Electromorphosis" ? "Electromorphosis charged" : "Ability active")
 		});
-		abilityToggle.siblings(".blitz-ability-state").text(blitzToggle || "").prop("hidden", !blitzToggle);
+		abilityToggle.siblings(".blitz-ability-state").text(blitzToggle || "").prop("hidden", true);
 		abilityToggle.parent().prop("hidden", !showToggle);
 	}
 	var boostedStat = $(abilityObj).closest(".poke-info").find(".boostedStat");
@@ -1444,7 +1440,6 @@ function detectAutoWeather(event) {
 		Number(this.selectedOptions?.[0]?.dataset.romAbilityId))) return;
 	var weather_abilities = ["Drought", "Drizzle", "Sand Stream", "Snow Warning", "Desolate Land", "Primordial Sea", "Delta Stream", "Orichalcum Pulse"]
 
-
 	// dont change weather when filtering ability list
 	if (is_p1 && !weather_abilities.includes(createPokemon($("#p1")).ability)) {
 		return
@@ -1464,7 +1459,6 @@ function detectAutoWeather(event) {
 	}
 
 	// set weather according to new mons ability
-
 
 	if (weather_abilities.includes(ability)) {
 		autosetWeather($(this).val(), 0);
@@ -1486,9 +1480,7 @@ function autosetWeather(ability, i) {
 		lastAutoWeather[1 - i] = "";
 	}
 
-	if (INC_EM) {
-		ability = ability.replace("Drought", "Desolate Land").replace("Drizzle", "Primordial Sea")
-	}
+	
 
 	switch (ability) {
 	case "Drought":
@@ -1511,7 +1503,7 @@ function autosetWeather(ability, i) {
 	case "Snow Warning":
 		var coldWeather = settings.blankDevMode
 			? getBlankDevColdWeather()
-			: (settings.damageGen >= 8 && TITLE !== EMERALD_BLITZ_TITLE ? "Snow" : "Hail");
+			: (settings.damageGen >= 8 ? "Snow" : "Hail");
 		if (coldWeather) {
 			lastAutoWeather[i] = coldWeather;
 			$("#" + coldWeather.toLowerCase()).prop("checked", true);
@@ -1540,7 +1532,7 @@ function autosetWeather(ability, i) {
 var lastManualTerrain = "";
 var lastAutoTerrain = ["", ""];
 function autosetTerrain(ability, i) {
-	if (hardloveOpening.electricTerrain || TITLE === EMERALD_BLITZ_TITLE) return;
+	if (hardloveOpening.electricTerrain) return;
 	var currentTerrain = $("input:checkbox[name='terrain']:checked").val() || "No terrain";
 	if (lastAutoTerrain.indexOf(currentTerrain) === -1) {
 		lastManualTerrain = currentTerrain;
@@ -1583,13 +1575,11 @@ function shouldInferHiddenPowerFromIVs(moveName) {
 	if (typeof settings !== "undefined" && settings && settings.damageGen === 3) {
 		return true;
 	}
-	return typeof TITLE === "string" && TITLE.includes("Platinum");
+	return false;
 }
 
 function shouldUseTypedHiddenPowerMoveData(moveName) {
-	return typeof TITLE === "string" &&
-		(TITLE === "Emerald Kaizo" || isPlatinumKaizoTitle(TITLE)) &&
-		TYPED_HIDDEN_POWER_REGEX.test(moveName || "");
+	return false;
 }
 
 function getHiddenPowerDetailsFromIVs(pokeObj, moveName) {
@@ -1612,7 +1602,7 @@ function calculateHiddenPowerFromIVs(pokeObj) {
 
 	var hiddenPower = calc.Stats.getHiddenPower(GENERATION, ivs, true);
 	// Evergreen: the player's Hidden Power is always 60 BP (the type still comes from IVs).
-	if (TITLE === "Evergreen") hiddenPower.power = 60;
+	hiddenPower.power = 60;
 	return hiddenPower;
 }
 
@@ -1651,11 +1641,8 @@ $(".abilityToggle").bind("change keyup", function () {
 	refreshChipDamageDisplays();
 });
 
-var lockerMove = "";
 function getDisplayedEnemyMovePP(pp) {
-	if (TITLE !== "Pokemon Null 1.2" && TITLE !== "Pokemon Null 1.2.5") {
-		return pp
-	}
+	return pp
 
 	var ppNum = Number(pp)
 	if (Number.isNaN(ppNum)) {
@@ -1707,7 +1694,6 @@ function showMoveExtras(moveObj, ppObj=null, fullSetName="", index=null) {
 		fogAcc = `${fogAcc}%`
 	}
 
-
 	if (ppObj && moveName != "(No Move)" && typeof backup_move != "undefined") {
 		if (isPlayer) {
 			ppObj.val(backup_move.pp)
@@ -1751,9 +1737,7 @@ function showMoveExtras(moveObj, ppObj=null, fullSetName="", index=null) {
 		if (m && !inferredHiddenPower && !useMoveTableHiddenPower) {
 			
 
-
 			trueHP = true
-
 
 			var actual = calc.Stats.getHiddenPower(GENERATION, getPokemon().ivs, trueHP);
 			if (actual.type !== m[1]) {
@@ -1828,35 +1812,7 @@ function showMoveExtras(moveObj, ppObj=null, fullSetName="", index=null) {
 	}
 	moveGroupObj.children(".move-z").prop("checked", false);
 
-
-
-	if (TITLE.includes("Cascade")) {
-		setTimeout(function() {
-			if ($(moveObj).parent().hasClass('move1')) {
-				let pokeInfo = $(moveGroupObj).parents('.poke-info')
-				let itemName = pokeInfo.find('.item').val()
-				if (itemName) {
-					if (itemName.includes("Tera ")) {
-						teraType = move.type
-						pokeInfo.find(".type1").val(teraType).css('border', '1px solid #bb86fc')
-						pokeInfo.find('.type2').val("")
-					} else {
-						// let pokeName = pokeInfo.find('.select2-chosen').first().text().split(" (")[0]
-						// if (pokedex[pokeName]) {
-						// 	let oldTypes = pokedex[pokeName].types
-						// 	pokeInfo.find('.type1').val(oldTypes[0]).css('border', '')
-						// 	if (oldTypes.length > 1) {
-						// 		pokeInfo.find('.type2').val(oldTypes[1])
-						// 	}
-						// }
-						
-					}
-				}
-			}
-		}, 500)
-		
-
-	}
+	
 	
 
 	
@@ -1864,9 +1820,8 @@ function showMoveExtras(moveObj, ppObj=null, fullSetName="", index=null) {
 	syncItemEffectToggle($(moveObj).closest('.poke-info'));
 }
 
-
 function syncEmeraldBlitzMoveControls(poke) {
-	if (TITLE !== EMERALD_BLITZ_TITLE) return;
+	return;
 	const hasRageFist = poke.find("select.move-selector").toArray().some(select => select.value === "Rage Fist");
 	poke.find(".blitz-rage-fist").prop("hidden", !hasRageFist);
 	if (!hasRageFist) poke.find(".blitz-rage-hit").prop("checked", false);
@@ -1888,7 +1843,6 @@ $(".move-type-toggle").change(function () {
 	}
 	updateMoveTypeSelectStyles(pokeObj);
 });
-
 
 var lastItem = {p1: "(none)", p2: "(none)"};
 var UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES = {
@@ -2040,6 +1994,18 @@ function renderGroupedFormeOptions(formeSelect, groups, selectedSpeciesName) {
 	}
 }
 
+// Gen 3 sprites extracted from Evergreen's ROM: img/evergreen_sprites/{front,back,icons}/<species, lowercase letters and digits>.png.
+// Images built with evergreenSpriteSrc carry data-fallback (the calc's old sprite) for species without one.
+function evergreenSpriteSrc(kind, speciesName) {
+	return `./img/evergreen_sprites/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+}
+document.addEventListener("error", function (event) {
+	var img = event.target;
+	if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && img.src.indexOf("evergreen_sprites") !== -1) {
+		img.src = img.dataset.fallback;
+	}
+}, true);
+
 function getLeftPokeSpriteName(pokemonName) {
 	return getSpriteSpeciesName(pokemonName).toLowerCase().replace(" ", "").replace(".","").replace("’","");
 }
@@ -2048,22 +2014,20 @@ function updateLeftPokeSprite(pokemonName) {
 	if (!pokemonName) {
 		return;
 	}
-	$('#p1 .poke-sprite').attr('src', `./img/${playerSprites}/${getLeftPokeSpriteName(pokemonName)}.${suffix}`);
+	$('#p1 .poke-sprite')
+		.attr('data-fallback', `./img/${playerSprites}/${getLeftPokeSpriteName(pokemonName)}.${suffix}`)
+		.attr('src', evergreenSpriteSrc('back', pokemonName));
 	$('#p1 .poke-sprite').addClass('no-flip');
 }
 
 function getSpriteSpeciesName(pokemonName) {
 	var name = String(pokemonName || "").replace(/-Totem$/i, "");
-	if (typeof TITLE === "string" && (TITLE === "Fire Red Deluxe Hard Mode" || TITLE === "Fire Red Deluxe Normal Mode") && window.fireRedDeluxeSpriteAliases) {
-		return window.fireRedDeluxeSpriteAliases[name] || name;
-	}
+	
 	return name;
 }
 
 function getPspmTotemBoostKey(pokemonName) {
-	if (typeof TITLE !== "string" || !["Photonic Sun/Prismatic Moon", "Photonic Sun Rebalanced"].includes(TITLE)) {
-		return "";
-	}
+	return "";
 
 	var baseName = String(pokemonName || "");
 	if (!/-Totem$/i.test(baseName)) {
@@ -2130,9 +2094,7 @@ function applyPspmTotemBoosts(pokeObj, pokemonName) {
 }
 
 function syncControlsLittleEmeraldItemForme(pokeObj) {
-	if (typeof TITLE !== "string" || TITLE.indexOf("Little Emerald") === -1) {
-		return;
-	}
+	return;
 
 	var currentSpecies = getControlsLittleEmeraldSpeciesName(pokeObj);
 	var baseSpecies = getControlsLittleEmeraldBaseSpeciesName(currentSpecies);
@@ -2181,26 +2143,7 @@ function showItemExtras(itemObj) {
 
 	let pokeInfo = $(itemObj).parents('.poke-info')
 	
-	if (TITLE.includes("Cascade")) {
-		if (itemName) {
-			if (itemName.includes("Tera ")) {
-				teraType = pokeInfo.find('.move1 .move-type').val()
-				pokeInfo.find(".type1").val(teraType).css('border', '1px solid #bb86fc')
-				pokeInfo.find('.type2').val("")
-			} else {
-				// let pokeName = pokeInfo.find('.select2-chosen').first().text().split(" (")[0]
-				// console.log(pokeName)
-				// if (pokedex[pokeName]) {
-				// 	let oldTypes = pokedex[pokeName].types
-				// 	pokeInfo.find('.type1').val(oldTypes[0]).css('border', '')
-				// 	if (oldTypes.length > 1) {
-				// 		pokeInfo.find('.type2').val(oldTypes[1])
-				// 	}
-				// }
-				
-			}
-		}
-	}
+	
 	
 	
 }
@@ -2261,9 +2204,6 @@ function smogonAnalysis(pokemonName) {
 	var generation = ["rb", "gs", "rs", "dp", "bw", "xy", "sm", "ss"][gen - 1];
 	return "https://smogon.com/dex/" + generation + "/pokemon/" + pokemonName.toLowerCase() + "/";
 }
-
-
-
 
 // auto-update set details on select
 
@@ -2384,7 +2324,7 @@ function isTrainerPreviewLead(setData, inactiveTeam = false) {
 	var slot = Number(setData.sub_index)
 	var battleType = inactiveTeam ? setData.battle_type : getTrainerPreviewBattleType(setData)
 	return slot === 0 ||
-		(slot === 1 && (battleType === "Doubles" || battleType === "Triples") && !isPlatinumKaizoTitle(TITLE)) ||
+		(slot === 1 && (battleType === "Doubles" || battleType === "Triples") && true) ||
 		(slot === 2 && battleType === "Triples")
 }
 
@@ -2428,7 +2368,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
 	var pok = `<div class="trainer-pok-container ${isFainted}">
-	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="./img/${sprite_style}/${pok_name.replace(" ", "").replace(/-s$/, "")}.png" data-id="${dataID}">`
+	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="./img/${sprite_style}/${pok_name.replace(" ", "").replace(/-s$/, "")}.png" data-id="${dataID}">`
 
 	var item = setData["item"]
 
@@ -2449,9 +2389,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var showSwitchAiInfo = !inactiveTeam && settings.damageGen == 4 &&
 		typeof shouldShowSwitchAiInfo === "function" &&
 		shouldShowSwitchAiInfo()
-	var showInclementPreviewDamage = typeof TITLE === "string" &&
-		TITLE.includes("Inclement Emerald") &&
-		Number.isFinite(Number(next_pok[10]))
+	var showInclementPreviewDamage = false
 	var hasSeMove = next_pok[2].trim().length > 0
 	var p2SourceMoveName = showSwitchAiInfo && !hasSeMove && next_pok[5] !== ""
 		? String(next_pok[6] || "")
@@ -2481,7 +2419,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 
 		var isStrong = moveName != "" &&
 			next_pok[2].includes(moveName) &&
-			(!strongOnlyForPlatinumKaizo || isPlatinumKaizoTitle(TITLE))
+			(!strongOnlyForPlatinumKaizo || false)
 		return `<div class="${classes.join(" ")}" data-strong="${isStrong}">${getTrainerPreviewDisplayMoveName(moveName)}</div>`
 	}
 
@@ -2496,9 +2434,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 		if (showSwitchAiInfo && !hasSeMove && typeof next_pok[5] !== "undefined" && next_pok[5] !== "") {
 			pok += `<div class="bp-info switch-ai-info"><span class="p2-dmg">P2 Dmg:</span> ${next_pok[5]}</div>`
 		}
-		if (showInclementPreviewDamage) {
-			pok += `<div class="bp-info switch-ai-info trainer-preview-damage"><span class="p2-dmg">Damage:</span> ${Number(next_pok[10])}</div>`
-		}
+		
 	} else {
 		pok += `<div class="bp-infos">` +
 			renderTrainerPreviewMove(0, "", true) +
@@ -2512,17 +2448,11 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 		if (showSwitchAiInfo && !hasSeMove && typeof next_pok[5] !== "undefined" && next_pok[5] !== "") {
 			pok += `<div class="bp-info switch-ai-info"><span class="p2-dmg">P2 Dmg:</span> ${next_pok[5]}</div>`
 		}
-		if (showInclementPreviewDamage) {
-			pok += `<div class="bp-info switch-ai-info trainer-preview-damage"><span class="p2-dmg">Damage:</span> ${Number(next_pok[10])}</div>`
-		}
+		
 		pok += `</div>`
 	}
 
-
-	if (TITLE.includes("1.3") || TITLE.includes(" Null")) {
-		pok += next_pok[5]
-	}
-
+	
 
 	if ((settings.damageGen <= 4 || settings.damageGen == 5) &&
 		typeof next_pok[8] !== "undefined" &&
@@ -2540,8 +2470,6 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	}
 
 	pok += `</div>`
-
-
 
 	return pok
 }
@@ -2585,16 +2513,8 @@ function refresh_next_in() {
 		return
 	}
 
-	var forceSingleTrainerPreview = typeof INC_EM !== "undefined" && INC_EM
-	if (forceSingleTrainerPreview) {
-		next_poks = next_poks.slice().sort(function(a, b) {
-			var aDamage = Array.isArray(a) ? Number(a[10]) : NaN
-			var bDamage = Array.isArray(b) ? Number(b[10]) : NaN
-			aDamage = Number.isFinite(aDamage) ? aDamage : -Infinity
-			bDamage = Number.isFinite(bDamage) ? bDamage : -Infinity
-			return bDamage - aDamage
-		})
-	}
+	var forceSingleTrainerPreview = false
+	
 
 	function shouldShowGen4Phase2AccuracyWarning() {
 		if (typeof gameGen === "undefined" || gameGen != 4 || !Array.isArray(CURRENT_TRAINER_POKS)) {
@@ -2712,7 +2632,7 @@ function refresh_next_in() {
 		return count > 1
 	})
 	var hasMultipleTrainerIds = Object.keys(trainerIdCounts).length > 1
-	var useGenericTrainerLabels = !forceSingleTrainerPreview && !setPartnerId && !partnerName && (hasMultipleTrainerIds || hasDuplicateSubIndex)
+	var useGenericTrainerLabels = (!setPartnerId) && !partnerName && (hasMultipleTrainerIds || hasDuplicateSubIndex)
 	var primaryTrainerPoks = []
 	var partnerTrainerPoks = []
 	var genericSubIndexSeen = {}
@@ -2749,7 +2669,7 @@ function refresh_next_in() {
 		resolvedPartnerName = fallbackPartnerNames[0]
 	}
 
-	var showPartnerSections = !forceSingleTrainerPreview && primaryTrainerPoks.length > 0 && partnerTrainerPoks.length > 0 && (hasMultipleTrainerIds || hasDuplicateSubIndex || resolvedPartnerName)
+	var showPartnerSections = (primaryTrainerPoks.length > 0) && partnerTrainerPoks.length > 0 && (hasMultipleTrainerIds || hasDuplicateSubIndex || resolvedPartnerName)
 	var groupedTeamsHtml = renderOpposingPreviewTeams(next_poks.filter(function(entry) {
 		return !hideCurrentAiMon || getTrainerPreviewDataId(entry[0]) !== selectedOpposingDataId
 	}))
@@ -2858,11 +2778,9 @@ $('#p1 .move-bp, #p1 .move-type, #p2 .move-bp, #p2 .move-type').on('change input
 	updateGen3BaitMoves();
 });
 
-
 $('#p1 .boost, #statusL1, #p1 .percent-hp').blur(function() {
 	queueRefreshNextIn()
 })
-
 
 $(".set-selector").change(function () {
 	// lock this event from firing multiple times from one action
@@ -2870,7 +2788,6 @@ $(".set-selector").change(function () {
 		// console.log("prevented")
 		return;
 	}
-
 
 	$('.crit-text').removeClass('crit-text')
 	changingSets = true
@@ -2901,8 +2818,6 @@ $(".set-selector").change(function () {
 	if ($(this).hasClass('opposing') && !isTemporaryOpponentSet && typeof removeDdexTemporaryOpponentSet === "function") {
 		removeDdexTemporaryOpponentSet()
 	}
-
-
 
 	var maybePartner = false
 	if (setName != 'Blank Set' && selectedSet) {
@@ -2945,7 +2860,6 @@ $(".set-selector").change(function () {
 			}
 		}
 
-
 		var sprite = setdex
 		var right_max_hp = $("#p2 .max-hp").text()
 		$("#p2 .current-hp").val(right_max_hp)//.change()
@@ -2954,7 +2868,6 @@ $(".set-selector").change(function () {
 		if (!isTemporaryOpponentSet) {
 			refreshTagPartnerPreview()
 		}
-
 
 	} else {
 		var currentOpposingSet = $('#p2 .set-selector .select2-chosen').text()
@@ -2968,7 +2881,6 @@ $(".set-selector").change(function () {
 		$("#p1 .current-hp").val(left_max_hp)//.change()
 	}
 	
-
 
 	if ($(this).hasClass('opposing')) {
 		if (isTemporaryOpponentSet) {
@@ -2994,24 +2906,7 @@ $(".set-selector").change(function () {
 				var ai = setdex[pokemonName][setName]["ai_tags"] 
 				
 
-
-				if (CURRENT_TRAINER_POKS && CURRENT_TRAINER_POKS.length > 0 && TITLE.includes("1.3")) {
-					
-					let orderInfo = emImpOrders[CURRENT_TRAINER_POKS.find(str => str.includes("[0]")).split("[")[0]]
-
-
-
-					if (orderInfo) {
-						if (orderInfo.next) {
-							$(".nav-tag.next").attr('data-next', orderInfo.next).show()
-						}
-						if (orderInfo.prev) {
-							$(".nav-tag.prev").attr('data-next', orderInfo.prev).show()
-						}
-					} else {
-						$('.nav-tag.next, .nav-tag.prev').hide()
-					}	
-				}
+				
 
 				if (npoint_data.order) {
 					let next = null
@@ -3030,8 +2925,6 @@ $(".set-selector").change(function () {
 						next = npoint_data.order[setdex[pokemonName][setName]["synthId"]].next
 						prev = npoint_data.order[setdex[pokemonName][setName]["synthId"]].prev
 					}
-
-
 
 					if (next !== null && typeof next !== "undefined") {
 						$(".nav-tag.next").attr('data-next', next).show()
@@ -3052,7 +2945,6 @@ $(".set-selector").change(function () {
 					$(".nav-tag.partner").hide()
 				}
 
-
 				if (settings.damageGen == 4 || settings.damageGen == 5) {
 					// The configured mask and badges were synchronized above, including empty sets.
 				} else {
@@ -3069,7 +2961,7 @@ $(".set-selector").change(function () {
 				
 				if (opposingPreviewReady && (opposingPreviewState.mode || opposingPreviewState.suppressedPartner)) {
 					applyOpposingPreviewFormat(fullSetName)
-				} else if (!TITLE.includes(" Null")) {
+				} else {
 					if (!(typeof partnerName != undefined && partnerName != null) && (battle_type == "Singles" || battle_type == undefined || battle_type == "Rotation")) {
 						$('#singles-format').click()
 					} else {
@@ -3113,7 +3005,9 @@ $(".set-selector").change(function () {
 			pokesprite = pokesprite.split("alolan-")[1] +  "-alola"
 		}
 
-		$('#p2 .poke-sprite').attr('src', `./img/${trainerSprites}/${pokesprite.replace("-glitched", "").replace(/-s$/, "")}.${suffix}`)
+		$('#p2 .poke-sprite')
+			.attr('data-fallback', `./img/${trainerSprites}/${pokesprite.replace("-glitched", "").replace(/-s$/, "")}.${suffix}`)
+			.attr('src', evergreenSpriteSrc('front', pokemonName))
 
 		if ($('#player-poks-filter:visible').length > 0 && typeof queueBoxMatchupRefresh === "function") {
 	       queueBoxMatchupRefresh()
@@ -3122,35 +3016,14 @@ $(".set-selector").change(function () {
 		if (setdex) {
 			updateLeftPokeSprite(pokemonName)
 
-			let abilities = abilsPrimary[pokemonName]
+			let abilities = typeof abilsPrimary === "object" && abilsPrimary ? abilsPrimary[pokemonName] : null
 			let uniqAbilities = []
 
-			if (TITLE.includes("1.3") && localStorage.randomized != '1' && localStorage.filterAbilities == '1') {
-				// $('#abilityL1').off('change keyup')
-				
-				if (abilities) {
-					abilities = abilities.filter(item => item !== "None");
-					uniqAbilities = [...new Set(abilities)]
-
-					// console.log(uniqAbilities)
-
-					let abilOptions = ""
-					for (abil of uniqAbilities) {
-						abilOptions += `<option value="${abil}">${abil}</option>`
-					}
-					$('#abilityL1').html(abilOptions)
-				} else {
-					$('#abilityL1').empty().append($('#abilityR1').html())
-				}
-				// $('#abilityL1').on('change keyup', detectAutoWeather)
-			}
+			
 		}
 	}
 
-
-
 	var pokemon = pokedex[pokemonName];
-
 
 	if (pokemon) {
 		pokeObj = $(this).closest(".poke-info");
@@ -3158,7 +3031,6 @@ $(".set-selector").change(function () {
 			stickyMoves.clearStickyMove();
 		}
 		pokeObj.find(".analysis").attr("href", smogonAnalysis(pokemonName));
-
 
 		pokeObj.find(".type1").val(pokemon.types[0]);
 		pokeObj.find(".type2").val(pokemon.types[1]);
@@ -3168,20 +3040,15 @@ $(".set-selector").change(function () {
 			pokeObj.find("." + LEGACY_STATS[gen][i] + " .base").val(pokemon.bs[LEGACY_STATS[gen][i]]);
 		}
 		pokeObj.find(".boost").val(0);
-		if (TITLE === EMERALD_BLITZ_TITLE) pokeObj.find(".blitz-rage-hit").prop("checked", false);
+		
 		pokeObj.find(".percent-hp").val(100);
 		// pokeObj.find(".status").val("Healthy").change();
-
 
 		var moveObj;
 		var abilityObj = pokeObj.find(".ability");
 		var itemObj = pokeObj.find(".item");
 		var randset = undefined;
 		var regSets = pokemonName in setdex && setName in setdex[pokemonName];
-
-
-
-
 
 		$(this).closest('.poke-info').find(".ability-pool").hide();
 		$(this).closest('.poke-info').find(".item-pool").hide();
@@ -3196,7 +3063,6 @@ $(".set-selector").change(function () {
 				pokeObj.find(".level").val(set.level);
 			}
 			
-
 
 			if (settings.hasEvs) {
 				pokeObj.find(".hp .evs").val((set.evs && set.evs.hp !== undefined) ? set.evs.hp : 0);
@@ -3245,7 +3111,6 @@ $(".set-selector").change(function () {
 				moveObj.prev().find('.select2-chosen').text(moveObj.val())
 				ppObj = null
 
-
 				
 				if (typeof backup_moves != 'undefined' && typeof moves[i] != "undefined" && (typeof backup_moves[moves[i]] != 'undefined' || backup_moves[cleanString(moves[i])] != 'undefined') ) {
 					ppObj = pokeObj.find(".move" + (i + 1) + " .move-pp");
@@ -3282,7 +3147,7 @@ $(".set-selector").change(function () {
 		var formeObj = $(this).siblings().find(".forme").parent();
 		itemObj.prop("disabled", false);
 		var baseForme;
-		if (pokemon.baseSpecies && pokemon.baseSpecies !== pokemon.name && !TITLE.includes("Lumi")) {
+		if (pokemon.baseSpecies && pokemon.baseSpecies !== pokemon.name) {
 			baseForme = pokedex[pokemon.baseSpecies];
 		}
 		if (pokemon.otherFormes) {
@@ -3338,7 +3203,7 @@ $(".set-selector").change(function () {
 			}
 		}
 
-		if ($(this).hasClass('opposing') && TITLE === 'Heart & Soul Difficult Teams') {
+		if ($(this).hasClass('opposing') && false) {
 			var startingField = selectedSet && selectedSet.starting_field || {};
 			$('#tailwindR').prop('checked', !!startingField.tailwind);
 			// Reset trainer terrain before applying this team's starting condition.
@@ -3356,7 +3221,6 @@ $(".set-selector").change(function () {
 			$('#tailwindR').trigger('change');
 		}
 
-
 		
 	}
 
@@ -3372,8 +3236,6 @@ $(".set-selector").change(function () {
 		return
 	}
 	lastSetName = fullSetName
-
-
 
 	if ($(this).hasClass('opposing') && !isTemporaryOpponentSet) {
 		let trainerName = getTrainerName(fullSetName)
@@ -3399,8 +3261,6 @@ $(".set-selector").change(function () {
 			}
 		} 
 	}
-
-
 
 	// end = performance.now()
 	// console.log(`Execution time: ${end - start} ms`);
@@ -3429,14 +3289,6 @@ function highlightMoves() {
 		}	
 	}
 	
-}
-
-function formatMovePool(moves) {
-	var formatted = [];
-	for (var i = 0; i < moves.length; i++) {
-		formatted.push(isKnownDamagingMove(moves[i]) ? moves[i] : '<i>' + moves[i] + '</i>');
-	}
-	return formatted.join(', ');
 }
 
 function isKnownDamagingMove(move) {
@@ -3692,8 +3544,6 @@ function resolveRelativeSetLevel(set, fallbackLevel) {
 	return baseLevel + levelOffset;
 }
 
-
-
 function getCalcSpeciesFromSetId(setId) {
 	var name = (setId || "").split(" (", 1)[0];
 	if (pokedex?.[name]) return name;
@@ -3740,7 +3590,6 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 				speciesOverrides.gender = speciesData.gender;
 			}
 		}
-
 
 		var ivs = {};
 		var evs = {};
@@ -3789,7 +3638,7 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 	} else {
 		var setName = pokeInfo.find("input.set-selector").val() || "";
 		var name = getCalcSpeciesFromSetId(setName);
-		if (name && setName.includes(" (") && !TITLE.includes("Lumi")) {
+		if (name && setName.includes(" (")) {
 			var species = pokedex[name];
 			var selectedForme = pokeInfo.find(".forme").is(":visible") ? pokeInfo.find(".forme").val() : null;
 			if (selectedForme && (isLeftPlayerPoke(pokeInfo) || species.otherFormes || (species.baseSpecies && species.baseSpecies !== name))) {
@@ -3802,35 +3651,17 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 		var boosts = {};
 		
 		
-		if (false) {
-			var stat_abvs = {"hp": "hp", "atk": "at", "def": "df", "spa": "sa", "spd": "sd", "spe": "sp"}
-			for (var i = 0; i < LEGACY_STATS[gen].length; i++) {
-				var stat = legacyStatToStat(LEGACY_STATS[gen][i]);
-				baseStats[stat === 'spc' ? 'spa' : stat] = pokedex['Rotom']['bs'][stat_abvs[stat]];
-				~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .base").val(pokedex['Rotom']['bs'][stat_abvs[stat]])
-				ivs[stat] = gen > 2 ? ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .ivs").val() : ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .dvs").val() * 2 + 1;
-				evs[stat] = ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .evs").val();
-				boosts[stat] = ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .boost").val();
-			}
-		} else {
-			for (var i = 0; i < LEGACY_STATS[gen].length; i++) {
+		for (var i = 0; i < LEGACY_STATS[gen].length; i++) {
 				var stat = legacyStatToStat(LEGACY_STATS[gen][i]);
 				baseStats[stat === 'spc' ? 'spa' : stat] = ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .base").val();
 				ivs[stat] = gen > 2 ? ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .ivs").val() : ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .dvs").val() * 2 + 1;
 				evs[stat] = ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .evs").val();
 				boosts[stat] = ~~pokeInfo.find("." + LEGACY_STATS[gen][i] + " .boost").val();
 			}
-		}
-
-
 
 		if (ignoreStatMods) {
 			boosts = {};
 		}
-
-
-
-
 
 		
 		if (gen === 1) baseStats.spd = baseStats.spa;
@@ -3872,7 +3703,7 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 			evs: evs,
 			isDynamaxed: isDynamaxed,
 			alliesFainted: parseInt(pokeInfo.find(".alliesFainted").val()),
-			blitzRageFistHit: TITLE === EMERALD_BLITZ_TITLE && pokeInfo.find(".blitz-rage-hit").prop("checked"),
+			blitzRageFistHit: false,
 			boostedStat: boostedStat,
 			boosts: boosts,
 			curHP: curHP,
@@ -4077,7 +3908,7 @@ function createField() {
 	// console.log(is10Buff)
 	return new calc.Field({
 		pokeweb: opening,
-		blitzRunFaints: TITLE === EMERALD_BLITZ_TITLE ? Number($("#blitz-run-faints").val()) : undefined,
+		blitzRunFaints: undefined,
 		gameType: gameType, weather: weather, terrain: terrain, isMagicRoom: isMagicRoom, isWonderRoom: isWonderRoom, isGravity: isGravity,
 		isTabletsOfRuin: isTabletsOfRuin, isBeadsOfRuin: isBeadsOfRuin, isVesselOfRuin: isVesselOfRuin, isSwordOfRuin: isSwordOfRuin, isInverse: isInverse, isShadowyVeil: isShadowyVeil,
 		attackerSide: createSide(0), defenderSide: createSide(1)
@@ -4199,9 +4030,7 @@ $(".gen").change(function () {
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
 	items = calc.ITEMS[gen];
-	if (isPlatinumKaizoTitle(TITLE)) {
-		items = Array.from(new Set(items.concat(["RageCandyBar", "Pink Scarf", "Lucky Egg"])));
-	}
+	
 	abilities = calc.ABILITIES[gen];
 
 	if (!DEFAULTS_LOADED) {
@@ -4209,10 +4038,7 @@ $(".gen").change(function () {
 		setdex = SETDEX[gen];
 		if (settings.blankDevMode)
 			moves = calc.MOVES[gen];
-		else if (TITLE == "Ancestral X")
-			moves = calc.MOVES[6];
-		else
-			moves = calc.MOVES[9];
+		else { moves = calc.MOVES[9]; }
 		DEFAULTS_LOADED = true
 	}
 
@@ -4221,43 +4047,22 @@ $(".gen").change(function () {
 	var displayGen = gameGen === 9 ? 8 : gameGen;
 	$(".gen-specific.g" + displayGen).show();
 	$(".gen-specific").not(".g" + displayGen).hide();
-	if (TITLE === EMERALD_BLITZ_TITLE) {
-		$("#terrain-bar").hide();
-		$("select.boost option").filter((_, option) => Number(option.value) > 1).prop({disabled: true, hidden: true});
-	}
+	
 	var typeOptions = getSelectOptions(Object.keys(typeChart));
 	$("select.type1, select.move-type").find("option").remove().end().append(typeOptions);
 	$("select.type2").find("option").remove().end().append("<option value=\"\">(none)</option>" + typeOptions);
-	var moveOptions = getSelectOptions(Object.keys(moves), true);
+	var moveOptions = getSelectOptions(filterEvergreenMoveNames(Object.keys(moves)), true);
 	// The two sides' move lists start with only the moves their sets need, so the remembered sets show without
 	// waiting for ~8,000 options; the full lists fill in after the page has shown them (see setLazySelectOptions).
 	setLazySelectOptions($(LAZY_MOVE_SELECTS), moveOptions);
 	$("select.move-selector").not(LAZY_MOVE_SELECTS).find("option").remove().end().append(moveOptions);
-	var abilityOptions = getSelectOptions(abilities, true);
+	var abilityOptions = getSelectOptions(filterEvergreenAbilityNames(abilities), true);
 	$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
-	if (TITLE === EMERALD_BLITZ_TITLE && typeof backup_data !== "undefined" && backup_data.poks) {
-		registerImportedAbilityOptions(backup_data.poks);
-	}
+	
 	var itemOptions = getSelectOptions(items, true);
 	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
 	if (typeof backup_data !== "undefined") addPokewebEffectOptions(backup_data);
 });
-
-function getFirstValidSetOption(side="left") {
-	var sets = getSetOptions();
-
-	if (localStorage[side]) {
-		var setData = {}
-		setData["pokemon"] = localStorage[side].split(" (")[0]
-		setData["set"] = localStorage[side].split(" (")[1].split(")")[0]
-		setData["nickname"] = ""
-		setData["text"] = localStorage[side]
-		setData["id"] = localStorage[side]
-		return setData
-	} 
-
-	return undefined;
-}
 
 $(".notation").change(function () {
 	notation = $(this).val();
@@ -4347,6 +4152,20 @@ function clearField(options) {
 	$("input:checkbox[name='terrain']").prop("checked", false);
 }
 
+// Evergreen: list only moves/abilities that exist for Evergreen's Pokémon (js/data/evergreen_learnable.js). Typed Hidden
+// Power names stay because the calc picks one from the IVs.
+function filterEvergreenMoveNames(names) {
+	if (!Array.isArray(window.EVERGREEN_MOVES)) return names;
+	var keep = new Set(window.EVERGREEN_MOVES);
+	return names.filter(function (name) { return keep.has(name) || name === "(No Move)" || name.indexOf("Hidden Power") === 0; });
+}
+
+function filterEvergreenAbilityNames(names) {
+	if (!Array.isArray(window.EVERGREEN_ABILITIES)) return names;
+	var keep = new Set(window.EVERGREEN_ABILITIES);
+	return names.filter(function (name) { return keep.has(name); });
+}
+
 function getSetOptions(sets) {
 	var setsHolder = sets;
 	if (setsHolder === undefined) {
@@ -4354,7 +4173,7 @@ function getSetOptions(sets) {
 	}
 	var pokeNames = Object.keys(setsHolder);
 	// Evergreen: only list species that exist in the game's data.
-	if (TITLE === "Evergreen" && typeof poksData !== "undefined" && poksData) {
+	if ((typeof poksData !== "undefined") && poksData) {
 		var evergreenSpecies = {};
 		for (var name in poksData) evergreenSpecies[cleanString(name)] = true;
 		pokeNames = pokeNames.filter(function (pokeName) { return evergreenSpecies[cleanString(pokeName)]; });
@@ -4613,7 +4432,6 @@ function allPokemon(selector) {
 	return allSelector;
 }
 
-
 var g = settings.gen
 
 $(document).ready(async function () {
@@ -4624,7 +4442,7 @@ $(document).ready(async function () {
 		settings.damageGen = Math.min(parseInt(g),5)
 	} 
 
-		if ((settings.damageGen <= 5 && settings.switchIn < 10 && !(typeof TITLE === "string" && TITLE.includes("Platinum Redux"))) || TITLE.includes("Lumi")) {
+		if ((settings.damageGen <= 5 && settings.switchIn < 10)) {
 		trainerSprites = "front"
 		playerSprites = "back"
 		suffix = "gif"

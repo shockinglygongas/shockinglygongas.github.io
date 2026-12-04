@@ -1,10 +1,6 @@
 // SAVEREADERS FOR GEN 4/5 AND HG-ENGINE
 
 const DS_SAVE_SLOTS_PER_BOX = 30
-const GEN5_BOXES_TO_IMPORT = 7
-const GEN5_BOX_SLOT_COUNT = GEN5_BOXES_TO_IMPORT * DS_SAVE_SLOTS_PER_BOX
-const GEN5_TOTAL_BOXES = 24
-const GEN5_TOTAL_BOX_SLOT_COUNT = GEN5_TOTAL_BOXES * DS_SAVE_SLOTS_PER_BOX
 const GEN4_SAVE_BANK_SIZE = 0x40000
 
 var invalidSavSpeciesDebugCount = 0
@@ -13,12 +9,7 @@ var gen5SaveBattleLogMons = []
 function isHgeSaveReaderMode() {
     return (
         (typeof mechanics !== "undefined" && mechanics == "hge")
-        || (
-            typeof baseGame !== "undefined"
-            && baseGame == "HGSS"
-            && typeof save_expansion !== "undefined"
-            && save_expansion
-        )
+        || false
     )
 }
 
@@ -82,9 +73,7 @@ function readDsSaveBlockCounter(bytes, start, size) {
 }
 
 function getDsSaveLocationGameKey() {
-    if (baseGame == "BW" && baseVersion == "BW2") {
-        return "BW2"
-    }
+    
     return baseGame
 }
 
@@ -101,73 +90,15 @@ function resolveDsSavGrowthRateBySpeciesId(speciesId) {
     return Number.isFinite(growthRate) ? growthRate : null
 }
 
-function chooseDsPairedBlockOffset(preferredSaveCount, block1SaveCount, block2SaveCount, forceBlock2=false) {
-    const block1Invalid = isEmptyOrInvalidDsSaveCounter(block1SaveCount)
-    const block2Invalid = isEmptyOrInvalidDsSaveCounter(block2SaveCount)
-
-    if (forceBlock2 && !block2Invalid) {
-        return GEN4_SAVE_BANK_SIZE
-    }
-
-    if (!block1Invalid && block1SaveCount === preferredSaveCount) {
-        return 0
-    }
-
-    if (!block2Invalid && block2SaveCount === preferredSaveCount) {
-        return GEN4_SAVE_BANK_SIZE
-    }
-
-    if (block1Invalid && !block2Invalid) {
-        return GEN4_SAVE_BANK_SIZE
-    }
-
-    if (!block1Invalid && block2Invalid) {
-        return 0
-    }
-
-    if (!block1Invalid && !block2Invalid && block2SaveCount > block1SaveCount) {
-        return GEN4_SAVE_BANK_SIZE
-    }
-
-    return 0
-}
-
 $(document).ready(function() {
-    const hasConfiguredBaseGame = typeof window.baseGame === "string" && window.baseGame;
-    const shouldUseDsSaveReader = (
-        window.baseGame == "DP" ||
-        window.baseGame == "Pt" ||
-        window.baseGame == "HGSS" ||
-        window.baseGame == "BW" ||
-        (!hasConfiguredBaseGame && (gameGen == 4 || gameGen == 5 || isHgeSaveReaderMode()))
-    );
+    const hasConfiguredBaseGame = true && window.baseGame;
+    const shouldUseDsSaveReader = false;
 
-    if (shouldUseDsSaveReader) {
-        const saveUpload = document.getElementById('save-upload-g45') || document.getElementById('save-upload');
-        if (saveUpload) {
-            saveUpload.id = 'save-upload-g45';
-        }
-        $('#read-save').show()
-        $('#read-save').attr('for', 'save-upload-g45')
+    
 
-        $('#read-save').off('click.g45save').on('click.g45save', function(){
-            if ($('#save-upload-g45').length > 0) {
-                $('#save-upload-g45')[0].value = null
-            }
-        })
-    }
+    
 
-    if (TITLE.includes("Cascade")) {
-        sav_pok_names[653] = "Sawsbuck-Summer"
-        sav_pok_names[654] = "Sawsbuck-Autumn"
-        sav_pok_names[655] = "Sawsbuck-Winter"
-        sav_pok_names[656] = "Shellos-East"
-        sav_pok_names[657] = "Gastrodon-East"
-    }
-
-    if (isPlatinumKaizoTitle(TITLE)) {
-        sav_pok_growths = pk_pok_growths
-    }
+    
 
     const saveUploadG45 = document.getElementById('save-upload-g45');
     if (!saveUploadG45) {
@@ -182,43 +113,8 @@ $(document).ready(function() {
             importTarnishedPlatinumSave(file);
             return;
         }
-        if (baseGame == "DP") {
-            partyCountOffset = 0x94
-            smallBlockSize = 0xC100
-            boxDataOffset = 0xC104
-            bigBlockStart = boxDataOffset - 4
-            bigBlockSize = 0x121E0
-            footerSize = 20
-            partyPokSize = 236
-        } else if (baseGame == "Pt") {
-            partyCountOffset = 0x9C
-            smallBlockSize = 0xCF2C
-            boxDataOffset = 0xCF30
-            bigBlockStart = boxDataOffset - 4
-            bigBlockSize = 0x121E4
-            footerSize = 20
-            partyPokSize = 236
-        } else if (baseGame == "HGSS") {
-            configureHgssSaveReaderOffsets()
-        } else if (baseGame == "BW") {
-            partyCountOffset = 0x18e00 + 4
-            boxDataOffset = 0x400
-            boxSize = 0xFF0
-            partySize = 0x534
-            checksumsOffset = 0x23F00
-            checksumEnd = 0x23F9A
-            partyPokSize = 220
-            checksumTableSize = 0x8C
-
-            if (baseVersion == "BW2") {
-                checksumsOffset = 0x25F00
-                checksumEnd = 0x25FA2
-                checksumTableSize = 0x94
-            }
-        } else {
-            window.alert("Choose a base game in Calc Configs before importing a Nintendo DS save.")
+        window.alert("Choose a base game in Calc Configs before importing a Nintendo DS save.")
             return;
-        }
 
         const reader = new FileReader();
         saveFileName = $('#save-upload-g45').val().split("\\").pop()
@@ -230,10 +126,7 @@ $(document).ready(function() {
             // Blank-dev/Ddex configuration finishes after some document-ready
             // handlers. Resolve HGSS/HGE offsets at file-load time so the reader
             // cannot retain the earlier vanilla defaults.
-            if (baseGame == "HGSS") {
-                configureHgssSaveReaderOffsets()
-                battleStatSize = (partyPokSize - 136) / 2
-            }
+            
 
             // Extract the processing logic into a separate function for retry
             function processSaveFile(forceBlock2 = false) {
@@ -267,49 +160,7 @@ $(document).ready(function() {
 
                     smallBlockStart = 0
 
-                    if (baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS") {
-                        smallBlock1SaveCount = readDsSaveBlockCounter(view, 0, smallBlockSize)
-                        smallBlock2SaveCount = readDsSaveBlockCounter(view, GEN4_SAVE_BANK_SIZE, smallBlockSize)
-                        if (smallBlock1SaveCount === null && smallBlock2SaveCount === null) {
-                            throw new Error("The save does not contain a complete trainer block.")
-                        }
-                        var bigBlock1SaveCount = readDsSaveBlockCounter(view, bigBlockStart, bigBlockSize)
-                        var bigBlock2SaveCount = readDsSaveBlockCounter(view, bigBlockStart + GEN4_SAVE_BANK_SIZE, bigBlockSize)
-                        if (bigBlock1SaveCount === null && bigBlock2SaveCount === null) {
-                            throw new Error("The save does not contain a complete PC block.")
-                        }
-                        var smallBlock1Invalid = isEmptyOrInvalidDsSaveCounter(smallBlock1SaveCount)
-                        var smallBlock2Invalid = isEmptyOrInvalidDsSaveCounter(smallBlock2SaveCount)
-                        if (!smallBlock2Invalid && (smallBlock1Invalid || forceBlock2 || smallBlock2SaveCount > smallBlock1SaveCount)) {
-                            partyCountOffset += GEN4_SAVE_BANK_SIZE
-                            console.log("now reading party from block 2")
-                            smallBlockStart = GEN4_SAVE_BANK_SIZE
-                        } else {
-                            console.log("now reading party from block 1")
-                        }
-                        var selectedSmallBlockSaveCount = smallBlockStart === GEN4_SAVE_BANK_SIZE ? smallBlock2SaveCount : smallBlock1SaveCount
-                        var bigBlockOffset = chooseDsPairedBlockOffset(selectedSmallBlockSaveCount, bigBlock1SaveCount, bigBlock2SaveCount, forceBlock2)
-                        if (bigBlockOffset === GEN4_SAVE_BANK_SIZE) {
-                            boxDataOffset += GEN4_SAVE_BANK_SIZE
-                            bigBlockStart += GEN4_SAVE_BANK_SIZE
-                            console.log("now reading box from block 2")
-                        } else {
-                            console.log("now reading box from block 1")
-                        }
-                        var trainerIdOffset = smallBlockStart + (baseGame == "HGSS" ? 0x74 : 0x78)
-                        var tid = view[trainerIdOffset] | (view[trainerIdOffset + 1] << 8)
-                        var sid = view[trainerIdOffset + 2] | (view[trainerIdOffset + 3] << 8)
-                        importedTrainerId = tid
-                        importedSecretId = sid
-                        importedTrainerIdSecret = ((tid & 0xFFFF) | ((sid & 0xFFFF) << 16)) >>> 0
-                        localStorage.lastTid = importedTrainerIdSecret
-                    } else if (baseGame == "BW") {
-                            const tidSid =  read32BitIntegerFromUint8Array(view,  0x19414); // BW2
-                            importedTrainerId = tidSid & 0xFFFF
-                            importedSecretId = (tidSid >>> 16) & 0xFFFF
-                            importedTrainerIdSecret = tidSid >>> 0
-                            localStorage.lastTid = tidSid;  
-                    }
+                    
 
                     // Step 1: Get 'n' from offset 0x9C (single byte)
                     var n = view[partyCountOffset];
@@ -322,7 +173,6 @@ $(document).ready(function() {
                     partySlotMetadata = []
                     partyPIDs = []
                     gen5SaveBattleLogMons = []
-
 
                     // Step 2: Loop 'n' times to read and decrypt each 236-byte chunk       
                     CHUNK_SIZE = partyPokSize
@@ -351,12 +201,7 @@ $(document).ready(function() {
                        totalBoxSlotCount = 870
                     }
 
-                    if (baseGame == "BW") {
-                        liveBoxSlotCount = GEN5_BOX_SLOT_COUNT
-                        totalBoxSlotCount = GEN5_TOTAL_BOX_SLOT_COUNT
-                    } else if (baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS") {
-                        totalBoxSlotCount = 540
-                    }
+                    
 
                     boxPokOffsets = {}
                     savBox = []
@@ -365,15 +210,7 @@ $(document).ready(function() {
                     for (let i = 0; i < totalBoxSlotCount; i++) {
                         // Extract the chunk of 236 bytes from the binary data
 
-                       if (baseGame == "HGSS") {
-                         if (i > 0 && i % DS_SAVE_SLOTS_PER_BOX == 0) {
-                            offset += 16
-                         } 
-                       } else if (baseGame == "BW") {
-                         if (i > 0 && i % DS_SAVE_SLOTS_PER_BOX == 0) {
-                            offset += 16
-                         } 
-                       }
+                       
                       
                        chunk = view.slice(offset, offset + CHUNK_SIZE);
                        const showdownBlock = parsePKM(chunk, false, offset, {
@@ -393,9 +230,7 @@ $(document).ready(function() {
                        offset += CHUNK_SIZE                 
                     }
                     var gen5BattleLogData = null
-                    if (baseGame == "BW" && window.Gen5SaveBattleLog && typeof window.Gen5SaveBattleLog.parse === "function") {
-                        gen5BattleLogData = window.Gen5SaveBattleLog.parse(view, { baseVersion: baseVersion || "BW" })
-                    }
+                    
 
                     return {
                         showdownImport: showdownImport,
@@ -421,27 +256,13 @@ $(document).ready(function() {
                 try {
                     importedSnapshot = processSaveFile(forceBlock2);
                 } catch (error) {
-                    if (baseGame !== "BW" &&
-                        isEmptyOrInvalidDsSaveCounter(readDsSaveBlockCounter(view, GEN4_SAVE_BANK_SIZE, smallBlockSize))) {
+                    if (isEmptyOrInvalidDsSaveCounter(readDsSaveBlockCounter(view, GEN4_SAVE_BANK_SIZE, smallBlockSize))) {
                         throw error;
                     }
                     console.log('First attempt failed, retrying with forceBlock2=true');
                     
                     // Reset any modified offsets before retry
-                    if (baseGame == "DP") {
-                        partyCountOffset = 0x94
-                        boxDataOffset = 0xC104
-                        bigBlockStart = boxDataOffset - 4
-                    } else if (baseGame == "Pt") {
-                        partyCountOffset = 0x9C
-                        boxDataOffset = 0xCF30
-                        bigBlockStart = boxDataOffset - 4
-                    } else if (baseGame == "HGSS") {
-                        configureHgssSaveReaderOffsets()
-                    } else if (baseGame == "BW") {
-                        partyCountOffset = 0x18e00 + 4
-                        boxDataOffset = 0x400
-                    }
+                    
                     
                     importedSnapshot = processSaveFile(true); // Retry with forceBlock2=true
                     console.log('Retry with forceBlock2=true succeeded');
@@ -457,8 +278,8 @@ $(document).ready(function() {
                 }
                 if (typeof window.updateSaveFileBattleLog === 'function') {
                     window.updateSaveFileBattleLog(
-                        baseGame == "BW" ? importedSnapshot.gen5BattleLogData : null,
-                        baseGame == "BW" ? importedSnapshot.gen5BattleLogMons : [],
+                        null,
+                        [],
                         importedSnapshot.saveFileName || saveFileName
                     )
                 }
@@ -473,17 +294,6 @@ $(document).ready(function() {
 });
 
 })
-
-function uint8ArrayFromNumberArray(values) {
-    if (!Array.isArray(values)) {
-        throw new Error("Expected an array of byte values");
-    }
-    const out = new Uint8Array(values.length);
-    for (let i = 0; i < values.length; i++) {
-        out[i] = Number(values[i]) & 0xFF;
-    }
-    return out;
-}
 
 function buildDsSaveDeadMonFromShowdown(showdownBlock, box, slot) {
     const text = String(showdownBlock || "").replace(/\r/g, "").trim();
@@ -661,16 +471,6 @@ function getSaveEditorTargetLevel() {
     return level;
 }
 
-function wordsFromUint8LE(byteArray, byteOffset, byteLength) {
-    const words = [];
-    for (let i = 0; i < byteLength; i += 2) {
-        const lo = byteArray[byteOffset + i] || 0;
-        const hi = byteArray[byteOffset + i + 1] || 0;
-        words.push((hi << 8) | lo);
-    }
-    return words;
-}
-
 function isPKMChunkEmpty(byteArray) {
     for (let i = 0; i < byteArray.length; i++) {
         if ((byteArray[i] || 0) !== 0) {
@@ -692,46 +492,6 @@ function getDsPkmChecksum(decryptedWords) {
     return checksum;
 }
 
-function rewriteUint8FromWordsLE(targetBytes, byteOffset, words) {
-    const bytes = convert16BitWordsToUint8Array(words);
-    targetBytes.set(bytes, byteOffset);
-}
-
-function buildParsePKMChunkFromPossiblyDecryptedLuaChunk(chunk, is_party=false) {
-    const normalized = new Uint8Array(chunk); // clone
-    const pv = read32BitIntegerFromUint8Array(normalized, 0);
-    const checksum = (normalized[0x07] << 8) | normalized[0x06];
-
-    const coreWords = wordsFromUint8LE(normalized, 0x08, 128);
-    const encryptedCore = encryptData(coreWords, checksum, 64);
-    rewriteUint8FromWordsLE(normalized, 0x08, encryptedCore);
-
-    if (is_party && normalized.length >= 236) {
-        const battleWordCount = (236 - 136) / 2;
-        const battleWords = wordsFromUint8LE(normalized, 136, 100);
-        const encryptedBattle = encryptData(battleWords, pv, battleWordCount);
-        rewriteUint8FromWordsLE(normalized, 136, encryptedBattle);
-    }
-
-    return normalized;
-}
-
-function tryParseLuaRawPartySlot0WithFallback(chunk, offset=0) {
-    try {
-        const out = parsePKM(chunk, true, offset);
-        if (typeof out === "string" && out.length > 0) {
-            return out;
-        }
-    } catch (err) {
-        console.warn("Lua raw party slot0 parsePKM failed (normal path), retrying as pre-decrypted chunk", err);
-    }
-
-    // Slot 0 is parsed first in this import path, so a reset is safe before retry.
-    resetParsedPokemonGlobalsForGen4Import();
-    const normalizedChunk = buildParsePKMChunkFromPossiblyDecryptedLuaChunk(chunk, true);
-    return parsePKM(normalizedChunk, true, offset);
-}
-
 function isDsSaveEggPokemon(monName, ivValue) {
     return monName === "Egg" || monName === "Bad Egg" || ((ivValue >>> 30) & 0x1) === 1;
 }
@@ -743,9 +503,7 @@ function isDsSaveBadEggSpecies(monName) {
 // Parse a DS PokeLua/DeSmuME Box-<tid>.json dump where `party` and `boxes` contain raw bytes.
 // Reuses parsePKM() so offsets/decryption stay aligned with the main Gen 4/5 save parser.
 function parsePokeLuaGen4RawBoxDump(boxDumpInput) {
-    if (!(baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS" || baseGame == "BW")) {
-        throw new Error("parsePokeLuaGen4RawBoxDump only supports DS Pt/HGSS/BW");
-    }
+    throw new Error("parsePokeLuaGen4RawBoxDump only supports DS Pt/HGSS/BW");
 
     const dump = (typeof boxDumpInput === "string") ? JSON.parse(boxDumpInput) : boxDumpInput;
     if (!dump || typeof dump.party !== "string" || typeof dump.boxes !== "string") {
@@ -768,13 +526,9 @@ function parsePokeLuaGen4RawBoxDump(boxDumpInput) {
         throw new Error(`Unexpected box struct size for DS dump (box=${boxStruct})`);
     }
 
-    if ((baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS") && partyStruct !== 236) {
-        throw new Error(`Unexpected party struct size for Gen 4 dump (party=${partyStruct})`);
-    }
+    
 
-    if (baseGame == "BW" && partyStruct !== 220) {
-        throw new Error(`Unexpected party struct size for BW dump (party=${partyStruct})`);
-    }
+    
 
     partyPokSize = partyStruct;
     battleStatSize = (partyPokSize - 136) / 2;
@@ -789,14 +543,10 @@ function parsePokeLuaGen4RawBoxDump(boxDumpInput) {
     for (let i = 0; i < partyCountParsed; i++) {
         const start = i * partyStruct;
         const chunk = partyBytes.slice(start, start + partyStruct);
-        if (i === 0 && (baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS")) {
-            showdownImport += tryParseLuaRawPartySlot0WithFallback(chunk, start);
-        } else {
-            showdownImport += parsePKM(chunk, true, start, {
+        showdownImport += parsePKM(chunk, true, start, {
                 storage: "party",
                 partySlot: i,
             });
-        }
     }
 
     for (let i = 0; i < boxSlotsParsed; i++) {
@@ -845,7 +595,7 @@ function parsePokeLuaGen4RawBoxDump(boxDumpInput) {
         boxSlotsDumped: boxSlotsParsed,
         showdownImport,
         deadMons,
-        gen5BattleLogMons: baseGame == "BW" ? gen5SaveBattleLogMons.slice() : [],
+        gen5BattleLogMons: [],
         source: "desmume",
         rawDump: dump,
     };
@@ -888,18 +638,13 @@ function getPartySlotOffset(partyIndex) {
 function getBoxSlotOffset(boxIndex) {
   // Your parsing loop adds +16 padding after every 30 slots for HGSS and BW. :contentReference[oaicite:3]{index=3}
   // Pt has no such padding in your code.
-  const pad = (baseGame === "HGSS" || baseGame === "BW") ? (Math.floor(boxIndex / 30) * 16) : 0;
+  const pad = 0;
   return boxDataOffset + (boxIndex * 136) + pad; // box chunk size is always 136 in your parser :contentReference[oaicite:4]{index=4}
 }
 
 function getSlotOffset(loc) {
   loc = parseLoc(loc);
   return (loc.where === "party") ? getPartySlotOffset(loc.index) : getBoxSlotOffset(loc.index);
-}
-
-function getSlotByteLength(loc) {
-  loc = parseLoc(loc);
-  return (loc.where === "party") ? partyPokSize : 136;
 }
 
 // -------- PKM decode/encode (side-effect free) --------
@@ -984,13 +729,8 @@ function writePKMToView(pkm) {
   setPKMNCheckSum(pkm.decryptedData, pkm.offset);
 
   // Update save-block checksums / add download button (matches your update funcs) :contentReference[oaicite:12]{index=12}
-  if (baseGame !== "BW") {
-    if (pkm.isParty) setSmallBlockChecksum();
+  if (pkm.isParty) setSmallBlockChecksum();
     else setBigBlockCheckSum();
-  } else {
-    // BW checksums are handled at download time in your code. :contentReference[oaicite:13]{index=13}
-    // You can still call addSaveBtn() so you can export immediately.
-  }
   addSaveBtn();
 }
 
@@ -1013,102 +753,6 @@ function editPokemonWord(loc, wordIndex, value) {
   return pkm; // return metadata so you can inspect indices in console
 }
 
-// Higher-level editor that gives you indices + helpers
-function editPokemon(loc, fn) {
-  loc = parseLoc(loc);
-  const offset = getSlotOffset(loc);
-  const pkm = readPKMFromViewAtOffset(offset, loc.where === "party");
-
-  if (pkm.empty) throw new Error(`Slot is empty: ${loc.where}:${loc.index}`);
-
-  const api = {
-    pkm,
-
-    // common fields
-    getSpecies: () => pkm.decryptedData[pkm.idx.species],
-    setSpecies: (speciesId) => { pkm.decryptedData[pkm.idx.species] = speciesId & 0xFFFF; },
-
-    getMove: (slot0to3) => pkm.decryptedData[pkm.idx.moves + slot0to3],
-    setMove: (slot0to3, moveId) => { pkm.decryptedData[pkm.idx.moves + slot0to3] = moveId & 0xFFFF; },
-
-    setItem: (itemId) => { pkm.decryptedData[pkm.idx.item] = itemId & 0xFFFF; },
-
-    // ability is stored in high byte of mon_data_offset+6 in your code :contentReference[oaicite:14]{index=14}
-    setAbilityIndex: (abilityIndex) => {
-      const i = pkm.idx.abilityFriendship;
-      pkm.decryptedData[i] = (pkm.decryptedData[i] & 0x00FF) | ((abilityIndex & 0xFF) << 8);
-    },
-
-    // raw word editing
-    setWord: (wordIndex, value) => { pkm.decryptedData[wordIndex] = value & 0xFFFF; },
-    getWord: (wordIndex) => pkm.decryptedData[wordIndex],
-
-    // expose offsets so you can script quickly
-    indices: pkm.idx
-  };
-
-  fn(api);
-  writePKMToView(pkm);
-  return pkm;
-}
-
-// Duplicate any slot -> any slot by raw byte copy.
-// This is a true clone of the slot bytes (including party battle stats region).
-function duplicatePokemonSlot(srcLoc, dstLoc) {
-  srcLoc = parseLoc(srcLoc);
-  dstLoc = parseLoc(dstLoc);
-
-  const srcOffset = getSlotOffset(srcLoc);
-  const dstOffset = getSlotOffset(dstLoc);
-
-  const srcLen = getSlotByteLength(srcLoc);
-  const dstLen = getSlotByteLength(dstLoc);
-
-  if (srcLen !== dstLen) {
-    throw new Error(`Slot sizes differ (src ${srcLen}, dst ${dstLen}). party<->box copies are allowed only if same size; yours are not.`);
-  }
-
-  const bytes = view.slice(srcOffset, srcOffset + srcLen);
-  view.set(bytes, dstOffset);
-
-  // Update block checksums like your update funcs :contentReference[oaicite:15]{index=15}
-  if (baseGame !== "BW") {
-    // If either side is party, small block checksum needs update.
-    // If either side is box, big block checksum needs update.
-    if (srcLoc.where === "party" || dstLoc.where === "party") setSmallBlockChecksum();
-    if (srcLoc.where === "box" || dstLoc.where === "box") setBigBlockCheckSum();
-  }
-
-  addSaveBtn();
-  return { srcLoc, dstLoc, srcOffset, dstOffset, len: srcLen };
-}
-
-
-
-
-
-function setBWChecksums() {
-    // set box checksums
-    for (let i = 0; i < 24;i++) {
-        // calcualte checksum for pc box
-        var boxStart = boxDataOffset + (i * 0x1000)
-        var checksum = getCheckSum(view.slice(boxStart, boxStart + boxSize))
-
-        // set new checksum
-        view.set([checksum & 0xFF, (checksum >>> 8) & 0xFF], boxStart + boxSize + 2)
-        view.set([checksum & 0xFF, (checksum >>> 8) & 0xFF], checksumsOffset + (i * 2) + 2)
-    }
-
-    // set party checksum
-    var partyChecksum = getCheckSum(view.slice(0x18e00, 0x18e00 + partySize))
-    view.set([partyChecksum & 0xFF, (partyChecksum >>> 8) & 0xFF], 0x18e00 + partySize + 2)
-    view.set([partyChecksum & 0xFF, (partyChecksum >>> 8) & 0xFF], checksumsOffset + 52)
-
-    // set checksum table
-    checksumsChecksum = getCheckSum(view.slice(checksumsOffset, checksumsOffset + checksumTableSize))
-    view.set([checksumsChecksum & 0xFF, (checksumsChecksum >>> 8) & 0xFF], checksumEnd)
-}
-
 // The decryptData function, as described earlier
 function decryptData(encryptedData, checksum, wordCount=64) {
     const decryptedData = [];
@@ -1129,27 +773,6 @@ function decryptData(encryptedData, checksum, wordCount=64) {
     return decryptedData;
 }
 
-function getTop16BitsAsInt(bigint) {
-  const totalBits = bigint.toString(2).length;       // Get the bit length of the BigInt
-  const shiftAmount = totalBits - 16;                // Calculate the shift to get top 16 bits
-
-  if (shiftAmount <= 0) {
-    return Number(bigint & BigInt(0xFFFF));          // If 16 bits or less, just mask directly
-  }
-
-  const top16Bits = (bigint >> BigInt(shiftAmount)) & BigInt(0xFFFF); // Shift and mask
-  return Number(top16Bits);                          // Convert to regular integer
-}
-
-function toLittleEndian(value) {
-    // Ensure the value is within the 2-byte range (0 to 65535)
-    value &= 0xFFFF;
-
-    // Convert to little-endian by swapping the bytes
-    const littleEndianValue = ((value & 0xFF) << 8) | ((value >> 8) & 0xFF);
-    return littleEndianValue;
-}
-
 function decodeDsNickname(decryptedData, nicknameDataOffset) {
     let nickname = ""
 
@@ -1162,11 +785,7 @@ function decodeDsNickname(decryptedData, nicknameDataOffset) {
             break
         }
 
-        if (baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS") {
-            nickname += textTable[character] || ""
-        } else {
-            nickname += String.fromCharCode(character)
-        }
+        nickname += String.fromCharCode(character)
     }
 
     return nickname.replaceAll('\u0000', '')
@@ -1201,7 +820,6 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
 
     battleStats = chunk.slice(136)
     chunk = chunk.slice(8,136)
-
 
     // Convert chunk to array of 16-bit words (2-byte integers) for decryption
     const encryptedData = [];
@@ -1386,7 +1004,6 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
     var spe_ev = decryptedData[mon_data_offset + 9] >> 8 & 0xFF
     var spd_ev = decryptedData[mon_data_offset + 10] >> 8 & 0xFF
 
-
     let nn = decodeDsNickname(decryptedData, nn_data_offset)
     
     var iv_value = (decryptedData[move_data_offset + 9] << 16) | (decryptedData[move_data_offset + 8]  & 0xFFFF)
@@ -1394,11 +1011,7 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
     let met_location
 
     const locationGameKey = getDsSaveLocationGameKey()
-    if (baseGame == "DP" || baseGame == "Pt" || baseGame == "HGSS") {
-        met_location = locations[baseGame][decryptedData[move_data_offset + 15]] 
-    } else {
-        met_location = locations[locationGameKey][decryptedData[met_data_offset + 12]] 
-    }
+    met_location = locations[locationGameKey][decryptedData[met_data_offset + 12]]
     
 
     if (isHgeSaveReaderMode()) {
@@ -1411,13 +1024,7 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
         }
     }
 
-
-    if (baseGame != "BW") {
-        var nature = natures[Math.abs(pv) % 25]
-    } else {
-        var natureIndex = decryptedData[move_data_offset + 12] >> 8  
-        var nature = natures[natureIndex]
-    }
+    var nature = natures[Math.abs(pv) % 25]
 
     var exp = (decryptedData[mon_data_offset + 5] << 16) | (decryptedData[mon_data_offset + 4]  & 0xFFFF)
     var isEgg = isDsSaveEggPokemon(mon_name, iv_value)
@@ -1490,9 +1097,6 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
     var level;
     if (partyLevel >= 1 && partyLevel <= 100) {
         level = partyLevel;
-    } else if (exp_table && typeof TITLE === "string" && TITLE === "Absolute SoulSilver: The End") {
-        // HGSS uses the stored species ID for EXP, even when the display name is a form.
-        level = get_level(exp_table, exp);
     } else {
         level = resolveSavLevelFromExperience(mon_name, exp);
         if (!Number.isFinite(level)) {
@@ -1505,51 +1109,7 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
         parsedMoveNames.push(getDsSaveEntry(sav_move_names, decryptedData[move_data_offset + i], unmapped?.moves))
     }
 
-    if (baseGame == "BW" && parseContext && !isEgg) {
-        var battleCounters = (window.Gen5SaveBattleLog
-            && typeof window.Gen5SaveBattleLog.decodePokemonCounters === "function")
-            ? window.Gen5SaveBattleLog.decodePokemonCounters(decryptedData, shiftOrder)
-            : { koCount: 0, battlesBrought: 0, battlesUsed: 0 }
-        gen5SaveBattleLogMons.push({
-            rawSpeciesId: rawSpeciesId,
-            species: mon_name,
-            nickname: nn,
-            gender: gender,
-            heldItem: item_name,
-            ability: ability || "Unknown",
-            nature: nature || "Unknown",
-            level: level,
-            evs: {
-                hp: hp_ev,
-                atk: atk_ev,
-                def: def_ev,
-                spa: spa_ev,
-                spd: spd_ev,
-                spe: spe_ev,
-            },
-            ivs: {
-                hp: ivs[0],
-                atk: ivs[1],
-                def: ivs[2],
-                spa: ivs[3],
-                spd: ivs[4],
-                spe: ivs[5],
-            },
-            met: met_location || "",
-            storage: parseContext.storage || (is_party ? "party" : "box"),
-            partySlot: Number.isInteger(parseContext.partySlot) ? parseContext.partySlot : null,
-            box: Number.isInteger(parseContext.box) ? parseContext.box : null,
-            boxSlot: Number.isInteger(parseContext.boxSlot) ? parseContext.boxSlot : null,
-            battleCounters: battleCounters,
-            koCount: battleCounters.koCount,
-            battlesBrought: battleCounters.battlesBrought,
-            battlesUsed: battleCounters.battlesUsed,
-            moves: parsedMoveNames.filter(function(moveName) {
-                return typeof moveName === "string" && moveName && moveName !== "-----"
-            }),
-        })
-    }
-
+    
 
     showdownString += `Level: ${level}\n`
     showdownString += `${nature} Nature\n`
@@ -1576,13 +1136,11 @@ function parsePKM(chunk, is_party=false, offset=0, parseContext=null) {
     return showdownString    
 }
 
-
 function read32BitIntegerFromUint8Array(array, offset = 0) {
   const buffer = array.buffer; // Get the ArrayBuffer from the Uint8Array
   const view = new DataView(buffer, array.byteOffset, array.byteLength);
   return view.getUint32(offset, true); // true for little-endian
 }
-
 
 function getIVs(ivValue) {
 
@@ -1670,9 +1228,7 @@ function getSaveSyncSpeciesName(speciesNameOverride=false) {
 }
 
 function hasWritableDsSaveForCurrentSelection(speciesNameOverride=false) {
-    if (!saveUploaded || !["HGSS", "BW", "Pt", "BW2"].includes(baseGame)) {
-        return false;
-    }
+    return false;
 
     if (typeof view === "undefined" || !view) {
         return false;
@@ -1821,7 +1377,6 @@ function updatePKMNProps(decryptedData, expIndex, movesIndex) {
         decryptedData[expIndex - 3] = item_index
     }
 
-
     // write ability
     var ab_index = sav_abilities.indexOf($('#abilityL1').val())
     if (ab_index > -1) {
@@ -1829,15 +1384,9 @@ function updatePKMNProps(decryptedData, expIndex, movesIndex) {
         decryptedData[expIndex + 2] = (decryptedData[expIndex + 2] & 0xFF) | (ab_index << 8);
     }
 
-
     // write nature
     var nature_index = natures.indexOf($('#natureL1').val())
-    if (baseGame == 'BW') {
-        if (nature_index > -1) {
-            decryptedData[movesIndex + 12] = (decryptedData[movesIndex + 12] & 0xFF) | (nature_index << 8);
-        }
-    }
-
+    
 
     // write EVs
     var hp_ev = getSaveEditorEvValue('.hp')
@@ -1917,7 +1466,6 @@ function updatePartyPKMN(edge=false, speciesNameOverride=false) {
         console.log(updatedBattleStat)
         alert("Something went wrong, please refresh page and try again. Please contact hzla on discord and let me know what you were doing right before seeing this message if possible.")
     }
-
 
     savParty[partyIndex] = updatePKMNLevel(savParty[partyIndex], partyExpIndexes[partyIndex], expTables[partyExpTables[partyIndex]], level, edge, speciesName)
     
@@ -2005,17 +1553,13 @@ function setPKMNCheckSum(decryptedData, offset) {
 }
 
 function setSmallBlockChecksum() {
-    if (baseGame != "BW") {
-        var checkSum = getCheckSum(view.slice(smallBlockStart, smallBlockSize + smallBlockStart - footerSize))
+    var checkSum = getCheckSum(view.slice(smallBlockStart, smallBlockSize + smallBlockStart - footerSize))
         view.set([checkSum & 0xFF, (checkSum >>> 8) & 0xFF], smallBlockSize + smallBlockStart - 2)
-    }
 }
 
 function setBigBlockCheckSum() {
-    if (baseGame != "BW") {
-        var checkSum = getCheckSum(view.slice(bigBlockStart, bigBlockStart + bigBlockSize - footerSize))
-        view.set([checkSum & 0xFF, (checkSum >>> 8) & 0xFF], bigBlockStart + bigBlockSize - 2)
-    } 
+    var checkSum = getCheckSum(view.slice(bigBlockStart, bigBlockStart + bigBlockSize - footerSize))
+        view.set([checkSum & 0xFF, (checkSum >>> 8) & 0xFF], bigBlockStart + bigBlockSize - 2) 
 }
 
 function addSaveBtn() {
@@ -2052,7 +1596,6 @@ function encryptData(decryptedData, checksum, wordCount=64) {
     return encryptedData;
 }
 
-
 function convert16BitWordsToUint8Array(words) {
     const byteArray = new Uint8Array(words.length * 2); // Each word produces 2 bytes
     for (let i = 0; i < words.length; i++) {
@@ -2067,9 +1610,7 @@ function convert16BitWordsToUint8Array(words) {
 }
 
 function downloadSave() {
-    if (baseGame == "BW") {
-        setBWChecksums()
-    }
+    
     const blob = new Blob([view], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -2090,31 +1631,6 @@ function getSelectedPoks() {
     return selected
 }
 
-function getAllPoks() {
-    var selected = []
-    $('#p1 .trainer-pok-list .left-side').each(function() {
-        selected.push($(this).attr('data-id').split(" (My")[0])
-    })
-    return selected
-}
-
-function bedtime() {
-    for (let i=0;i<partyCount;i++) {
-        var battleStat = decryptedBattleStats[i]
-
-        battleStat[0] = 1
-
-        var encryptedBattleStat = encryptData(battleStat, partyPIDs[i], battleStatSize)
-        uint8PokArray = convert16BitWordsToUint8Array(encryptedBattleStat)
-        view.set(uint8PokArray, partyCountOffset + 4 + (i * partyPokSize) + 136)
-    }
-
-    changelog += `<p>Party set to 1 turn sleep</p>`
-    $('#changelog').html(changelog)
-    setSmallBlockChecksum()   
-    addSaveBtn()
-}
-
 function updateBattleStat(battleStat, speciesName, batch=false) {
     if (!batch) {
         level = getSaveEditorTargetLevel()
@@ -2127,8 +1643,6 @@ function updateBattleStat(battleStat, speciesName, batch=false) {
             throw new Error("Cannot update battle stats: invalid batch target level.");
         }
     }
-
-
 
     const currentHp = parseInt($('#currentHpL1').val())
         
@@ -2152,10 +1666,6 @@ function updateBattleStat(battleStat, speciesName, batch=false) {
     const sd = getStat([natMods[set.nature].plus, natMods[set.nature].minus], 'spd', pokeinfo.bs.sd, set.ivs.sd, set.evs.sd,level)
     const sp = getStat([natMods[set.nature].plus, natMods[set.nature].minus], 'spe', pokeinfo.bs.sp, set.ivs.sp, set.evs.sp,level)
 
-
-
-
-
     const status = $('#statusL1').val()
 
     
@@ -2174,8 +1684,7 @@ function updateBattleStat(battleStat, speciesName, batch=false) {
     // only edit current hp and status if manually editing
     if (!batch) {
         battleStat[3] = currentHp  
-        if (baseGame != "BW") {
-            if (status == "Poisoned") {
+        if (status == "Poisoned") {
                 battleStat[0] = 0 | (1 << 3)
             } else if (status == "Asleep") {
                 battleStat[0] = 1
@@ -2190,49 +1699,14 @@ function updateBattleStat(battleStat, speciesName, batch=false) {
             } else { // healthy
                 battleStat[0] = 0 
             }
-        } else {
-            if (status == "Poisoned") {
-                battleStat[0] = 5
-            } else if (status == "Asleep") {
-                battleStat[0] = 2
-            } else if (status == "Burned") {
-                battleStat[0] = 4  
-            } else if (status == "Paralyzed") {
-                battleStat[0] = 1 
-            } else if (status == "Frozen") {
-                battleStat[0] = 3 
-            } else if (status == "Badly Poisoned") {
-                battleStat[0] = 6
-            } else { // healthy
-                battleStat[0] = 0 
-            }
-        }
     }
     return battleStat
-}
-
-function adjustPokemonPV(originalPV, desiredNature) {
-    // Extract the original block shift order
-    const originalShiftOrder = ((originalPV & 0x3E000) >> 0xD) % 24;
-  
-    // Try different PV values to find one that matches the desired criteria
-    for (let i = 0; i < 25; i++) {
-        const candidatePV = originalPV - (originalPV % 25) + desiredNature + (i * 25);
-        
-        // Check if the candidate PV maintains the original block shift order
-        const candidateShiftOrder = ((candidatePV & 0x3E000) >> 0xD) % 24;
-        
-        if (candidateShiftOrder === originalShiftOrder) {
-            return candidatePV;
-        }
-    }
 }
 
 function getStat(mods, stat, base, iv, ev, level) {
     if (!ev) {
         ev = 0
     }
-
 
     if (!iv && iv != 0) {
         iv = 31

@@ -167,8 +167,6 @@ function setSettingsDefaults() {
     $('#toggle-additional-field-options').text(`Show ${['More', 'Less'][parseInt(localStorage.showAdditionalFieldOptions)]}`)
   }
 
-
-
   // if first time
   if (typeof localStorage.battlenotes === 'undefined') {
     localStorage.battlenotes = '1'
@@ -204,7 +202,7 @@ function getMoveAiPreviewSettingEnabled() {
     if (typeof MoveAiPreviewSettings !== "undefined" && MoveAiPreviewSettings.getEnabled) {
         return MoveAiPreviewSettings.getEnabled()
     }
-    var title = typeof TITLE === "string" ? TITLE : "NONE"
+    var title = TITLE
     return localStorage.getItem(getMoveAiPreviewStorageKey(title)) === "1"
 }
 
@@ -212,7 +210,7 @@ function setMoveAiPreviewSettingEnabled(enabled) {
     if (typeof MoveAiPreviewSettings !== "undefined" && MoveAiPreviewSettings.setEnabled) {
         return MoveAiPreviewSettings.setEnabled(enabled)
     }
-    var title = typeof TITLE === "string" ? TITLE : "NONE"
+    var title = TITLE
     localStorage.setItem(getMoveAiPreviewStorageKey(title), enabled ? "1" : "0")
     return enabled
 }
@@ -346,46 +344,29 @@ function setSettingsTogglesFromLocalStorage() {
     applyMobileMoveUiPreference()
 }
 
-function isImperiumTitle() {
-    return typeof TITLE === "string" && TITLE.includes("Imperium")
-}
-
-function canShowRandomizedToggleForTitle() {
-    return typeof TITLE === "string" && (
-        TITLE.includes("Imperium") ||
-        TITLE.includes("Radical Red")
-    )
-}
-
 function applyImperiumOnlySettingsVisibility() {
     var imperiumOnlySettings = [
         { selector: '#toggle-switch-info', storageKey: 'switchInfo' },
         { selector: '#save-filter-toggle', storageKey: 'filterSaveFile' },
         { selector: '#toggle-abil', storageKey: 'filterAbilities' }
     ]
-    var shouldShow = isImperiumTitle()
+    var shouldShow = false
     // Backup aliases and uploaded data can resolve their title after defaults run.
-    var hasResolvedTitle = typeof TITLE === "string" && TITLE !== "NONE" && TITLE.trim() !== ""
+    var hasResolvedTitle = true
 
     imperiumOnlySettings.forEach(function(setting) {
         $(setting.selector).toggle(shouldShow)
 
-        if (!shouldShow && hasResolvedTitle) {
-            localStorage[setting.storageKey] = 0
+        localStorage[setting.storageKey] = 0
             $(setting.selector + ' input').prop('checked', false)
-        }
     })
 
-    var shouldShowRandomizedToggle = canShowRandomizedToggleForTitle()
+    var shouldShowRandomizedToggle = false
     $('#toggle-rand').toggle(shouldShowRandomizedToggle)
-    if (!shouldShowRandomizedToggle && hasResolvedTitle) {
-        localStorage.randomized = 0
+    localStorage.randomized = 0
         $('#toggle-rand input').prop('checked', false)
-    }
 
-    if (!shouldShow) {
-        $('#dynamic-type-bug').hide()
-    }
+    $('#dynamic-type-bug').hide()
 }
 
 function toggleBoxSpriteStyle() {
@@ -463,20 +444,12 @@ function toggle_analytics() {
     localStorage.enableAnalytics = (parseInt(localStorage.enableAnalytics) + 1) % 2   
 }
 
-function toggle_additional_field_options() {
-    localStorage.showAdditionalFieldOptions = (parseInt(localStorage.showAdditionalFieldOptions) + 1) % 2   
-}
-
 function applySyncLuaVisibility() {
     var syncEnabled = localStorage.syncLua == '1' &&
         (typeof mechanics === "undefined" || mechanics !== "tarnished-platinum");
-    var usesHttpLuaSync = typeof TITLE === "string" && (
-        TITLE.includes("Imperium") ||
-        TITLE.includes(" Null") ||
-        TITLE.includes("Platinum")
-    );
+    var usesHttpLuaSync = false;
 
-    $('#sync-master').toggle(syncEnabled && !usesHttpLuaSync);
+    $('#sync-master').toggle(syncEnabled && true);
     $('#sync-lua').toggle(syncEnabled && usesHttpLuaSync);
 
     if (typeof updateHeaderShellState === "function") {
@@ -512,7 +485,7 @@ function applySwitchAiInfoVisibility() {
 }
 
 function canShowMoveAiPreviewToggle() {
-    return Boolean(typeof TITLE === "string" && !isPlatinumKaizoTitle(TITLE) && settings && settings.damageGen === 4)
+    return Boolean(settings && settings.damageGen === 4)
 }
 
 function applyMoveAiPreviewVisibility() {
@@ -520,9 +493,7 @@ function applyMoveAiPreviewVisibility() {
     $('#toggle-move-ai-preview').toggle(isVisible)
     if (!isVisible) {
         $('#toggle-move-ai-preview input').prop('checked', false)
-        if (typeof TITLE === "string" && isPlatinumKaizoTitle(TITLE)) {
-            setMoveAiPreviewSettingEnabled(false)
-        }
+        
     }
 }
 
@@ -551,9 +522,9 @@ function applyInvertTypesVisibility() {
 
 function canShowPlatinumReduxTypeChartToggle() {
     if (typeof isPlatinumReduxTitle === "function") {
-        return isPlatinumReduxTitle()
+        return false
     }
-    return typeof TITLE === "string" && TITLE.includes("Platinum Redux")
+    return false
 }
 
 function applyPlatinumReduxTypeChartVisibility() {
@@ -655,7 +626,6 @@ function toggleAutoImportMegas() {
     location.reload()
 }
 
-
 // Settings Event Bindings
 
 $('#theme-toggle .slider').click(toggleThemes)
@@ -754,9 +724,7 @@ $('#toggle-switch-ai-info .slider').click(function(){
 $('#toggle-move-ai-preview input').on('change', function(){
     if (!canShowMoveAiPreviewToggle()) {
         $('#toggle-move-ai-preview input').prop('checked', false)
-        if (typeof TITLE === "string" && isPlatinumKaizoTitle(TITLE)) {
-            setMoveAiPreviewSettingEnabled(false)
-        }
+        
         return
     }
     var isEnabled = setMoveAiPreviewSettingEnabled($(this).prop('checked'))
@@ -815,14 +783,11 @@ $('#toggle-sync-lua .slider').click(function(){
 })
 
 function showAdvancedSwitchInfoWarning() {
-    if (isImperiumTitle() && localStorage.switchInfo == '1' && !localStorage.alerted) {
-        alert("READ CAREFULLY!!!!!!!!! Switch in matchup info is an experimental feature and may be wrong. Rely on at your own risk! Make sure that your HP matches your hp in game. Info assumes ai party pokemon are at full HP for calcing whether or not you win 1v1")
-        localStorage.alerted = 1
-    }
+    
 }
 
 $('#toggle-switch-info input').on('change', function(){
-    var enabled = isImperiumTitle() && $(this).prop('checked')
+    var enabled = false
     localStorage.switchInfo = enabled ? '1' : '0'
     $(this).prop('checked', enabled)
     $('.trainer-pok-list.opposing').toggleClass('ai-show', enabled)

@@ -9,7 +9,7 @@ var util_2 = require("../util");
 var romhacks_1 = require("../romhacks");
 var romhack_helpers_1 = require("../romhacks/helpers");
 function calculateSMSSSVVanilla(gen, attacker, defender, move, field) {
-        var title = typeof TITLE === "string" ? TITLE : "";
+        var title = TITLE;
         (0, util_2.applyBeatUpTitleOverride)(move, title);
         var profile = (0, romhacks_1.getMechanicsProfile)(title, gen.num);
         var ctx = {
@@ -44,10 +44,7 @@ function calculateSMSSSVVanilla(gen, attacker, defender, move, field) {
         (0, util_2.computeFinalStats)(gen, attacker, defender, field, 'def', 'spd', 'spe');
         (0, util_2.checkIntimidate)(gen, attacker, defender);
         (0, util_2.checkIntimidate)(gen, defender, attacker);
-        if (TITLE.includes(" Null")) {
-            (0, util_2.checkIlluminate)(gen, attacker, defender);
-            (0, util_2.checkIlluminate)(gen, defender, attacker);           
-        }
+        
         (0, util_2.checkDownload)(attacker, defender, field.isWonderRoom);
         (0, util_2.checkDownload)(defender, attacker, field.isWonderRoom);
         (0, util_2.checkIntrepidSword)(attacker, gen);
@@ -430,12 +427,7 @@ function calculateSMSSSVVanilla(gen, attacker, defender, move, field) {
         }
 
         if (attacker.hasAbility('Protean') && !attacker.teraType) {
-            if (TITLE.includes(" Null") && attacker.abilityOn && !attacker.hasOriginalType(move.type)) {
-                stabMod += 2048;
-            } else if (TITLE.includes(" Null")) {
-            } else {
-                stabMod += 2048;
-            }
+            stabMod += 2048;
             desc.attackerAbility = attacker.ability;
         }
 
@@ -1271,11 +1263,7 @@ function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAb
             }
             dfMods.push(3072);
         }
-        if (TITLE.includes(" Null")) {
-            if (move.named('Explosion', 'Self-Destruct', 'Misty Explosion')) {
-                dfMods.push(2048);
-            }
-        }
+        
         
         if (((0, util_2.isQPActive)(defender, field))) {
             if ((hitsPhysical && (0, util_2.getQPBoostedStat)(defender) === 'def') ||

@@ -62,24 +62,13 @@ function getRecovery(gen, attacker, defender, move, damage, notation) {
     var text = '';
     var ignoresShellBell = gen.num === 3 && move.named('Doom Desire', 'Future Sight');
     if (attacker.hasItem('Shell Bell') && !ignoresShellBell) {
-        if (TITLE.includes("Cascade")) {
-            for (var i = 0; i < minD.length; i++) {
-                recovery[0] += minD[i] > 0 ? Math.max(Math.round(minD[i] / 4), 1) : 0;
-                recovery[1] += maxD[i] > 0 ? Math.max(Math.round(maxD[i] / 4), 1) : 0;
-            }
-            var maxHealing = Math.round(defender.curHP() / 4);
-            recovery[0] = Math.min(recovery[0], maxHealing);
-            recovery[1] = Math.min(recovery[1], maxHealing);
-        }
-        else {
-            for (var i = 0; i < minD.length; i++) {
+        for (var i = 0; i < minD.length; i++) {
                 recovery[0] += minD[i] > 0 ? Math.max(Math.round(minD[i] / 8), 1) : 0;
                 recovery[1] += maxD[i] > 0 ? Math.max(Math.round(maxD[i] / 8), 1) : 0;
             }
             var maxHealing = Math.round(defender.curHP() / 8);
             recovery[0] = Math.min(recovery[0], maxHealing);
             recovery[1] = Math.min(recovery[1], maxHealing);
-        }
     }
     if (move.named('G-Max Finale')) {
         recovery[0] += Math.round(attacker.maxHP() / 6);
@@ -97,24 +86,14 @@ function getRecovery(gen, attacker, defender, move, damage, notation) {
         var attackerHasBigRoot = attacker.hasItem('Big Root');
         var maxDrain = Math.round(defender.curHP() * percentHealed);
         if (attackerHasBigRoot) {
-            if (TITLE.includes("Cascade")) {
-                maxDrain = Math.trunc(maxDrain * 7168 / 4096);
-            }
-            else {
-                maxDrain = Math.trunc(maxDrain * 5324 / 4096);
-            }
+            maxDrain = Math.trunc(maxDrain * 5324 / 4096);
         }
         for (var i = 0; i < minD.length; i++) {
             var range = [minD[i], maxD[i]];
             for (var j in recovery) {
                 var drained = Math.max(Math.round(range[j] * percentHealed), 1);
                 if (attackerHasBigRoot) {
-                    if (TITLE.includes("Cascade")) {
-                        drained = Math.trunc(drained * 7168 / 4096);
-                    }
-                    else {
-                        drained = Math.trunc(drained * 5324 / 4096);
-                    }
+                    drained = Math.trunc(drained * 5324 / 4096);
                 }
                 recovery[j] += Math.min(drained, maxDrain);
             }

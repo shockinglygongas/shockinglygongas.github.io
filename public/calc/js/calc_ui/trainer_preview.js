@@ -113,27 +113,6 @@ function get_partner_name_from_tr_id(tr_id) {
     return get_trainer_name(customLeads[tr_id])
 }
 
-function get_set_partner_name(set_id) {
-    if (!set_id) {
-        return null
-    }
-
-    var pok_name = set_id.split(" (")[0]
-    var tr_name = set_id.split(" (")[1]
-
-    if (!pok_name || !tr_name) {
-        return null
-    }
-
-    tr_name = tr_name.replace(/\)\[\d+\]$/, "").replace(/\)$/, "")
-
-    if (!setdex[pok_name] || !setdex[pok_name][tr_name]) {
-        return null
-    }
-
-    return get_partner_name_from_tr_id(setdex[pok_name][tr_name]["partner"])
-}
-
 function get_set_split(set_id) {
     if (!set_id) {
         return null
@@ -206,14 +185,13 @@ function get_trainer_poks(trainer_name, maybePartner=false, primaryOnly=false)
     }
 
     var maybePartnerName = get_partner_name_from_tr_id(maybePartner)
-    var selectedSplit = TITLE == "Radical Red 4.1 Normal" ? get_set_split(trainer_name) : null
+    var selectedSplit = null
 
     var tempPartnerName = primaryOnly ? null : maybePartnerName || partnerName
 
     if (tempPartnerName && tempPartnerName.includes(" - ")) {
         partner_white_space = ""
     }
-
 
     for (i in TR_NAMES) {
         if (selectedSplit && get_set_split(TR_NAMES[i]) !== selectedSplit) {

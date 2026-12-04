@@ -179,7 +179,6 @@ function syncImportedEncounterState(customsetsInput, deadMonsInput) {
 
 window.syncImportedEncounterState = syncImportedEncounterState
 
-
 // Add any new mons to encounters found in custom sets
 // Adds frag count of prevos to any new mons found
 function importEncounters() {
@@ -208,14 +207,6 @@ function getEncounters() {
 	}	
 }
 
-function resetEncounters() {
-	localStorage.encounters = ""
-	if (typeof customSets != "undefined") {
-		return importEncounters()
-	}
-	console.log("Encounters cleared")
-}
-
 function extractLevel(str) {
     const match = str.match(/Lvl (-?\d+)/);
     return match ? match[1] : null;
@@ -224,7 +215,7 @@ function extractLevel(str) {
 function addFrag(e, options = {}) {
 	// Retain the sprite-click exclusions; the explicit KO button may record any
 	// imported player encounter without toggling away an existing credit.
-	if (!options.addOnly && (TITLE == "Pokemon Null" || isPlatinumKaizoTitle(TITLE))) return
+	
 	if (e && typeof e.preventDefault === "function") e.preventDefault()
 	const playerSet = $('.player.set-selector').first().val() || $('#p1 .select2-chosen').first().text() || ""
 	const opposingSet = $('.opposing.set-selector').first().val() || $('#p2 .select2-chosen').first().text() || ""
@@ -268,34 +259,6 @@ function addFrag(e, options = {}) {
 	setTimeout(function() { $(feedback).hide() }, 300)
 	$('#frag-count').text(`Frags: ${encounter.fragCount}`).toggle(encounter.fragCount > 0 && $('#met-loc').is(':visible'))
 	return currentEncounters
-}
-
-function toggleEncounterStatus(e) {
-	e.preventDefault()
-	if (!splitData[TITLE]) {
-		return
-	}
-	let speciesName = $('.select2-chosen')[0].innerHTML.split(" (")[0]
-	let currentEncounters = JSON.parse(localStorage.encounters)
-
-	currentEncounters[speciesName].alive = !currentEncounters[speciesName].alive
-	localStorage.encounters = JSON.stringify(currentEncounters)
-
-	if (currentEncounters[speciesName].alive) {
-		$('#p1 .unfrag-text').show()
-
-		setTimeout(function() {
-			$('#p1 .unfrag-text').hide()
-		},300)
-	} else {
-		$('#p1 .frag-text').show()
-
-		setTimeout(function() {
-			$('#p1 .frag-text').hide()
-		},300)
-	}
-
-	console.log(`${speciesName} marked as alive: ${currentEncounters[speciesName].alive}`)
 }
 
 // Returns [fragCount, frags, met location, nickname]
@@ -348,7 +311,6 @@ function shouldHidePrevo(speciesName) {
 
 	return false
 }
-
 
 $(document).ready(function(){
 

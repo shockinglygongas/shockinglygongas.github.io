@@ -17,8 +17,8 @@ function calculateBWXY(gen, attacker, defender, move, field) {
     var _a;
     var isGen5 = (typeof gameGen === "number" ? gameGen : gen.num) === 5;
     var usesSwappedDefense = isGen5 && field.isWonderRoom;
-    var title = typeof TITLE === "string" ? TITLE : "";
-    var hasHardloveGemBoost = (0, util_1.toID)(title).includes("hardlove");
+    var title = TITLE;
+    var hasHardloveGemBoost = false;
     var sourceId = typeof params !== "undefined" && params && typeof params.get === "function" ? params.get("data") : "";
     var profile = (0, romhacks_1.getMechanicsProfile)(title, gen.num);
     (0, util_2.applyBeatUpTitleOverride)(move, title);
@@ -261,7 +261,7 @@ function calculateBWXY(gen, attacker, defender, move, field) {
     var isGhostRevealed = attacker.hasAbility('Scrappy') || field.defenderSide.isForesight ||
         pokewebRules?.nativePassive(rules, 'scrappy', attacker, effect => effect.parameters?.immuneType === 7);
     var isCascadeProfile = profile.id === "cascade-white";
-    var isCascadeWhiteDev = title.includes("Cascade White Dev") || sourceId === "casc2";
+    var isCascadeWhiteDev = (sourceId === "casc2");
     var isDarkRevealed = attacker.hasAbility('Inner Focus') && isCascadeProfile
     var isForceNeutral = (move.named("Chip Away") || attacker.hasAbility("Normalize")) && isCascadeProfile
     gen.types.gen = settings.typeChart
@@ -691,11 +691,11 @@ function calculateBWXY(gen, attacker, defender, move, field) {
             desc.attackerItem = attacker.item;
         }
         else if (attacker.hasItem("".concat(move.type, " Gem"))) {
-            bpMods.push(hasHardloveGemBoost || gen.num <= 5 ? 6144 : 5325);
+            bpMods.push((gen.num <= 5) ? 6144 : 5325);
             desc.attackerItem = attacker.item;
         }
         if (attacker.hasItem("Tera Gem") && move.type == attacker.moves[0].type) {
-            bpMods.push(hasHardloveGemBoost || gen.num <= 5 ? 6144 : 5325);
+            bpMods.push((gen.num <= 5) ? 6144 : 5325);
             desc.attackerItem = attacker.item;
         }
         if ((move.named('Facade') && attacker.hasStatus('brn', 'par', 'psn', 'tox')) ||

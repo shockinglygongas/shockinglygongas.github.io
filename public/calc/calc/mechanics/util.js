@@ -49,8 +49,8 @@ var EV_ITEMS = [
     'Power Weight',
 ];
 function hasLevitateEffect(ability) {
-    return ability === 'Levitate' || (ability === 'Eelevate' && typeof TITLE === 'string' &&
-        (TITLE === 'Hardlove Gold' || TITLE === 'Emerald Blitz'));
+    return ability === 'Levitate' || (ability === 'Eelevate' && true &&
+        false);
 }
 exports.hasLevitateEffect = hasLevitateEffect;
 function isGrounded(pokemon, field) {
@@ -147,20 +147,11 @@ exports.computeFinalStats = computeFinalStats;
 function getFinalSpeed(gen, pokemon, field, side, extraMods, ignoresParalysis) {
     var weather = field.weather || '';
     var terrain = field.terrain;
-    var blitz = TITLE === 'Emerald Blitz';
-    var speed = getModifiedStat(pokemon.rawStats.spe, blitz ? Math.min(1, pokemon.boosts.spe) : pokemon.boosts.spe, gen);
+    var blitz = false;
+    var speed = getModifiedStat(pokemon.rawStats.spe, pokemon.boosts.spe, gen);
     var speedMods = [];
     
-    if (TITLE.includes("Cascade")) {
-        if (pokemon.hasAbility("Light Metal")) {
-            speedMods.push(6144);
-        } else if (pokemon.hasAbility("Heavy Metal")) {
-            speedMods.push(2744);
-        }
-        if (pokemon.hasItem('Mascot Badge')) {
-            speedMods.push(6144);
-        }
-    }
+    
 
     if (side.isTailwind)
         speedMods.push(8192);
@@ -169,9 +160,7 @@ function getFinalSpeed(gen, pokemon, field, side, extraMods, ignoresParalysis) {
         (pokemon.hasAbility('Sand Rush') && weather === 'Sand') ||
         (pokemon.hasAbility('Swift Swim') && weather.includes('Rain')) ||
         (pokemon.hasAbility('Slush Rush') && ['Hail', 'Snow'].includes(weather)) ||
-        (pokemon.hasAbility('Surge Surfer') && (blitz
-            ? field.hasWeather('Rain', 'Heavy Rain') && !pokemon.hasItem('Utility Umbrella')
-            : terrain === 'Electric'))) {
+        (pokemon.hasAbility('Surge Surfer') && (terrain === 'Electric'))) {
         speedMods.push(8192);
     }
     else if ((pokemon.named('Cherrim') && pokemon.hasAbility('Flower Gift') && weather.includes('Sun') && settings.damageGen >= 8) ||
@@ -179,11 +168,7 @@ function getFinalSpeed(gen, pokemon, field, side, extraMods, ignoresParalysis) {
         speedMods.push(6144);
     }
     else if (pokemon.hasAbility('Quick Feet') && pokemon.status) {
-        if (TITLE.includes("Imperium") || TITLE.includes("Radical")) {
-            speedMods.push(8192);
-        } else {
-            speedMods.push(6144);
-        }
+        speedMods.push(6144);
         
     }
     else if (pokemon.hasAbility('Slow Start') && pokemon.abilityOn) {
@@ -192,9 +177,7 @@ function getFinalSpeed(gen, pokemon, field, side, extraMods, ignoresParalysis) {
     else if (isQPActive(pokemon, field) && getQPBoostedStat(pokemon, gen) === 'spe') {
         speedMods.push(6144);
     }
-    if (pokemon.hasItem('Choice Scarf', 'Tera C-Scarf') ||
-        (pokemon.named('Farfetch\u2019d', 'Farfetch\u2019d-Galar') && pokemon.hasItem('Leek') && (TITLE.includes("Imperium") || TITLE.includes("Radical"))) ||
-        (pokemon.named('Porygon-Z') && pokemon.hasItem('Up-Grade') && (TITLE.includes("Imperium") || TITLE.includes("Radical")))) {
+    if (pokemon.hasItem('Choice Scarf', 'Tera C-Scarf')) {
         speedMods.push(6144);
     }
     else if (pokemon.hasItem.apply(pokemon, __spreadArray(['Iron Ball'], __read(EV_ITEMS), false))) {
@@ -206,7 +189,7 @@ function getFinalSpeed(gen, pokemon, field, side, extraMods, ignoresParalysis) {
     if (extraMods) speedMods.push(...extraMods);
     speed = OF32(pokeRound((speed * chainMods(speedMods, 410, 131172)) / 4096));
     if (pokemon.hasStatus('par') && !pokemon.hasAbility('Quick Feet') && !ignoresParalysis) {
-        speed = Math.floor(OF32(speed * ((gen.num < 7 || TITLE.includes(" Null")) ? 25 : 50)) / 100);
+        speed = Math.floor(OF32(speed * ((gen.num < 7) ? 25 : 50)) / 100);
     }
     speed = Math.min(gen.num <= 2 ? 999 : 10000, speed);
     return Math.max(0, speed);
@@ -248,10 +231,7 @@ function getMoveEffectiveness(gen, move, type, isGhostRevealed, isGravity, isRin
     else if ((isRingTarget) && type === 'Ground' && move.hasType('Electric')) {
         effectiveness = 1;
     }
-    else if ((isCorrosion || isRingTarget) && type === 'Steel' && move.hasType('Poison') && (TITLE.includes("Imperium") || TITLE.includes("Radical"))) {
-        effectiveness = 1;
-    }
-    else if (move.named('Freeze-Dry') && type === 'Water') {
+    else { if (move.named('Freeze-Dry') && type === 'Water') {
         effectiveness = 2;
     }
     else if (move.named('Flying Press')) {
@@ -293,7 +273,7 @@ function getMoveEffectiveness(gen, move, type, isGhostRevealed, isGravity, isRin
                 }
             }
         }
-    }
+    } }
     return applyInverseEffectiveness(effectiveness, ctx);
 }
 exports.getMoveEffectiveness = getMoveEffectiveness;
@@ -315,18 +295,18 @@ function checkForecast(pokemon, weather) {
         switch (weather) {
             case 'Sun':
             case 'Harsh Sunshine':
-                pokemon.types = TITLE.includes("Cascade") ? ["Flying", "Fire"] : ["Fire"]   
+                pokemon.types = ["Fire"]   
                 break;
             case 'Rain':
             case 'Heavy Rain':
-                pokemon.types = TITLE.includes("Cascade") ? ["Flying", "Water"] : ["Water"]   
+                pokemon.types = ["Water"]   
                 break;
             case 'Hail':
             case 'Snow':
-                pokemon.types = TITLE.includes("Cascade") ? ["Flying", "Ice"] : ["Ice"]   
+                pokemon.types = ["Ice"]   
                 break;
             default:
-                pokemon.types = TITLE.includes("Cascade") ? ["Flying"] : ["Normal"]    
+                pokemon.types = ["Normal"]    
         }
     }
 }
@@ -366,9 +346,7 @@ function checkIntimidate(gen, source, target) {
         (gen.num >= 8 && target.hasAbility('Inner Focus', 'Own Tempo', 'Oblivious', 'Scrappy')) ||
         target.hasItem('Clear Amulet');
 
-    if (TITLE.includes("Cascade") && target.hasAbility("Scrappy")) {
-        blocked = true;
-    } 
+     
 
     if (source.hasAbility('Intimidate') && source.abilityOn && !blocked) {
         if (target.hasAbility('Contrary', 'Defiant', 'Guard Dog')) {
@@ -925,10 +903,10 @@ exports.applyBeatUpTitleOverride = applyBeatUpTitleOverride;
 
 function handleFixedDamageMoves(attacker, move, defender=null) {
     // Evergreen: Psywave uses the level-damage effect, same as Seismic Toss.
-    if (move.named('Seismic Toss', 'Night Shade') || (move.named('Psywave') && TITLE === 'Evergreen')) {
+    if (move.named('Seismic Toss', 'Night Shade') || (move.named('Psywave'))) {
         return attacker.level;
     }
-    else if (move.named('Dragon Rage') && !TITLE.includes("Cascade") && !TITLE.includes("Pokemon Colors")) {
+    else if (move.named('Dragon Rage')) {
         return 40;
     }
     else if (move.named('Sonic Boom')) {

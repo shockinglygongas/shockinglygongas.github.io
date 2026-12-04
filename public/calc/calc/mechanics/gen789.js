@@ -25,7 +25,7 @@ function isLocalStorageFlagEnabled(flagName) {
 }
 function calculateSMSSSV(gen, attacker, defender, move, field) {
     var _a;
-    var title = typeof TITLE === "string" ? TITLE : "";
+    var title = TITLE;
     (0, util_2.applyBeatUpTitleOverride)(move, title);
     if (shouldUseVanillaGen789(title) &&
         typeof vanilla_gen789_1.calculateSMSSSVVanilla === "function") {
@@ -658,11 +658,7 @@ function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAb
             break;
         
         case 'Barb Barrage':
-            if (TITLE == "Emerald Imperium" || TITLE == "Emerald Imperium 1.2") {
-                basePower = move.bp * (defender.hasStatus('psn', 'tox') ? 2 : 1);
-            } else {
-                basePower = move.bp * (defender.status || defender.hasAbility('Comatose') ? 2 : 1);      
-            }
+            basePower = move.bp * (defender.status || defender.hasAbility('Comatose') ? 2 : 1);
             desc.moveBP = basePower;            
             break;
         case 'Hex':
@@ -992,11 +988,7 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
         (attacker.hasAbility('Illusion') && attacker.abilityOn) ||
         (attacker.hasAbility("Emperor's Prescence") && move.hasType( 'Water', 'Steel'))) {
         
-        if (TITLE == 'Emerald Imperium') {
-            bpMods.push(4915);
-        } else {
-            bpMods.push(5325);
-        }
+        bpMods.push(5325);
 
         
         desc.attackerAbility = attacker.ability;
@@ -1048,16 +1040,12 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
     if (isGem ||
         (attacker.named('Electivire') && attacker.hasItem('Electirizer') && move.hasType('Fighting')) ||
         (attacker.named('Sunflora') && attacker.hasItem('Burnt Seed') && move.hasType('Fire'))) {
-        if (TITLE.includes("Radical") || (isGem && (0, util_1.toID)(TITLE).includes("hardlove"))) {
-            bpMods.push(6144);
-        } else {
-            bpMods.push(5325);
-        }
+        bpMods.push(5325);
         
         desc.attackerItem = attacker.item;
     }
     else if ((((attacker.hasItem('Adamant Crystal') && attacker.named('Dialga-Origin')) ||
-        (attacker.hasItem('Adamant Orb') && attacker.named('Dialga')) && !TITLE.includes("Imperium")) &&
+        (attacker.hasItem('Adamant Orb') && attacker.named('Dialga'))) &&
         move.hasType('Steel', 'Dragon')) ||
         (((attacker.hasItem('Lustrous Orb') &&
             attacker.named('Palkia')) ||

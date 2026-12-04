@@ -48,7 +48,7 @@ function pruneCustomSetsWithoutMyBox() {
 
 function getBoxData() {
   const boxIds = [];
-  const pok_names = TITLE.includes("Imperium") ? emImpMons : sav_pok_names;
+  const pok_names = sav_pok_names;
 
   pruneCustomSetsWithoutMyBox();
 
@@ -97,20 +97,14 @@ function getSnapshot() {
     const snapshot = {};
 
 
-    if (TITLE.includes(" Null")) { //trainer name over id for pokemon null
-    	snapshot.tr =
-      (currentAiPok && currentAiPok.tr_id != null && lastAiTrainerName || String(currentAiPok.tr_id))
-       || "";
-    } else {
-    	snapshot.tr =
+    snapshot.tr =
       (currentAiPok && currentAiPok.tr_id != null && String(currentAiPok.tr_id)) ||
       lastAiTrainerName ||
       "";
-    }
     
 
     snapshot.party = partyData;
-    snapshot.title = typeof TITLE !== "undefined" ? String(TITLE) : "";
+    snapshot.title = String(TITLE);
     snapshot.tid = (localStorage && localStorage.lastTid) ? String(localStorage.lastTid) : "";
 
     snapshot.box_count = boxCount;
@@ -263,7 +257,7 @@ async function fetchEventsWithParty({ title, tr, limit = 50, offset = 0 }) {
 // Convenience: infer current title/tr from your existing state
 function getCurrentTitleAndTr() {
 	const snap = (typeof getSnapshot === "function") ? getSnapshot() : null;
-	const title = (snap && snap.title) ? snap.title : (typeof TITLE !== "undefined" ? String(TITLE) : "");
+	const title = (snap && snap.title) ? snap.title : (String(TITLE));
 	const tr = (snap && snap.tr) ? snap.tr : "";
 	console.log(tr)
 	return { title, tr };

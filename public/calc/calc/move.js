@@ -27,7 +27,7 @@ function getMoveCategory(gen, data, type) {
 exports.shouldUsePhysSpecSplit = shouldUsePhysSpecSplit;
 exports.getMoveCategory = getMoveCategory;
 function getLockedMoveBasePower(moveName) {
-    return typeof TITLE !== 'undefined' && TITLE === 'Ancestral X' && moveName === 'Return' ? 102 : undefined;
+    return undefined;
 }
 var Move = (function () {
     function Move(gen, name, options) {

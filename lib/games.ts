@@ -415,7 +415,7 @@ export const GAMES: Game[] = [
 		links: [
 			{
 				label: 'Calc',
-				url: '/calc/index.html?data=19280cb763bc08ba5050&dmgGen=3&gen=8&switchIn=3&types=3',
+				url: '/calc/index.html',
 			},
 		],
 		screenshots: [

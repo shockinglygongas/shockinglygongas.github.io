@@ -5,45 +5,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark">
+    <title>Evergreen Calculator</title>
     <script>
-        // Gen 5 UI (css/gen5.css, js/calc_ui/gen5_ui.js): set before the page paints so the other look never flashes.
-        try {
-            // ?gen5ui=1 or ?gen5ui=0 shows or hides it for this visit without changing the saved setting. Otherwise the
-            // saved setting decides once the user has switched it on or off; until then a calc whose link has ?ui=unova
-            // opens in it, and every other calc in the classic look.
-            var gen5uiSearch = new URLSearchParams(window.location.search);
-            var gen5uiParam = gen5uiSearch.get("gen5ui");
-            var gen5uiSaved = localStorage.getItem("gen5ui");
-            var gen5uiOn = gen5uiParam === "1" || gen5uiParam === "0" ? gen5uiParam === "1"
-                : gen5uiSaved === "1" || gen5uiSaved === "0" ? gen5uiSaved === "1"
-                : String(gen5uiSearch.get("ui") || "").toLowerCase() === "unova";
-            if (gen5uiOn) document.documentElement.classList.add("gen5ui");
-        } catch (error) {}
+        // Evergreen-only calc: the trainer data lives in this npoint bin. Add it to the URL when missing, before any
+        // script reads ?data= (saved settings are keyed by it).
+        (function () {
+            var url = new URL(window.location.href);
+            if (!url.searchParams.get("data")) {
+                url.searchParams.set("data", "19280cb763bc08ba5050");
+                window.history.replaceState(window.history.state, "", url);
+            }
+        })();
     </script>
-    <title>Dynamic Calc</title>
-    <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?01" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?emeraldblitz-mechanics1" />
+    <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg5" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
-    <link type="text/css" rel="stylesheet" href="./css/frags.css?splitcolors1" />
-    <link type="text/css" rel="stylesheet" href="./css/encounters.css?2b1e290b" />
-    <link type="text/css" rel="stylesheet" href="./css/settings-ui.css?15f070fe" />
-    <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css?1" />
-    <link type="text/css" rel="stylesheet" href="./css/vendor/jquery.terminal-2.43.0.min.css?1" />
+    <link type="text/css" rel="stylesheet" href="./css/frags.css?eg2" />
+    <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg2" />
+    <link type="text/css" rel="stylesheet" href="./css/settings-ui.css?eg2" />
+    <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css?eg2" />
+    <link type="text/css" rel="stylesheet" href="./css/vendor/jquery.terminal-2.43.0.min.css?eg2" />
     <script src="
     https://cdn.jsdelivr.net/npm/object-hash@3.0.0/dist/object_hash.min.js
     "></script>
     <script src="https://unpkg.com/pako@2.1.0/dist/pako.min.js"></script>
-    <script type="text/javascript" src="./js/romhack_catalog.js?emeraldblitz"></script>
+    <script type="text/javascript" src="./js/romhack_catalog.js?eg2"></script>
     <!-- Global site tag (gtag.js) - Google Analytics -->    
     <script>
         params = new URLSearchParams(window.location.search)
         SOURCES = window.romhackSourceTitles || {}
-       
-        if (SOURCES[params.get('data')]) {
-            TITLE = SOURCES[params.get('data')] || "NONE"
-            document.title = window.getCalcDisplayTitle(TITLE) + " Calculator"
-            
-        }
+        // Evergreen-only calc: fixed game title, and the FireRed (Gen 3) save reader.
+        TITLE = "Evergreen"
+        window.baseGame = "g3"
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
     <script>
@@ -63,9 +56,10 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
 
     <script src="./js/vendor/jquery.terminal-2.43.0.min.js"></script>
-    <script src="./js/vendor/ai.min.js?30e82835"></script>
+    <script src="./js/vendor/ai.min.js?eg2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
-    <link type="text/css" rel="stylesheet" href="./css/gen5.css?emeraldblitz-mechanics1" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg10" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg8" />
 
 
 </head>
@@ -193,15 +187,6 @@
               <div class="menu-label">
                 Use New Layout
               </div> 
-              <label class="switch">
-                <input type="checkbox">
-                <span class="slider round"></span>
-              </label>
-            </div>
-            <div id="toggle-gen5-ui" class="menu-item">
-              <div class="menu-label">
-                Gen 5 UI
-              </div>
               <label class="switch">
                 <input type="checkbox">
                 <span class="slider round"></span>
@@ -407,9 +392,6 @@
             <div class="main-view-tabs-primary">
                 <button type="button" class="main-view-tab active" data-view="calculator">Calculator</button>
                 <button type="button" class="main-view-tab" id="main-nav-dex" data-view="dex">Dex</button>
-                <button type="button" class="main-view-tab" data-view="box">Box</button>
-                <button type="button" class="main-view-tab" data-view="fragsheet">Fragsheet</button>
-                <button type="button" class="main-view-tab" id="main-nav-battle-log" data-view="battle-log">Battle Log</button>
             </div>
             <div id="main-view-version-tabs" aria-label="Game versions"></div>
             <div id="dev-data-controls" class="dev-data-controls" hidden>
@@ -455,16 +437,6 @@
             </div>
         </form>
     </dialog>
-    <div id="romhack-browser-modal" class="romhack-browser-modal" role="dialog" aria-modal="true" aria-labelledby="romhack-browser-title" hidden>
-        <div class="romhack-browser-backdrop" data-close-romhack-modal></div>
-        <div class="romhack-browser-dialog" role="document">
-            <div class="romhack-browser-header">
-                <h2 id="romhack-browser-title">Browse Romhacks</h2>
-                <button type="button" class="romhack-browser-close" aria-label="Close romhack browser" data-close-romhack-modal>&times;</button>
-            </div>
-            <div id="romhack-browser-content" class="romhack-browser-content"></div>
-        </div>
-    </div>
     <div id="box-filter-colors-modal" class="romhack-browser-modal box-filter-colors-modal" role="dialog" aria-modal="true" aria-labelledby="box-filter-colors-title" hidden>
         <div class="romhack-browser-backdrop" data-close-box-filter-colors></div>
         <div class="romhack-browser-dialog box-filter-colors-dialog" role="document">
@@ -555,7 +527,6 @@
     <hr />
 
     <!-- <div id="show-mid">Import/Options</div> -->
-    <!-- <div id="show-ai">View Expert AI</div> -->
     <div id="show-move-ai-preview">View %</div>
     <div id="show-ai" role="button" tabindex="0" aria-controls="ai-container">View AI</div>
     <div id="ai-container"></div>
@@ -1443,10 +1414,6 @@
                         <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="Celestial" id="celestial" />
                         <label class="btn btn-small btn-right" for="celestial">Celestial</label>
                     </div>
-                    <div class="g8 unbound-effects" style="width: 11em; margin: 5px auto; display: none;" title="Pokemon Unbound weather effects.">
-                        <input class="visually-hidden calc-trigger" type="radio" name="weather" value="Vicious Sandstorm" id="vicious-sandstorm" />
-                        <label class="btn btn-xxxxwide" for="vicious-sandstorm">Vicious Sandstorm</label>
-                    </div>
                     
                   </div>
                 <div aria-labelledby="selectGscWeatherInstruction" class="gen-specific g2 hide" role="radiogroup" style="width: 17.8em; margin: 0 auto 5px;" title="Select the current weather condition.">
@@ -1822,7 +1789,7 @@
                 <div id="import-1_wrapper" class="dataTables_wrapper no-footer">
                     <form class="import-team">
                         <input class="import-name-text" value="My Box"></input>
-                        <textarea class="import-team-text" placeholder="Import your box and party from save file to see fragsheet, click mon sprites to mark kills"></textarea>
+                        <textarea class="import-team-text" placeholder="Paste Showdown sets (e.g. from the Evergreen Lua script) and click Import, or use Read .sav to load your save file"></textarea>
                         <!--<button style='position:absolute' class='bs-btn bs-btn-default'>Import</button>-->
                     </form>
                     <label for="save-upload" class="bs-btn" id="read-save">
@@ -2580,164 +2547,110 @@
     
 
 
-     <script type="text/javascript" src="./backups/title_to_backup_mappings.js?emeraldblitz"></script>
+     <script type="text/javascript" src="./backups/title_to_backup_mappings.js?eg2"></script>
 
 
-    <script type="text/javascript" src="./calc/util.js?pk-nightmare1"></script>
-    <script type="text/javascript" src="./calc/stats.js?blankvanilla1"></script>
-    <script type="text/javascript" src="./calc/data/evos.js?66abc363"></script>
-    <script type="text/javascript" src="./js/calc_ui/gen5_ai_data.js?c22df519"></script>
-    <script type="text/javascript" src="./js/calc_ui/gen5_ai_reference.js?3181b466"></script>
-    <script type="text/javascript" src="./calc/data/species.js?4ecc3cbc"></script>
-    <script type="text/javascript" src="./js/data/sets/gen8.js?6f60aa5c"></script>
-    <script type="text/javascript" src="./js/data/sets/gen7.js?b8c1b790"></script>
-    <script type="text/javascript" src="./js/data/sets/gen6.js?2219279f"></script>
+    <script type="text/javascript" src="./calc/util.js?eg2"></script>
+    <script type="text/javascript" src="./calc/stats.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/evos.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/species.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen8.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen7.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen6.js?eg2"></script>
 
 
-    <script type="text/javascript" src="./js/data/sets/gen4.js?57f6a825"></script>
-    <script type="text/javascript" src="./js/data/sets/gen3.js?13854f5b"></script>
-    <script type="text/javascript" src="./js/data/sets/gen2.js?4cb8be40"></script>
-    <script type="text/javascript" src="./js/data/sets/gen1.js?a2f6e086"></script>
+    <script type="text/javascript" src="./js/data/sets/gen4.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen3.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen2.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/sets/gen1.js?eg2"></script>
 
-    <script type="text/javascript" src="./js/battle_console/bait_functions.js?3"></script>
-    <script type="text/javascript" src="./js/battle_console/console_functions.js?4"></script>
-    <script type="text/javascript" src="./js/battle_console/battle_console.js?98249f2a"></script>
+    <script type="text/javascript" src="./js/battle_console/bait_functions.js?eg2"></script>
+    <script type="text/javascript" src="./js/battle_console/console_functions.js?eg2"></script>
+    <script type="text/javascript" src="./js/battle_console/battle_console.js?eg2"></script>
     
-    <script type="text/javascript" src="./js/calc_ui/utility_functions.js?imperium-preview1"></script>
+    <script type="text/javascript" src="./js/calc_ui/utility_functions.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/master_file_poller.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?emeraldblitz"></script>
-    <script type="text/javascript" src="./js/calc_ui/gen5_ui.js?side-summary"></script>
-    <script type="text/javascript" src="./js/fragsheet/aggrid_options.js?mobilefrags1-g5tabs1"></script>
-    <script type="text/javascript" src="./js/fragsheet/controls.js?b065caa4"></script>
-    <script type="text/javascript" src="./js/fragsheet/move_changes.js?100000"></script>
-    <script type="text/javascript" src="./js/fragsheet/battle_log_split_rules.js?1"></script>
-    <script type="text/javascript" src="./js/fragsheet/battle_log.js?null125-g5tabs1"></script>
-    <script type="text/javascript" src="./js/calc_ui/box_view.js?g5tabs1"></script>
+    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/aggrid_options.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/controls.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/move_changes.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/battle_log_split_rules.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/battle_log.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/box_view.js?eg2"></script>
     <script src="./calc/mechanics/pokeweb-ability-catalog.js"></script>
     <script src="./calc/mechanics/pokeweb-ability-sync.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?shared-bridge1"></script>
-    <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?4"></script>
-    <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?tarnished-platinum2"></script>
-    <script type="text/javascript" src="./js/calc_ui/main_nav.js?sterling118-label"></script>
-    <script type="text/javascript" src="./js/romhack_modal.js?77b29801"></script>
-    <script type="text/javascript" src="./js/calc_ui/dex_box_bridge.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/dex.js?hardlove"></script>
-    <script type="text/javascript" src="./js/unbound_adapter.js?20260501a"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/hge_includes.js?72ac966b"></script>
-    <script type="module" src="./js/calc_ui/shared_calc.mjs?bridge1"></script>
-    <script type="text/javascript" src="./js/initialize.js?vintage-white-dex1"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?hardlove-tag-partner"></script>
+    <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg9"></script>
+    <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
+    <script type="text/javascript" src="./js/initialize.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
-    <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?emeraldblitz"></script>
-    <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?bademhp1"></script>
-    <script type="text/javascript" src="./js/calc_ui/switch_preview/g4.js?hardlove-eelevate"></script>
-    <script type="text/javascript" src="./js/calc_ui/switch_preview/g5.js?double-ko-preview1"></script>
-    <script type="text/javascript" src="./js/calc_ui/move_ai_preview/platinum_ai_script.js?3d81529f"></script>
-    <script type="text/javascript" src="./js/calc_ui/move_ai_preview/platinum_ai_damage.js?ab04dc3a"></script>
-    <script type="text/javascript" src="./js/calc_ui/move_ai_preview/platinum_ai_preview_core.js?4a44534c"></script>
-    <script type="text/javascript" src="./js/calc_ui/move_ai_preview/platinum_ai_preview_state.js?b4285953"></script>
-    <script type="text/javascript" src="./js/calc_ui/move_ai_preview/platinum_ai_preview_ui.js?pk-nightmare1"></script>
+    <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?eg2"></script>
     
-    <script type="text/javascript" src="./js/calc_ui/ai_display.js?pk-nightmare1"></script>
+    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg2"></script>
 
-    <script type="text/javascript" src="./js/data/null_gauntlets.js?spirit1"></script>
-    <script type="text/javascript" src="./js/calc_ui/null_wandering_spirit.js?1"></script>
-    <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?spirit1"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?hardlove-starter"></script>
+    <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg2"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg3"></script>
 
 
 
     <!-- Uncomment to create orders file -->
-    <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?10019e"></script> -->
+    <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?eg2"></script> -->
 
-    <script type="text/javascript" src="./js/savereaders/gen5_save_battle_log.js?clearall1"></script>
-    <script type="text/javascript" src="./js/savereaders/enums.js?bb2reduxgrowth1"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/scrambled.js?1007"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/em_imp_constants.js?70aed56c"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/em_imp_primary_abils.js?b510cddd"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/em_imp_primary_mons.js?7804d395"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/radical_red_constants.js?97cd1957"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/radical_red_growth_constants.js"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/radical_red_dex_ability_constants.js?1eae6087"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/radical_red_item_constants.js?a17acd45"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/radical_red_randomizer_constants.js?0768dd70"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/null_constants.js?0c8facef"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/null125_constants.js?125"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/unbound_2_1_constants.js?20260501a"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/heartandsoul_constants.js?20261002"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/heartandsoul_difficult_constants.js?20261002"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/g6_locations.js?25d473e7"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/g7_locations.js?4eaea746"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/g67_items.js?8c5b7e93"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/g67_growths.js?f44de0d0"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/g67_pkhex_names.js?d195ce2f"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/orders.js?1007"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader.js?hardlove-beta-forms"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/tarnished_platinum.js?2"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_tarnished_platinum.js?2"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/fire_red_deluxe.js?frd-mega-sprites-20261108"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_g3.js?frdeluxe1"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_emerald_blitz.js"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_g6.js?living-boxes-6"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_g7.js?8eaeb732"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_pokeemerald.js?82fcea06"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_radicalred.js?saved-levels1"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_null.js?46e81a73"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_unbound.js?20260501a"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader_heartandsoul.js?20261002"></script>
-    <script type="text/javascript" src="./js/randomizer/read.js?10014f"></script>
+    <script type="text/javascript" src="./js/savereaders/enums.js?eg2"></script>
+    <script type="text/javascript" src="./js/savereaders/savereader.js?eg2"></script>
+    <script type="text/javascript" src="./js/savereaders/save_constants/evergreen.js?eg2"></script>
+    <script type="text/javascript" src="./js/savereaders/savereader_g3.js?eg2"></script>
 
 
-    <script type="text/javascript" src="./calc/data/types.js?cebaa947"></script>
-    <script type="text/javascript" src="./calc/data/evos.js?b935c17e"></script>
-    <script type="text/javascript" src="./calc/data/splits.js?pk-nightmare1"></script>
-    <script type="text/javascript" src="./calc/data/learnsets.js?b935c170"></script>
+    <script type="text/javascript" src="./calc/data/types.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/evos.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/splits.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/learnsets.js?eg2"></script>
 
-    <script type="text/javascript" src="./calc/data/natures.js?407b5243"></script>
-    <script type="text/javascript" src="./calc/data/abilities.js?20260501a"></script>
-    <script type="text/javascript" src="./calc/data/moves.js?gen45-battle-accuracy"></script>
-    <script type="text/javascript" src="./calc/data/items.js?1f686d9a"></script>
-    <script type="text/javascript" src="./calc/data/index.js?083d2bcc"></script>
+    <script type="text/javascript" src="./calc/data/natures.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/abilities.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/moves.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/items.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/index.js?eg2"></script>
 
-    <script type="text/javascript" src="./calc/move.js?ancestral-x-return1"></script>
+    <script type="text/javascript" src="./calc/move.js?eg2"></script>
     
-    <script type="text/javascript" src="./calc/pokemon.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./calc/field.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./calc/items.js?gen45-battle-accuracy"></script>
-    <script type="text/javascript" src="./calc/mechanics/util.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./calc/mechanics/boostModifiers.js?13c1ef48"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/helpers.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/profiles/cascade-white.js?645bf6dc"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/profiles/emerald-blitz.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/profiles/little-emerald.js?3d0a8f35"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/profiles/platinum-kaizo.js?pk-nightmare1"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/profiles/platinum-redux.js?d9c80af8"></script>
-    <script type="text/javascript" src="./calc/mechanics/romhacks/index.js?emeraldblitz-mechanics1"></script>
+    <script type="text/javascript" src="./calc/pokemon.js?eg2"></script>
+    <script type="text/javascript" src="./calc/field.js?eg2"></script>
+    <script type="text/javascript" src="./calc/items.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/util.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/boostModifiers.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/romhacks/helpers.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/romhacks/index.js?eg2"></script>
 
-    <script type="text/javascript" src="./calc/mechanics/gen789.js?emeraldblitz-mechanics1"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen789.js?eg2"></script>
 
-    <script type="text/javascript" src="./calc/mechanics/vanilla/gen789.js?water-shuriken1"></script>
+    <script type="text/javascript" src="./calc/mechanics/vanilla/gen789.js?eg2"></script>
 
-    <script type="text/javascript" src="./calc/mechanics/pokeweb-rules.js?pokeweb-abilities1"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen56.js?gen45-battle-accuracy"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen4-switch.js?gen4-type-order"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen4.js?gen45-battle-accuracy"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen3.js?frdeluxe1"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen12.js?554f9d07"></script>
-    <script type="text/javascript" src="./calc/calc.js?d7fc4fbd"></script>
-    <script type="text/javascript" src="./calc/desc.js?hardlove-eelevate"></script>
-    <script type="text/javascript" src="./calc/result.js?pokeweb-abilities1"></script>
-    <script type="text/javascript" src="./calc/adaptable.js?afeb3759"></script>
-    <script type="text/javascript" src="./calc/index.js?hardlove-eelevate"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?emeraldblitz-mechanics1"></script>
-    <script type="text/javascript" src="./js/index_randoms_controls.js?pk-nightmare1"></script>
-    <script type="text/javascript" src="./js/moveset_import.js?valid-calc-selection1"></script>
-    <script type="text/javascript" src="./js/fragsheet/frags.js?pk-nightmare1"></script>
-    <script type="text/javascript" src="./js/analytics/index.js?63b9ba20"></script>
-    <script type="text/javascript" src="./js/bug_report.js?e8161abf"></script>
+    <script type="text/javascript" src="./calc/mechanics/pokeweb-rules.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen56.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen4-switch.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen4.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen3.js?eg2"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen12.js?eg2"></script>
+    <script type="text/javascript" src="./calc/calc.js?eg2"></script>
+    <script type="text/javascript" src="./calc/desc.js?eg2"></script>
+    <script type="text/javascript" src="./calc/result.js?eg2"></script>
+    <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
+    <script type="text/javascript" src="./calc/index.js?eg2"></script>
+    <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg4"></script>
+    <script type="text/javascript" src="./js/index_randoms_controls.js?eg2"></script>
+    <script type="text/javascript" src="./js/moveset_import.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>
+    <script type="text/javascript" src="./js/analytics/index.js?eg2"></script>
 
-    <script type="text/javascript" src="./js/tab_comms/ms_comms.js?1"></script>
 </div>
 
 
@@ -2747,22 +2660,20 @@
         <br><br>
         Created by Honko, maintained by Austin and Kris, modified for Pokeweb by Hzla. Custom sprites by The Smogon Sprite Project. G-max icon sprites by toxicoke. Animated sprites by Sprites Animados Contributors, <a href="https://www.deviantart.com/aronousqui20" target="_blank" rel="noopener noreferrer">Aronousqui20</a>, and <a href="https://www.deviantart.com/retronc" target="_blank" rel="noopener noreferrer">RetroNC</a>. Gen 4 AI Info from Pokemow. Evergreen fork by 7decibel.
         <br><br>
-        <button type="button" id="download-bug-report" class="bug-report-download">Download bug report</button>
-        <br><br>
-        <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Support Hzla on Ko-fi', '#29abe0', 'P5P4H04EL');kofiwidget2.draw();</script> <br>
     </div>
 
     <div class="shortcut-info">
         <h3 class="footer-title">Shortcuts</h3>
-        alt + p: Set current trainer as an opposing doubles "P"artner (for multibattles)
-        <br><br>
-        alt + t: Select a "T"ag Partner
-        <br><br><br>
-        Right click box icon to add to party view.
-        <br><br>
-        Right click trainer pok party icon to mark as fainted.
-        <br><br>
-        Right click move to apply highest dmg roll to max hp.
+        <dl class="shortcut-list">
+            <dt><kbd>Alt</kbd> + <kbd>C</kbd></dt><dd>Toggle crits on your moves</dd>
+            <dt><kbd>Alt</kbd> + <kbd>F</kbd></dt><dd>Hide or show the middle field panel</dd>
+            <dt><kbd>Alt</kbd> + <kbd>P</kbd></dt><dd>Set the current trainer as a doubles partner (multi battles)</dd>
+            <dt><kbd>Alt</kbd> + <kbd>T</kbd></dt><dd>Choose a tag partner</dd>
+            <dt>Right-click a damage result</dt><dd>Apply its highest roll to the target's HP</dd>
+            <dt>Right-click an opponent icon</dt><dd>Mark it as fainted (party icon or sprite)</dd>
+            <dt>Right-click a box icon</dt><dd>Add it to your party</dd>
+            <dt>Right-click the level cap</dt><dd>Set your box to the level cap</dd>
+        </dl>
     </div>
 
 </div>

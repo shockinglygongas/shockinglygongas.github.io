@@ -234,7 +234,7 @@ function calculateDPPAiCore(gen, attacker, defender, move, field, aiState) {
         if (type === "Dark" && chartType === "Psychic" && state.defenderMiracleEye) eff = 1;
         return { type: type, eff: eff };
     });
-    sortG4TypeMatchups(typeof TITLE === "string" ? TITLE : "", chartType, pairs);
+    sortG4TypeMatchups(TITLE, chartType, pairs);
     desc.g4Phase2Type1Effectiveness = pairs[0] ? pairs[0].eff : 1;
     desc.g4Phase2Type2Effectiveness = pairs[1] ? pairs[1].eff : 1;
     if (!move.named("Struggle")) {

@@ -1,0 +1,246 @@
+/* Evergreen Pokédex (js/calc_ui/evergreen_dex.js) */
+#evergreen-dex-root {
+    --egdex-surface: rgba(255, 255, 255, 0.04);
+    --egdex-surface-2: rgba(255, 255, 255, 0.07);
+    --egdex-border: rgba(255, 255, 255, 0.14);
+    --egdex-text: #f1f1f1;
+    --egdex-muted: #a9a9b3;
+    --egdex-accent: rgba(187, 134, 252, 0.22);
+    --egdex-accent-line: rgba(187, 134, 252, 0.45);
+    --egdex-changed: rgba(255, 196, 0, 0.13);
+    color: var(--egdex-text);
+    padding: 8px 0 24px;
+}
+
+#dex-view-frame-slot:empty { display: none; }
+
+.egdex-loading, .egdex-placeholder, .egdex-empty { color: var(--egdex-muted); padding: 24px; text-align: center; }
+
+.egdex {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.egdex-side, .egdex-main {
+    background: var(--egdex-surface);
+    border: 1px solid var(--egdex-border);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.egdex-side { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 32px); }
+.egdex-main { min-height: 480px; }
+
+.egdex-tabs { display: flex; flex-shrink: 0; border: 1px solid var(--egdex-border); border-radius: 8px; overflow: hidden; }
+.egdex-side > .egdex-search, .egdex-side > .egdex-check { flex-shrink: 0; }
+.egdex-tab {
+    flex: 1; border: 0; background: transparent; color: var(--egdex-text); padding: 8px 10px; cursor: pointer; font: inherit; font-size: 14px;
+}
+.egdex-tab + .egdex-tab { border-left: 1px solid var(--egdex-border); }
+.egdex-tab:hover { background: var(--egdex-surface-2); }
+.egdex-tab.active { background: var(--egdex-accent); font-weight: 700; }
+
+.egdex-search {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--egdex-border);
+    background: rgba(0, 0, 0, 0.25); color: var(--egdex-text); font: inherit; font-size: 14px;
+}
+.egdex-search:focus { outline: 2px solid var(--egdex-accent-line); outline-offset: 0; }
+.egdex-check { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--egdex-muted); margin: 0; font-weight: normal; }
+
+.egdex-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; flex: 1; }
+.egdex-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--egdex-text); padding: 4px 8px; cursor: pointer; font: inherit; font-size: 14px; min-height: 36px;
+}
+.egdex-row:hover { background: var(--egdex-surface-2); }
+.egdex-row.active { background: var(--egdex-accent); border-color: var(--egdex-accent-line); }
+.egdex-icon { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; margin: -4px 0; }
+.egdex-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egdex-row-types { display: flex; gap: 3px; flex: 0 0 auto; }
+.egdex-tag { font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--egdex-surface-2); color: var(--egdex-muted); margin-left: 4px; }
+
+.egdex-type, .egdex-cat {
+    display: inline-block; min-width: 58px; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1.4;
+    text-transform: uppercase; text-align: center; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); box-sizing: border-box;
+}
+.egdex-row-types .egdex-type { min-width: 52px; font-size: 10px; }
+.egdex-type-normal { background: #9fa19f; } .egdex-type-fighting { background: #ff8000; } .egdex-type-flying { background: #81b9ef; }
+.egdex-type-poison { background: #9141cb; } .egdex-type-ground { background: #915121; } .egdex-type-rock { background: #afa981; }
+.egdex-type-bug { background: #91a119; } .egdex-type-ghost { background: #704170; } .egdex-type-steel { background: #60a1b8; }
+.egdex-type-fire { background: #e62829; } .egdex-type-water { background: #2980ef; } .egdex-type-grass { background: #3fa129; }
+.egdex-type-electric { background: #d8b100; } .egdex-type-psychic { background: #ef4179; } .egdex-type-ice { background: #3dcef3; }
+.egdex-type-dragon { background: #5060e1; } .egdex-type-dark { background: #624d4e; } .egdex-type-fairy { background: #ef70ef; }
+.egdex-cat { min-width: 46px; }
+.egdex-cat-physical { background: #c92112; } .egdex-cat-special { background: #4f5870; } .egdex-cat-status { background: #8c888c; }
+
+.egdex-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+.egdex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.egdex-head h2, .egdex-move-detail h2 { margin: 0 0 8px; font-size: 26px; }
+.egdex-num { color: var(--egdex-muted); font-size: 16px; font-weight: normal; }
+.egdex-types { display: flex; gap: 4px; }
+.egdex-sprite { width: 120px; height: 120px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+.egdex h4 { margin: 16px 0 6px; font-size: 15px; }
+
+.egdex-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 12px 0; font-size: 14px; }
+.egdex-facts dt { color: var(--egdex-muted); font-weight: normal; }
+.egdex-facts dd { margin: 0; }
+
+.egdex-evo-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+.egdex-evo-stage { display: flex; flex-direction: column; gap: 2px; }
+.egdex-evo {
+    display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; color: var(--egdex-text); cursor: pointer;
+    font: inherit; font-size: 14px; padding: 2px 4px; border-radius: 6px;
+}
+.egdex-evo:hover { background: var(--egdex-surface-2); }
+.egdex-evo.current { font-weight: 700; }
+.egdex-evo img { width: 36px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.egdex-arrow { color: var(--egdex-muted); }
+.egdex-evo-note { margin: 4px 0 0; font-size: 13px; color: var(--egdex-muted); }
+
+.egdex-stats { border-collapse: collapse; font-size: 14px; width: 100%; max-width: 360px; }
+.egdex-stats th { text-align: right; padding: 2px 10px 2px 0; font-weight: 600; white-space: nowrap; }
+.egdex-stat-num { width: 36px; font-variant-numeric: tabular-nums; }
+.egdex-stat-bar { width: 100%; }
+.egdex-stat-bar span { display: block; height: 10px; border-radius: 5px; }
+.egdex-bst th, .egdex-bst td { border-top: 1px solid var(--egdex-border); padding-top: 4px; }
+.egdex-changes ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.egdex-muted { color: var(--egdex-muted); font-size: 14px; margin: 0; }
+
+.egdex-learn { min-width: 0; }
+.egdex-subtabs { margin-bottom: 6px; }
+.egdex-learn-list { max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+.egdex-learn-list h4 { margin-top: 6px; }
+.egdex-move-row {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) 62px 34px 44px 46px; align-items: center; gap: 6px; width: 100%;
+    border: 1px solid var(--egdex-border); border-radius: 8px; background: transparent; color: var(--egdex-text); padding: 5px 8px;
+    margin-bottom: 4px; cursor: pointer; font: inherit; font-size: 13px; text-align: left;
+}
+.egdex-move-row:hover { background: var(--egdex-surface-2); }
+.egdex-mr-lvl { color: var(--egdex-muted); white-space: nowrap; }
+.egdex-mr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egdex-mr-num { text-align: right; font-variant-numeric: tabular-nums; }
+.egdex-mr-pp { text-align: right; color: var(--egdex-muted); font-size: 12px; white-space: nowrap; }
+
+.egdex-note { color: var(--egdex-muted); font-size: 14px; margin: 0 0 12px; }
+.egdex-cmp { border-collapse: collapse; width: 100%; max-width: 640px; font-size: 14px; }
+.egdex-cmp th, .egdex-cmp td { padding: 7px 10px; border-bottom: 1px solid var(--egdex-border); text-align: left; vertical-align: top; }
+.egdex-cmp thead th { color: var(--egdex-muted); font-weight: 600; }
+.egdex-cmp tbody th { width: 90px; color: var(--egdex-muted); font-weight: normal; }
+.egdex-cmp tr.changed td:first-of-type { background: var(--egdex-changed); font-weight: 700; }
+.egdex-learners { display: flex; flex-wrap: wrap; gap: 4px; }
+.egdex-learner {
+    display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--egdex-border); border-radius: 8px; background: transparent;
+    color: var(--egdex-text); padding: 2px 8px 2px 2px; cursor: pointer; font: inherit; font-size: 13px;
+}
+.egdex-learner:hover { background: var(--egdex-surface-2); }
+.egdex-learner img { width: 36px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.egdex-learner span { color: var(--egdex-muted); font-size: 12px; }
+
+@media (max-width: 900px) {
+    .egdex { grid-template-columns: 1fr; }
+    .egdex-side { position: static; max-height: none; }
+    .egdex-list { max-height: 40vh; }
+    .egdex-detail { grid-template-columns: 1fr; }
+    .egdex-learn-list { max-height: none; }
+}
+@media (max-width: 520px) {
+    .egdex-move-row { grid-template-columns: 46px minmax(0, 1fr) 58px 34px 40px; }
+    .egdex-mr-pp { display: none; }
+    .egdex-sprite { width: 88px; height: 88px; }
+}
+
+.egdex-type-unknown { background: #68a090; }
+
+/* ---------- Match HZLA's Dynamic Dex (Classic): Showdown-dex panels, tabs and rows ---------- */
+#evergreen-dex-root {
+    --egdex-surface: #2f2f2f;
+    --egdex-surface-2: rgba(255, 255, 255, 0.06);
+    --egdex-border: rgb(118, 118, 118);
+    --egdex-text: #f8f8f2;
+    --egdex-muted: #b8b8b0;
+    --egdex-accent: transparent;
+    --egdex-accent-line: #b5b5b5;
+    --egdex-purple: #b38cff;
+    font-family: Verdana, Helvetica, Arial, sans-serif;
+    font-size: 10pt;
+}
+#evergreen-dex-root :is(button, input) { font-family: inherit; }
+.egdex { gap: 10px; }
+.egdex-side, .egdex-main { border-radius: 0; padding: 18px; }
+.egdex-side { gap: 14px; }
+
+/* Search tabs: Showdown tab bar (grey edges, rounded outer corners, active tab bold and underlined) */
+.egdex-side .egdex-tabs { border: 0; border-radius: 0; overflow: visible; justify-content: center; }
+.egdex-side .egdex-tab, .egdex-side .egdex-tab + .egdex-tab {
+    flex: 0 1 auto; border: 1px solid #aaaaaa; margin-right: -1px; padding: 5px 12px; font-size: 11pt; background: none; color: var(--egdex-text);
+}
+.egdex-side .egdex-tab:first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.egdex-side .egdex-tab:last-child { border-top-right-radius: 5px; border-bottom-right-radius: 5px; margin-right: 0; }
+.egdex-side .egdex-tab.active { font-weight: 600; text-decoration: underline; background: #242424; position: relative; z-index: 1; }
+
+/* Learnset tabs: rounded pill buttons */
+.egdex-subtabs { border: 0; border-radius: 0; overflow: visible; gap: 8px; padding-bottom: 8px; }
+.egdex-subtabs .egdex-tab, .egdex-subtabs .egdex-tab + .egdex-tab {
+    flex: 0 0 auto; padding: 8px 14px; font-size: 16px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; background: #202020;
+}
+.egdex-subtabs .egdex-tab.active { font-weight: 600; background: #2a2a2a; }
+
+.egdex-search { border-radius: 0; border: 1px solid #aaaaaa; background: #181818; font-size: 11pt; padding: 6px 8px; }
+.egdex-search:focus { outline: 1px solid var(--egdex-purple); }
+.egdex-row { border-radius: 0; gap: 10px; font-size: 10pt; padding: 2px 4px; }
+.egdex-row.active { background: none; border-color: #b5b5b5; }
+.egdex-row.active .egdex-row-name { color: var(--egdex-purple); font-weight: bold; }
+
+/* Section headers like the dex's h3: grey rules above and below */
+.egdex h4 { margin: 14px 0 6px; padding: 3px 8px; font-size: 10pt; border-top: 1px solid #aaaaaa; border-bottom: 1px solid #aaaaaa; }
+.egdex-head h2, .egdex-move-detail h2 { font-size: 20pt; font-weight: bold; }
+.egdex-facts { font-size: 10pt; }
+.egdex-facts dt { font-size: 9pt; font-weight: bold; color: var(--egdex-text); }
+.egdex-stat-bar span { height: 12px; border-radius: 2px; }
+.egdex-move-row, .egdex-learner, .egdex-evo { border-radius: 0; }
+.egdex-move-row { font-size: 10pt; min-height: 36px; }
+.egdex-cmp tbody th { color: var(--egdex-text); font-weight: bold; font-size: 9pt; }
+.egdex-type, .egdex-cat { border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.45); font-family: Verdana, sans-serif; font-size: 9px; }
+
+/* Type icons (32x14 ROM art): native size in lists, 2x in the species header. */
+.egdex-type-icon { width: 32px; height: 14px; image-rendering: pixelated; vertical-align: middle; }
+.egdex-types .egdex-type-icon { width: 64px; height: 28px; }
+.egdex-row-types { display: inline-flex; gap: 2px; align-items: center; }
+
+/* main.css sets ".wrapper * { box-sizing: content-box }", which made width:100% rows overflow the list and get clipped on the right. */
+#evergreen-dex-root, #evergreen-dex-root * { box-sizing: border-box; }
+.egdex { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
+.egdex-side, .egdex-main { min-width: 0; }
+
+/* Gen 3 ROM sprites: 64x64 fronts at exactly 2x, 32x32 icons at 1x, pixels kept sharp. */
+.egdex-sprite { width: 128px; height: 128px; }
+.egdex-icon, .egdex-evo img, .egdex-learner img { width: 32px; height: 32px; margin: -2px 0; }
+@media (max-width: 900px) { .egdex-sprite { width: 128px; height: 128px; } }
+
+/* Four learnset tabs: let them wrap instead of running off the edge of the narrow column. */
+.egdex-subtabs { flex-wrap: wrap; }
+
+/* "Learned by": per-method sections, an even grid of icon + name (+ level), no boxes. */
+.egdex-count { color: var(--egdex-muted); font-weight: normal; margin-left: 4px; }
+.egdex-learners { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; }
+.egdex-learner { display: flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 0; padding: 0 6px 0 0; min-width: 0; font-size: 10pt; text-align: left; }
+.egdex-learner:hover { background: var(--egdex-surface-2); border-color: #555; }
+.egdex-learner .egdex-learner-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--egdex-text); font-size: 10pt; }
+.egdex-learner .egdex-learner-note { flex: 0 0 auto; color: var(--egdex-muted); font-size: 9pt; }
+
+/* Base stats: right-aligned numbers with room before the bar, so 3-digit stats don't touch it. */
+.egdex-stats .egdex-stat-num { width: 46px; padding: 2px 10px 2px 4px; text-align: right; }
+.egdex-stats th { font-size: 9pt; }
+
+/* Moves: All / Changed / New filter and the row flags. */
+.egdex-filter { display: flex; gap: 6px; flex-shrink: 0; }
+.egdex-filter-btn {
+    flex: 1; padding: 4px 8px; border: 1px solid #555; border-radius: 5px; background: #1d1d1d; color: var(--egdex-muted); font: inherit; font-size: 9pt; cursor: pointer;
+}
+.egdex-filter-btn:hover { border-color: #888; color: var(--egdex-text); }
+.egdex-filter-btn.active { border-color: var(--egdex-purple); background: rgba(179, 140, 255, 0.16); color: #fff; font-weight: bold; }
+.egdex-tag { font-size: 8pt; font-weight: bold; padding: 0 5px; border-radius: 3px; margin-left: 6px; vertical-align: 1px; }
+.egdex-tag-new { background: rgba(80, 200, 120, 0.16); color: #7ee2a0; border: 1px solid rgba(80, 200, 120, 0.45); }
+.egdex-tag-changed { background: rgba(255, 196, 0, 0.12); color: #f2c94c; border: 1px solid rgba(255, 196, 0, 0.4); }

@@ -7333,3 +7333,43 @@ table.field {
 #move-ai-preview {
     display: none !important;
 }
+
+/* Evergreen: Gen 3 ROM sprites are 64x64; show them at exactly 2x (same footprint as the old 96px + 20px padding box). */
+.poke-sprite[src*="evergreen_sprites"] { height: 128px; padding: 4px; image-rendering: pixelated; }
+
+/* Evergreen: show the game logo in place of the header title text. The text stays in #rom-title for screen readers
+   (scripts in js/initialize.js keep writing it), but is hidden visually. */
+#rom-title,
+body .header-settings.app-header-shell #rom-title {
+    width: 242px;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    flex: 0 1 242px;
+    background: url("../img/evergreen_logo.png") no-repeat left center / contain;
+    image-rendering: pixelated;
+    color: transparent;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0;
+}
+
+/* Footer: credits on the left, a tidy shortcut grid on the right. */
+#footer { gap: 40px; align-items: flex-start; padding-top: 24px; padding-bottom: 32px; border-top: 1px solid rgba(255, 255, 255, 0.12); margin-top: 24px; }
+#footer .credits { flex: 1 1 0; max-width: none; padding: 0; color: #b8b8b0; font-size: 13px; line-height: 1.6; }
+#footer .credits br:first-child, #footer .credits br:first-child + br { display: none; }
+#footer .shortcut-info { flex: 0 1 520px; width: auto; margin-top: 0; text-align: left; font-size: 13px; }
+#footer .footer-title { margin: 0 0 10px; font-size: 15px; }
+.shortcut-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.shortcut-list dt { color: #f8f8f2; font-weight: normal; white-space: nowrap; }
+.shortcut-list dd { margin: 0; color: #b8b8b0; }
+.shortcut-list kbd {
+    display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid #666; border-bottom-width: 2px; border-radius: 4px;
+    background: #2a2a2a; color: #f8f8f2; font: 12px/1.4 Verdana, sans-serif; text-align: center;
+}
+@media (max-width: 900px) {
+    #footer { flex-direction: column; gap: 24px; }
+    #footer .shortcut-info { flex: none; }
+    .shortcut-list { grid-template-columns: 1fr; gap: 2px; }
+    .shortcut-list dd { margin-bottom: 6px; }
+}

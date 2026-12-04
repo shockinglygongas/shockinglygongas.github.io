@@ -1,0 +1,150 @@
+/* Evergreen theme: a light layer over HZLA's main.css (loaded last). One palette, consistent labels, inputs and buttons.
+   Sizes and layout are left to main.css; this mostly changes colours, borders and type. */
+:root {
+    --eg-bg: #161616;
+    --eg-panel: #232323;
+    --eg-field: #1a1a1a;
+    --eg-line: #3a3a3a;
+    --eg-line-strong: #5c5c5c;
+    --eg-text: #f2f2ee;
+    --eg-muted: #a8a8a2;
+    --eg-accent: #b38cff;
+    --eg-accent-text: #cdb6ff;
+    --eg-accent-soft: rgba(179, 140, 255, 0.16);
+    --eg-accent-line: rgba(179, 140, 255, 0.6);
+}
+
+html, body { background-color: var(--eg-bg); color: var(--eg-text); }
+
+/* ---------- Panels and their titles ---------- */
+.poke-info, fieldset {
+    background: var(--eg-panel);
+    border: 1px solid var(--eg-line);
+    border-radius: 10px;
+}
+legend {
+    padding: 0 10px;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: var(--eg-text);
+}
+
+/* "More Options" sits inside Pokémon 2's panel: draw it as a section of that panel, not a second panel. */
+#gen3-switch-guide {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--eg-line);
+    border-radius: 0;
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    margin: 12px 12px 0;
+    padding-top: 6px;
+}
+#gen3-switch-guide legend { font-size: 12px; color: var(--eg-muted); }
+
+/* ---------- Labels: one size for the info rows and the stat table ---------- */
+.poke-info .info-group.top label,
+.poke-info .info-group th,
+.poke-info .info-group th label,
+.last-move-used label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--eg-muted);
+}
+.poke-info .info-group thead th { color: var(--eg-muted); font-weight: 600; }
+
+/* ---------- Inputs, dropdowns, text areas ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.visually-hidden),
+select,
+textarea {
+    background-color: var(--eg-field);
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    color: var(--eg-text);
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--eg-accent);
+    box-shadow: 0 0 0 1px var(--eg-accent-soft);
+}
+textarea::placeholder, input::placeholder { color: #77776f; }
+option { background: #1f1f1f; color: var(--eg-text); }
+
+/* ---------- Toggle buttons (field, weather, screens, boosts, crit) ---------- */
+.btn {
+    background: #1d1d1d;
+    border-color: #4a4a4a;
+    color: #dcdcd6;
+}
+.field-info .btn { background: #1d1d1d; color: #dcdcd6; }
+.visually-hidden:focus + .btn,
+.btn:hover { border-color: var(--eg-line-strong); }
+.visually-hidden:checked + .btn {
+    background: var(--eg-accent-soft);
+    border-color: var(--eg-accent-line);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* "Show More / Show Less" for the extra field options: a quiet text toggle instead of a full-width box. */
+#toggle-additional-field-options {
+    border: 0 !important;
+    background: none !important;
+    color: var(--eg-muted);
+    font-size: 11px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+#toggle-additional-field-options:hover { color: var(--eg-accent-text); }
+
+/* ---------- Action buttons: one outlined purple style everywhere ---------- */
+#save-pok, #box-remove, #exportAllL, #exportL, #exportR, #read-save, #import, #import-right, #clearSets,
+#add-player-partner, #add-opposing-partner, #add-opposing-team {
+    border: 1px solid var(--eg-accent-line);
+    border-radius: 6px;
+    background: rgba(179, 140, 255, 0.07);
+    color: var(--eg-accent-text);
+    font: 600 12px/1.6 Verdana, sans-serif;
+    padding: 3px 12px;
+    cursor: pointer;
+}
+#save-pok:hover, #box-remove:hover, #exportAllL:hover, #exportL:hover, #exportR:hover, #read-save:hover, #import:hover,
+#import-right:hover, #clearSets:hover, #add-player-partner:hover, #add-opposing-partner:hover, #add-opposing-team:hover {
+    background: var(--eg-accent-soft) !important;
+    border-color: var(--eg-accent);
+}
+#add-player-partner:disabled, #add-opposing-partner:disabled, #add-opposing-team:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+#box-remove { border-color: rgba(255, 121, 150, 0.6); background: rgba(255, 121, 150, 0.07); color: #ff9db2; }
+#box-remove:hover { background: rgba(255, 121, 150, 0.16) !important; border-color: #ff7996; }
+
+/* ---------- Spacing in the Pokémon panels (desktop): give the controls room to breathe ---------- */
+/* Save / Remove: keep a comfortable size, with space between them and below them. */
+#save-pok, #box-remove { font-size: 12px; line-height: 20px; padding: 0 12px; margin-right: 8px; }
+
+@media (min-width: 901px) {
+    .poke-info .info-group { padding-left: 20px; padding-right: 20px; }
+    .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { padding-left: 20px; padding-right: 20px; }
+    /* Info rows: a fixed-width label column so every control starts at the same x. Not flex: Form and Gender are
+       revealed by script with an inline display style, so the layout must not depend on the row's display. */
+    /* Save / Remove are absolutely positioned above the Type row (main.css #player-tags); leave a little room under them. */
+    #p1 .info-group.top { margin-top: 26px; }
+    .poke-info .info-group.top > div { margin-bottom: 8px; }
+    .poke-info .info-group.top > div > label {
+        display: inline-block; width: 72px; margin-right: 8px; vertical-align: middle;
+    }
+    .poke-info .info-group.top > div > select, .poke-info .info-group.top > div > input { vertical-align: middle; margin: 0 4px 0 0; }
+    .poke-info .info-group.top select { padding: 2px 6px; }
+    .poke-info .info-group.top input.level { padding: 2px 6px; }
+    /* Set dropdown ("Munna (My Box)"): a smaller name than the panel's 18px base; box height unchanged. */
+    .player .select2-chosen, .opposing .select2-chosen { font-size: 15px; }
+    /* Stat table: more air between the info rows and the table, and between table rows. */
+    .poke-info .info-group.left-table { margin-top: 12px; }
+    .poke-info .info-group.left-table td, .poke-info .info-group.left-table th { padding-top: 2px; padding-bottom: 2px; }
+    .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { margin-bottom: 4px; }
+}
