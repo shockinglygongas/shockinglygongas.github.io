@@ -48,6 +48,8 @@ export interface Game {
 	mascot?: string;
 	cover?: string;
 	comingSoon?: boolean;
+	// shown under a coming-soon card in place of "coming soon"
+	comingText?: string;
 	accent?: string;
 	effect?: 'bubbles' | 'shooting-star';
 	trailer?: string;
@@ -406,6 +408,7 @@ export const GAMES: Game[] = [
 		logo: '/img/evergreen/logo.png',
 		cover: '/img/evergreen/cover.png',
 		comingSoon: true,
+		comingText: 'Coming 10th of January 2027',
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
 		effect: 'shooting-star',

@@ -30,7 +30,7 @@ export function GameCard({ game }: { game: Game }) {
 						)
 					) : null}
 				</div>
-				<p className="coming-soon">coming soon</p>
+				<p className="coming-soon">{game.comingText ?? 'coming soon'}</p>
 			</div>
 		);
 	}
