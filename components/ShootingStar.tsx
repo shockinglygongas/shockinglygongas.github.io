@@ -53,12 +53,16 @@ export function ShootingStar() {
 	);
 }
 
-// wraps the cover image so the twinkles line up with the logo and sit behind it
-export function LogoTwinkles({ children }: { children: ReactNode }) {
+// cropped logo (game page header): remap the cover positions onto the logo's own box
+const CROPPED = TWINKLES.map((s) => ({ ...s, left: ((s.left - 18) / 65) * 100, top: ((s.top - 38) / 23) * 100 }));
+
+// wraps the cover image so the twinkles line up with the logo and sit behind it.
+// cropped: the image is just the logo text, not the full cover
+export function LogoTwinkles({ children, cropped = false }: { children: ReactNode; cropped?: boolean }) {
 	return (
 		<span className="logo-twinkles">
 			<span className="twinkle-layer" aria-hidden="true">
-				{TWINKLES.map((s, i) => (
+				{(cropped ? CROPPED : TWINKLES).map((s, i) => (
 					<span
 						key={i}
 						className={s.small ? 'twinkle small' : 'twinkle'}

@@ -110,8 +110,27 @@ main h2::after {
 
 /* header matches the hub card colour (purple, or the game's colour) */
 .site-header {
+	position: relative;
+	overflow: hidden;
 	border-color: var(--accent);
 	background: linear-gradient(160deg, var(--accent), #0b0c10);
+}
+
+/* keep the header content above the game effects */
+.site-header>* {
+	position: relative;
+	z-index: 1;
+}
+
+/* evergreen logo in the header: twinkles sized to the logo, not the card */
+.site-brand .logo-twinkles {
+	position: relative;
+	width: min(300px, 100%);
+}
+
+.site-brand .logo-twinkles .game-logo {
+	width: 100%;
+	max-width: 100%;
 }
 
 .site-brand {
@@ -360,7 +379,8 @@ main h2::after {
 	opacity: 0.4;
 }
 
-.game-card:hover .bubbles {
+.game-card:hover .bubbles,
+.site-header .bubbles {
 	opacity: 1;
 }
 
@@ -423,7 +443,8 @@ main h2::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.bubbles {
+	.bubbles,
+	.site-header .bubbles {
 		display: none;
 	}
 }
@@ -441,7 +462,8 @@ main h2::after {
 }
 
 /* star only flies on hover; logo twinkles always run, dimmed until hover */
-.game-card:hover .shooting-star {
+.game-card:hover .shooting-star,
+.site-header .shooting-star {
 	display: block;
 }
 
@@ -450,7 +472,8 @@ main h2::after {
 	opacity: 0.4;
 }
 
-.game-card:hover .twinkle-layer {
+.game-card:hover .twinkle-layer,
+.site-header .twinkle-layer {
 	opacity: 1;
 }
 
@@ -686,7 +709,9 @@ main h2::after {
 
 @media (prefers-reduced-motion: reduce) {
 	.shooting-star,
-	.twinkle-layer {
+	.twinkle-layer,
+	.site-header .shooting-star,
+	.site-header .twinkle-layer {
 		display: none;
 	}
 }
