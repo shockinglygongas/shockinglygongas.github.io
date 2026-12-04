@@ -408,7 +408,7 @@ export const GAMES: Game[] = [
 		logo: '/img/evergreen/logo.png',
 		cover: '/img/evergreen/cover.png',
 		comingSoon: true,
-		comingText: 'Coming 10th of January 2027',
+		comingText: 'Coming January 10th, 2027',
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
 		effect: 'shooting-star',
