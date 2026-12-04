@@ -236,11 +236,14 @@
     }
 
     function isFragsheetAvailable() {
-        return isFragsheetEnabledForTitle(typeof window.TITLE === "string" ? window.TITLE : "");
+        return isFragsheetEnabledForTitle(window.TITLE);
     }
 
     function normalizeRequestedView(viewName) {
         const requested = String(viewName || "calculator");
+        if (["box", "fragsheet", "battle-log"].includes(requested)) {
+            return "calculator";
+        }
         if (requested === "battle-log" && !isBattleLogAvailable()) {
             return isFragsheetAvailable() ? "fragsheet" : "calculator";
         }
@@ -357,6 +360,7 @@
         const dexTab = document.getElementById("main-nav-dex");
         if (dexTab) {
             dexTab.style.display = state.showDex ? "inline-flex" : "none";
+            dexTab.textContent = state.title === "Evergreen" ? "Pokédex" : "Dex";
         }
 
         const fragsheetTab = document.querySelector('.main-view-tab[data-view="fragsheet"]');
@@ -425,7 +429,7 @@
         });
 
         ensureDashboardLink();
-        updateMainPageTitle(typeof window.TITLE === "string" ? window.TITLE : "");
+        updateMainPageTitle(window.TITLE);
         setMainPageView(getInitialMainPageView(), { replaceHistory: true });
     }
 

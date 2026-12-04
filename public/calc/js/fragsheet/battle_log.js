@@ -164,7 +164,7 @@
         const baseName = String(moveName ?? "");
         if (!baseName) return baseName;
 
-        const title = typeof window.TITLE === "string" ? window.TITLE : "";
+        const title = window.TITLE;
         const allMoveChanges = window.moveChanges;
         if (!title || !allMoveChanges || typeof allMoveChanges !== "object") {
             return baseName;
@@ -208,7 +208,7 @@
     }
 
     function getCurrentTitle() {
-        return typeof window.TITLE === "string" ? window.TITLE : "";
+        return window.TITLE;
     }
 
     function getBattleLogProgressionConfig() {
@@ -2194,7 +2194,7 @@
 
     function getBattleLogSplitIndexForLevel(level) {
         if (!Number.isFinite(level)) return null;
-        if (typeof window.TITLE !== "string" || !window.TITLE) return null;
+        
         if (!window.splitData || !window.splitData[window.TITLE]) return null;
 
         const splitCfg = window.splitData[window.TITLE];
@@ -2311,7 +2311,7 @@
     }
 
     function getBattleLogSplitTabsConfig() {
-        if (typeof window.TITLE !== "string" || !window.TITLE) return null;
+        
 
         const splitCfg = window.splitData && window.splitData[window.TITLE]
             ? window.splitData[window.TITLE]

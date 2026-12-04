@@ -14,7 +14,7 @@ const getNum = (key, fallback) => {
     const v = parseInt(params.get(key), 10);
     return Number.isFinite(v) ? v : fallback;
 };
-const requestedTypeChart = getNum('types', 6);
+const requestedTypeChart = getNum('types', 3);
 
 function getPhysSpecSplitUrlOverride() {
     var value = params.get("psSplit");
@@ -24,17 +24,17 @@ function getPhysSpecSplitUrlOverride() {
 const settings = {
     devMode: getBool('dev'),
     gen: getNum('gen', 8),
-    damageGen: getNum('dmgGen', 8),
+    damageGen: getNum('dmgGen', 3),
     typeChart: requestedTypeChart,
     type_chart: requestedTypeChart,
     defaultTypeChart: requestedTypeChart,
-    switchIn: getNum('switchIn', 9),
+    switchIn: getNum('switchIn', 3),
     noSwitch: getBool('noSwitch'),
     hasEvs: getStoredBool('calcHasEvs', !getBool('evs', '0')),
     customPoks: !getBool('customPoks', '0'),
     challengeMode: params.get('challengeMode') == 'true' || false,
-    critGen: getNum('critGen', getNum('dmgGen', 8)),
-    physSpecSplit: getPhysSpecSplitUrlOverride() ?? (getNum('dmgGen', 8) >= 4),
+    critGen: getNum('critGen', 5),
+    physSpecSplit: getPhysSpecSplitUrlOverride() ?? false,
     invertTypes: false,
     customCascadeSwitchAI: getBool('cascAI'),
     customCascadeSwitchAIG4: params.has('cascAIG4') ? getBool('cascAIG4') : params.get('data') === 'casc2',
@@ -63,8 +63,6 @@ const PLATINUM_REDUX_TYPE_CHART_STORAGE_KEY = "platinumReduxTypeChart";
 const AETHER_WHITE_2_TITLE = "Aether White 2";
 const WISHY_WASHY_WHITE_2_TITLE = "Wishy Washy White 2";
 const WISHY_WASHY_WHITE_2_REDUX_TITLE = "Wishy Washy White 2 Redux";
-const MEISSA_MOON_TITLE = "Meissa Moon";
-const FIRE_RED_OMEGA_SYMBOL_TITLE = "FireRed ω";
 const EMERALD_BLITZ_TITLE = "Emerald Blitz";
 const POKEMON_COLORS_NORMAL_TITLE = "Pokemon Colors Normal";
 const POKEMON_COLORS_CLASSIC_TITLE = "Pokemon Colors Classic";
@@ -101,7 +99,7 @@ const BACKUP_TYPE_CHART_FINAL_TYPES = [
 ];
 
 function getRuntimeTitle(fallback = BLANK_DEV_TITLE) {
-    return typeof TITLE === "string" && TITLE ? TITLE : fallback;
+    return TITLE;
 }
 
 function getChallengeModeLevelDiff(setData) {
@@ -171,13 +169,7 @@ function isPlatinumReduxTitle(title) {
 }
 
 function isPlatinumReduxTypeChartEnabled() {
-    if (
-        isBlankDevMode &&
-        activeBlankDevConfig &&
-        Object.prototype.hasOwnProperty.call(activeBlankDevConfig, "platinumReduxTypeChart")
-    ) {
-        return !!activeBlankDevConfig.platinumReduxTypeChart;
-    }
+    
     if (typeof localStorage === "undefined") {
         return true;
     }
@@ -537,22 +529,12 @@ function getBlankDevConfigDefaults() {
     };
 }
 
-function getStoredBlankDevConfig() {
-    if (!isBlankDevMode || forceBlankConfig || !window.devDataOverrides || typeof window.devDataOverrides.getStoredDevConfig !== "function") {
-        return null;
-    }
-
-    return window.devDataOverrides.getStoredDevConfig();
-}
-
 let DEFAULTS_LOADED = false;
-let analyze       = false;
 let limitHits     = false;
 let securityKey = 0;
 gameGen = settings.damageGen
 
 let FIELD_EFFECTS = {};
-let learnsetClosable = false;
 
 let movePPs = {};
 
@@ -567,7 +549,6 @@ let showDex = false;
 let showAI = false;
 let lastClickedWeather = null
 let prevTrainerName = null
-let currentTrainerName = null
 
 let bestDmgAgainstCurrent        = 0;
 let bestPrioDmgAgainstCurrent    = 0;
@@ -585,22 +566,8 @@ let currentTypeMatchup           = 2;
 let dynamicTypeBugActive = true;
 let activeBlankDevConfig = null;
 
-function getBlankDevTitleOverride() {
-    if (!isBlankDevMode || !activeBlankDevConfig) {
-        return "";
-    }
-
-    return String(activeBlankDevConfig.titleOverride || "").trim();
-}
-
-function getBlankDevResolvedTitle(fallback = BLANK_DEV_TITLE) {
-    const profileTitle = activeBlankDevConfig?.mechanics === "tarnished-platinum" ? "Tarnished Platinum" : "";
-    return getBlankDevTitleOverride() || profileTitle || fallback || BLANK_DEV_TITLE;
-}
-
 function getDynamicCalcTitle(data) {
-    const fallbackTitle = data && data.title ? data.title : (SOURCES[params.get("data")] || "Untitled");
-    return isBlankDevMode ? getBlankDevResolvedTitle(fallbackTitle) : fallbackTitle;
+    return "Evergreen";
 }
 
 function getBackupDataTypeChart(data) {
@@ -781,7 +748,7 @@ function isDsSaveReaderBaseGame(baseGameValue = window.baseGame) {
 }
 
 function syncSaveReaderControls() {
-    const hasSaveReader = !!window.baseGame;
+    const hasSaveReader = true;
     const saveInputId = isDsSaveReaderBaseGame() ? "save-upload-g45" : "save-upload";
     $('#read-save')
         .toggle(hasSaveReader)
@@ -821,26 +788,6 @@ function normalizeBaseGameValue(baseGameValue) {
     return baseGameAliases[aliasKey] || normalizedValue;
 }
 
-function getBaseVersionForBaseGameValue(baseGameValue) {
-    const aliasKey = String(baseGameValue || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-    if (aliasKey == "bw2" || aliasKey == "black2white2" || aliasKey == "blackwhite2") {
-        return "BW2";
-    }
-    if (aliasKey == "bw" || aliasKey == "blackwhite") {
-        return "BW";
-    }
-    return "";
-}
-
-function getConfigDisplayBaseGameValue(baseGameValue) {
-    const normalizedBaseGame = normalizeBaseGameValue(baseGameValue);
-    const normalizedBaseVersion = getBaseVersionForBaseGameValue(baseGameValue);
-    if (normalizedBaseGame == "BW" && normalizedBaseVersion == "BW2") {
-        return "BW2";
-    }
-    return normalizedBaseGame;
-}
-
 const MOVE_NAME_ALIASES = {
     "Solar-Beam": "Solar Beam"
 };
@@ -866,7 +813,7 @@ function updateHeaderShellState() {
 
   updateMastersheetLink();
 
-const currentTitle = typeof TITLE === "string" ? TITLE : "";
+const currentTitle = TITLE;
   const battleLogEnabled = typeof window.isBattleLogEnabledForTitle !== "function" || window.isBattleLogEnabledForTitle();
 
   window.updateMainPageHeaderState({
@@ -902,7 +849,7 @@ function updateMastersheetLink() {
     return;
   }
 
-  const currentTitle = typeof TITLE === "string" ? TITLE : "";
+  const currentTitle = TITLE;
   const targetUrl = new URL("./mastersheet", window.location.href);
   targetUrl.searchParams.set("data", getMastersheetSourceForTitle(currentTitle));
   mastersheetLink.href = targetUrl.toString();
@@ -915,123 +862,8 @@ function getBlankDevColdWeather() {
   return settings.damageGen >= 9 ? "Snow" : "Hail";
 }
 
-function applyBlankDevConfig(config) {
-  const defaults = getBlankDevConfigDefaults();
-  const mergedConfig = {
-    ...defaults,
-    ...(config || {})
-  };
-
-  if (mergedConfig.mechanics === "hge") {
-    mergedConfig.baseGame = "HGSS";
-    mergedConfig.readIncludes = true;
-    mergedConfig.saveExpansion = true;
-  } else if (mergedConfig.mechanics === "tarnished-platinum") {
-    mergedConfig.baseGame = "Pt";
-    mergedConfig.gen = 9;
-    mergedConfig.readIncludes = true;
-    mergedConfig.saveExpansion = false;
-  }
-
-  activeBlankDevConfig = mergedConfig;
-
-  settings.gen = Number(mergedConfig.gen) || defaults.gen;
-  settings.damageGen = Number(mergedConfig.damageGen) || defaults.damageGen;
-  mergedConfig.coldWeather = normalizeBlankDevColdWeather(mergedConfig.coldWeather);
-  settings.coldWeather = mergedConfig.coldWeather;
-  settings.typeChart = Number(mergedConfig.typeChart) || defaults.typeChart;
-  settings.type_chart = settings.typeChart;
-  settings.defaultTypeChart = settings.typeChart;
-  settings.switchIn = Number(mergedConfig.switchIn) || defaults.switchIn;
-  settings.gameSwitchIn = Number(mergedConfig.gameSwitchIn) || settings.switchIn;
-  settings.critGen = Number(mergedConfig.critGen) || defaults.critGen;
-  settings.sourceType = mergedConfig.sourceType === "onlyTrainers" ? "onlyTrainers" : "full";
-  settings.hasEvs = !!mergedConfig.hasEvs;
-  settings.customPoks = !!mergedConfig.customPoks;
-  settings.challengeMode = !!mergedConfig.challengeMode;
-  settings.noSwitch = !!mergedConfig.noSwitch;
-  settings.physSpecSplit = getPhysSpecSplitUrlOverride() ?? (typeof mergedConfig.physSpecSplit === "undefined"
-    ? getDefaultPhysSpecSplitEnabled()
-    : !!mergedConfig.physSpecSplit);
-  settings.invertTypes = canUseInvertTypesSetting() && !!mergedConfig.invertTypes;
-  settings.customCascadeSwitchAI = !!mergedConfig.customCascadeSwitchAI;
-  settings.customCascadeSwitchAIG4 = !!mergedConfig.customCascadeSwitchAIG4;
-  settings.readIncludes = !!mergedConfig.readIncludes;
-  settings.hasMastersheet = !!mergedConfig.hasMastersheet;
-
-  gameGen = settings.damageGen;
-  showDex = !!mergedConfig.showDex;
-  showAI = !!mergedConfig.showAI;
-  mechanics = normalizeBlankDevMechanics(mergedConfig.mechanics);
-  save_expansion = !!mergedConfig.saveExpansion;
-  window.baseGame = normalizeBaseGameValue(mergedConfig.baseGame);
-  baseVersion = getBaseVersionForBaseGameValue(mergedConfig.baseGame);
-  mergedConfig.baseGame = getConfigDisplayBaseGameValue(mergedConfig.baseGame);
-  mergedConfig.titleOverride = String(mergedConfig.titleOverride || "").trim();
-  mergedConfig.platinumReduxTypeChart = typeof mergedConfig.platinumReduxTypeChart === "undefined"
-    ? true
-    : !!mergedConfig.platinumReduxTypeChart;
-
-  $('#ms-link').toggle(!!settings.hasMastersheet);
-  if (settings.challengeMode) {
-    setupChallengeModeLevelBadge();
-  } else {
-    $('#redux-lvl').hide();
-  }
-  $('#sync-lua, #desmume-icon').hide();
-  $('label[for="fog"]').hide();
-  const coldWeather = getBlankDevColdWeather();
-  const showBoth = coldWeather !== "" && settings.coldWeather === "both";
-  const showHail = showBoth || coldWeather === "Hail";
-  const showSnow = showBoth || coldWeather === "Snow";
-  $('#hail').prop('disabled', !showHail);
-  $('#snow').prop('disabled', !showSnow);
-  $('label[for="hail"]').toggle(showHail);
-  $('label[for="snow"]').toggle(showSnow).toggleClass('btn-mid', showBoth).toggleClass('btn-right', !showBoth);
-  $('#open-dex, #main-nav-dex').toggle(showDex);
-  $('#dex-show').toggle(showDex);
-  $('#show-ai').toggle(showAI).toggleClass('gen5-ai-button', gameGen == 5 && showAI);
-  if (typeof applyHideCurrentAiMonVisibility === "function") {
-    applyHideCurrentAiMonVisibility()
-  }
-
-  updateHeaderShellState();
-  toggleGen3SwitchGuide();
-  syncSaveReaderControls();
-}
-
-function buildBlankSlateData() {
-  const data = {
-    __blankSlate: true,
-    title: getBlankDevResolvedTitle(),
-    order: {},
-    trainers: {}
-  };
-
-  if (settings.sourceType === "full") {
-    data.formatted_sets = {};
-    data.poks = {};
-    data.moves = {};
-    data.custom_moves = {};
-  }
-
-  if (settings.readIncludes) {
-    data.includes = {
-      poks: [],
-      moves: [],
-      items: [],
-      growths: [],
-      abilities: []
-    };
-  }
-
-  return data;
-}
-
 window.getCurrentDevBlankConfig = function() {
-  if (!isBlankDevMode) {
-    return null;
-  }
+  return null;
 
   return {
     ...(activeBlankDevConfig || getBlankDevConfigDefaults())
@@ -1039,10 +871,6 @@ window.getCurrentDevBlankConfig = function() {
 };
 
 setSettingsDefaults();
-
-if (isBlankDevMode) {
-  applyBlankDevConfig(getStoredBlankDevConfig());
-}
 
 const genInfo = {
     num: 8,
@@ -1085,7 +913,7 @@ function prepareDynamicCalcData(data, options = {}) {
     document.title = window.getCalcDisplayTitle(TITLE) + " Calculator"
     setBaseGame(TITLE)
     $('#rom-title').text(window.getCalcDisplayTitle(TITLE)).show()
-    setCascadeFieldEffectsEnabled(TITLE.includes("Cascade"))
+    setCascadeFieldEffectsEnabled(false)
 }
 
 function getCurrentBackupFileName() {
@@ -1192,7 +1020,7 @@ async function tryLoadStoredDevOverride() {
 
     try {
         const overrideData = window.devDataOverrides.parseBackupDataScript(overrideRecord.text)
-        const bridgeSnapshot = overrideRecord.bridged && isBlankDevMode ? structuredClone(overrideData) : null
+        const bridgeSnapshot = null
         if (!backupFiles[TITLE]) {
             prepareDynamicCalcData(overrideData, { skipGameSettings: isBlankDevMode })
         } else {
@@ -1240,18 +1068,11 @@ $(document).ready(async function() {
     }
     return;
   }
-  if (isBlankDevMode) {
-    await window.blankDevDefaults.load()
-  }
+  
   if (await tryLoadStoredDevOverride()) {
     return
   }
-  if (isBlankDevMode) {
-    const blankSlateData = buildBlankSlateData()
-    prepareDynamicCalcData(blankSlateData, { skipGameSettings: true })
-    loadDataSource(blankSlateData)
-    return
-  }
+  
   if (backupFiles[TITLE]) {
     checkAndLoadScript(getBackupScriptSrc(backupFiles[TITLE]), {
             onLoad: (src) => {
@@ -1277,7 +1098,6 @@ $(document).ready(async function() {
   }
 })
 
-
 function setGameSettings(title) {
   clearBackupDataTypeChartOverride(true);
   $('label[for="fog"]').hide()
@@ -1294,315 +1114,22 @@ function setGameSettings(title) {
   $('#terrain-bar').toggleClass('hide', title === EMERALD_BLITZ_TITLE)
   $('#maxL').next().remove()
   $('#maxR').next().remove() 
-  if (isSharedCalc) {
-    gameGen = settings.damageGen;
-    settings.gameSwitchIn = getNum("switchIn", gameGen);
-    settings.sourceType = "full";
-  } else if (title == "Renegade Platinum") {
-    gameGen = 4
-    settings.damageGen = 4
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 4;
-      settings.switchIn = 4;  
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 6;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = true;
-    showAI = true;
-    $('label[for="snow"]').hide()
-  } else if (title.includes("Platinum Redux")) {
-    gameGen = 4
-    settings.damageGen = 4
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 4;
-      settings.switchIn = 4;
-    }
-    settings.sourceType = "full"
-    settings.typeChart = settings.defaultTypeChart || requestedTypeChart;
-    settings.type_chart = settings.typeChart;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = true;
-    showAI = true;
-    $('label[for="snow"]').hide()
-    $('label[for="fog"]').show()
-  } else if (isPlatinumKaizoTitle(title) || title == "Platinum") {
-    gameGen = 4
-    settings.damageGen = 4
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 4;
-      settings.switchIn = 4;  
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 5;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = true;
-    showAI = true;
-    $('label[for="snow"]').hide()
-    $('label[for="fog"]').show()
-  } else if (title == "Blaze Black 2/Volt White 2 Redux") {
-    gameGen = 5
-    settings.damageGen = 5
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 5;
-      settings.switchIn = 5;
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 6;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = true;
-    showAI = true;
-    if (settings.challengeMode) {
-      setupChallengeModeLevelBadge();
-    }
-    $('label[for="snow"]').hide()
-  } else if (isWhite2BaseRomTitle(title)) {
-    gameGen = 5
-    settings.damageGen = 5
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 5;
-      settings.switchIn = 5;
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 5;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = title === WISHY_WASHY_WHITE_2_REDUX_TITLE;
-    showAI = true;
-    $('label[for="snow"]').hide()
-  } else if (title == "Photonic Sun/Prismatic Moon" || title == "Photonic Sun Rebalanced" || title === MEISSA_MOON_TITLE) {
-    gameGen = 7
-    settings.gen = 7
-    settings.damageGen = 7
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 7;
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 6;
-    settings.critGen = 7;
-    save_expansion = false
-    showDex = title !== MEISSA_MOON_TITLE;
-    showAI = false;
-    $('label[for="snow"]').hide()
-  } else if (title == "Black/White" || title == "Black 2/White 2" || title == "Blaze Black/Volt White" || title == "Brutal Black") {
-    gameGen = 5
-    settings.damageGen = 5
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 5;
-      settings.switchIn = 5;  
-    }
-    settings.sourceType = "full"
-    settings.typeChart = 5;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = title == "Brutal Black";
-    showAI = true;
-    $('label[for="snow"]').hide()
-  } else if (title === EMERALD_BLITZ_TITLE) {
-    gameGen = settings.damageGen = 8
-    settings.gameSwitchIn = 8
-    settings.sourceType = "full"
-    settings.typeChart = settings.critGen = 6
-    settings.hasEvs = false
-    $('input[name="terrain"], #snow').prop('checked', false)
-    $('label[for="hail"]').show()
-    $('label[for="snow"]').hide()
-  } else if (TITLE.includes(" Null")) {
-    gameGen = 8
-    settings.damageGen = 8
-    settings.sourceType = "full"
-    settings.typeChart = 6;
-    settings.critGen = 6;
-    showDex = true;
-    showAI = false;
-    $('#sync-lua').show()
-    $('label[for="snow"]').show().removeClass('btn-right').addClass('btn-mid')
-    $('label[for="hail"]').show()
-  } else if (title.includes("Inclement Emerald")) {
-    gameGen = 8
-    settings.damageGen = 8
-    settings.gameSwitchIn = settings.switchIn
-    settings.sourceType = "full"
-    settings.typeChart = 6
-    settings.critGen = 8
-    showDex = false
-    showAI = false
-    $('label[for="snow"]').show().removeClass('btn-right').addClass('btn-mid')
-    $('label[for="hail"]').show()
-  } else if (title.includes("Heart & Soul")) {
-    gameGen = 8
-    settings.damageGen = 8
-    settings.sourceType = "full"
-    settings.readIncludes = true
-    settings.customPoks = true
-    settings.typeChart = 6
-    settings.critGen = 5
-    $('label[for="snow"]').show().removeClass('btn-right').addClass('btn-mid')
-    $('label[for="hail"]').show()
-  } else if (title.includes("Unbound")) {
-    gameGen = 8
-    settings.gameSwitchIn = 8
-    settings.damageGen = 8
-    settings.sourceType = "full"
-    settings.typeChart = 6
-    settings.critGen = 6
-    showDex = true
-    showAI = false
-    $('.unbound-effects').show()
-    $('label[for="snow"]').show().removeClass('btn-right').addClass('btn-mid')
-    $('label[for="hail"]').show()
-  } else if (title === "Absolute SoulSilver: The End") {
-    gameGen = 4
-    settings.damageGen = 4
-    settings.gameSwitchIn = 4
-    if (!settings.noSwitch) settings.switchIn = 4
-    settings.sourceType = "full"
-    settings.typeChart = 4
-    settings.critGen = 4
-    settings.readIncludes = true
-    showDex = true
-    $('label[for="snow"]').hide()
-  } else if (title.includes("Sterling Silver") || title.includes("Sacred Gold")) {
-    gameGen = 4
-    settings.damageGen = 4
-    if (!settings.noSwitch) {
-      settings.gameSwitchIn = 4;
-      settings.switchIn = 4;  
-    }   
-    settings.sourceType = "full"
-    settings.typeChart = 4;
-    settings.customPoks = 1;
-    settings.critGen = 5;
-    save_expansion = false
-    showDex = true;
-    showAI = true;
-    $('label[for="snow"]').hide()
-  } else if (TITLE.includes("Cascade")) {
-    gameGen = 5
-     if (!settings.noSwitch) {
-      settings.gameSwitchIn = 5;
-    }
-    settings.damageGen = 5;
-    settings.sourceType = "full"
-    save_expansion = false
-    settings.hasMastersheet = true;
-    showDex = true
-    showAI = true
-    $('label[for="snow"]').hide()
-    $('#ms-link').show()
-  } else if (TITLE == "Ancestral X" || TITLE == "Navy Sapphire" || TITLE == "Reignited Ruby" || TITLE == "Rising Ruby") {
-    gameGen = 6
-     if (!settings.noSwitch) {
-      settings.gameSwitchIn = 6;
-      settings.switchIn = 6;
-    }
-    settings.damageGen = 6;
-    settings.sourceType = "full"
-    save_expansion = false
-    settings.hasMastersheet = false;
-    showDex = false
-    showAI = false
-    $('label[for="snow"]').hide()
-  } else if (title === "Fire Red Deluxe Hard Mode" || title === "Fire Red Deluxe Normal Mode") {
-    gameGen = 3
-    settings.gen = 8
-    settings.damageGen = 3
-    settings.gameSwitchIn = 3
-    settings.switchIn = 3
-    settings.typeChart = 3
-    settings.critGen = 5
-    settings.physSpecSplit = false
-    settings.customPoks = true
-    settings.sourceType = "full"
-    settings.hasMastersheet = false
-    save_expansion = false
-    showDex = true
-    showAI = false
-    $('label[for="snow"]').hide()
-  } else if (TITLE == "Fire Red Omega" || TITLE === FIRE_RED_OMEGA_SYMBOL_TITLE || TITLE == "Emerald Kaizo" || TITLE == "Emerald but Bad" || TITLE == "Royal Sapphire" || TITLE == "Evergreen" || TITLE == "Rigorous Red" || TITLE == "Autumn Red" || isPokemonColorsTitle(TITLE)) {
-    gameGen = 3
-    if (TITLE == "Emerald but Bad" || TITLE === FIRE_RED_OMEGA_SYMBOL_TITLE) {
-        settings.gen = 3;
-        settings.physSpecSplit = false;
-    }
-    settings.gameSwitchIn = 3; 
-    settings.switchIn = 3
-    settings.damageGen = 3;
-    settings.typeChart = 3;
-    settings.sourceType = "full"
-    settings.critGen = 5;
-    save_expansion = false
-    settings.hasMastersheet = false;
-    if (TITLE == "Autumn Red" || TITLE == "Emerald but Bad") {
-        showDex = true
-    } else {
-        showDex = false
-    }
-    showAI = false
-    $('label[for="snow"]').hide()
-  }else if (title == "Blinding White 2") {
-    gameGen = 5
-    settings.gameSwitchIn = 5; 
-    settings.damageGen = 5;
-    settings.sourceType = "full"
-    settings.typeChart = 11
-    settings.critGen = 5;
-    showAI = true
-    save_expansion = false,
-    showDex = true
-    if (settings.challengeMode) {
-      setupChallengeModeLevelBadge();
-    }
-    $('label[for="snow"]').hide()
-  } else if (title == "Vintage White" || title == "Vintage White Plus") {
-    gameGen = 5
-    settings.gameSwitchIn = 5;
-    settings.switchIn = 5; 
-    settings.damageGen = 5;
-    settings.gen = 8;
-    settings.critGen = 5;
-    settings.typeChart = 5;
-    settings.sourceType = "full"
-    save_expansion = false,
-    showDex = true
-    showAI = true
-    $('label[for="snow"]').hide()
-  } else if (title == "Hardlove Gold" || title == "Heart Gold Engine Rom") {
-    gameGen = 8
-    settings.gameSwitchIn = 4; 
-    settings.sourceType = "full"
-    settings.readIncludes = true
-    mechanics = "hge"
-    save_expansion = true
-    showDex = title === 'Hardlove Gold'
-
-    $('label[for="hail"]').hide()
-    $('label[for="snow"]').show()
-    if (title === 'Hardlove Gold') $('label[for="fog"]').show()
- } else if (TITLE.includes("Little Emerald")) {
-    gameGen = 8
-    settings.gameSwitchIn = 8
-    settings.damageGen = 8
-    settings.sourceType = "full"
-    settings.typeChart = 6;
-    settings.critGen = 6;
-    showDex = false;
-    showAI = false;
-    $('label[for="snow"]').show().removeClass('btn-right').addClass('btn-mid')
-    $('label[for="hail"]').show()
- }
-  else {
-    gameGen = 8
-    $('label[for="hail"]').hide()
-    settings.sourceType = "onlyTrainers"
-  }
+  gameGen = 3
+  settings.gen = 8
+  settings.gameSwitchIn = 3;
+  settings.switchIn = 3
+  settings.damageGen = 3;
+  settings.typeChart = 3;
+  settings.sourceType = "full"
+  settings.critGen = 5;
+  save_expansion = false
+  settings.hasMastersheet = false;
+  showDex = true
+  showAI = false
+  $('label[for="snow"]').hide()
   $('#open-dex, #main-nav-dex').toggle(showDex)
-  $('#dex-show').toggle(showDex)
-  $('#show-ai').toggle(showAI).toggleClass('gen5-ai-button', gameGen == 5 && showAI)
+  $('#dex-show').hide()
+  $('#show-ai').hide()
 
   updateHeaderShellState()
 
@@ -1623,120 +1150,16 @@ function toggleGen3SwitchGuide() {
 }
 
 INC_EM = false
-const requestedDataSourceId = params.get('data')
-if (!isBlankDevMode && !isSharedCalc && requestedDataSourceId && SOURCES[requestedDataSourceId]) {
-    TITLE = SOURCES[requestedDataSourceId] || "NONE"
-    INC_EM = TITLE.includes("Inclement Emerald")
-    syncGameScopedSwitchSettings(TITLE);
-
-    setGameSettings(TITLE)
-    if (typeof applyAutoImportMegasVisibility === "function") {
-        applyAutoImportMegasVisibility()
-    }
-    if (typeof setSettingsTogglesFromLocalStorage === "function") {
-        setSettingsTogglesFromLocalStorage()
-    }
-    window.baseGame ||= ""
-    setBaseGame(TITLE)
-
-} else {
-    TITLE = isBlankDevMode ? getBlankDevResolvedTitle() : "NONE"
-}
+TITLE = "Evergreen"
+syncGameScopedSwitchSettings(TITLE);
+setGameSettings(TITLE)
 
 function setBaseGame(title) {
-    window.baseGame ||= ""
-    baseVersion = isBlankDevMode && activeBlankDevConfig
-        ? getBaseVersionForBaseGameValue(activeBlankDevConfig.baseGame)
-        : ""
-    if (!isBlankDevMode) {
-        if (title === FIRE_RED_OMEGA_SYMBOL_TITLE || title === "Fire Red Deluxe Hard Mode" || title === "Fire Red Deluxe Normal Mode") {
-            window.baseGame = "g3"
-            window.requestedBaseGame = "FRLG"
-        } else if (title.includes("Radical Red")) {
-            window.baseGame = "rad_red"
-        } else if (title.includes("Inclement") ) {
-            window.baseGame = "inc_em"
-        } else if (title === EMERALD_BLITZ_TITLE) {
-            window.baseGame = "emerald_blitz"
-        } else if (title.includes("Imperium")) {
-            window.baseGame = "imp"
-
-            if (localStorage.switchInfo == '1') {
-              $('.trainer-pok-list.opposing').addClass('ai-show')
-            }
-            $('#sync-lua').show()
-        } else if (TITLE.includes("Platinum") ) {
-          baseGame = "Pt"
-          save_expansion = false
-          $('#sync-lua, #desmume-icon').show()
-        } else if (TITLE.includes("Black") || TITLE.includes("White")) {
-          baseGame = "BW"
-          if (TITLE.includes("Black 2") || TITLE.includes("White 2")) {
-            baseVersion = "BW2"
-          } else {
-            baseVersion = "BW"
-            $('#sync-lua, #desmume-icon').show()
-          }
-        } else if (title.includes("Gold") || title.includes("Silver")) {
-          window.baseGame = "HGSS"
-          $('#sync-lua, #desmume-icon').show()
-        } else if (title.includes("Null")) {
-            window.baseGame = "null"
-
-            $('#p2').addClass('poke-null')
-
-            if (localStorage.switchInfo == '1') {
-              $('.trainer-pok-list.opposing').addClass('ai-show')
-            }
-        } else if (title.includes("Heart & Soul")) {
-            window.baseGame = "heartandsoul"
-        } else if (title.includes("Unbound")) {
-            window.baseGame = "unbound"
-        } else if (isPokemonColorsTitle(title)) {
-            window.baseGame = "g3"
-        }
-    } else if (window.baseGame == "null") {
-        $('#p2').addClass('poke-null')
-
-        if (localStorage.switchInfo == '1') {
-          $('.trainer-pok-list.opposing').addClass('ai-show')
-        }
-    } else if (window.baseGame == "BW" && !baseVersion) {
-        baseVersion = "BW"
-    }
-
-    if (title.includes("Radical Red") || title.includes("Emerald Imperium") || title.includes("Inclement Emerald")) {
-        $("#lvl-cap").show()
-    }
+    window.baseGame = "g3"
+    baseVersion = ""
     $('#rom-title').text(window.getCalcDisplayTitle(TITLE)).show()
-
-    if ( title.includes("Cascade")) {
-        setCascadeFieldEffectsEnabled(true)
-        baseVersion = "BW2"
-    } else {
-        setCascadeFieldEffectsEnabled(false)
-    }
-
-    if (!window.baseGame && settings.damageGen == 3) {
-        window.baseGame = "g3"
-    } else if (!window.baseGame && settings.damageGen == 6) {
-        window.baseGame = "g6"
-    } else if (!window.baseGame && settings.damageGen == 7) {
-        window.baseGame = "g7"
-    }
-
-    if (mechanics === "tarnished-platinum") {
-        $('#sync-lua, #desmume-icon').hide()
-    } else if (window.baseGame == "Pt" || window.baseGame == "HGSS") {
-        $('#sync-lua, #desmume-icon').show()
-    } else if (window.baseGame == "BW") {
-        $('#sync-lua').show()
-        if (baseVersion != "BW2") {
-            $('#desmume-icon').show()
-        }
-    } else if (window.baseGame == "null" || window.baseGame == "imp") {
-        $('#sync-lua').show()
-    }
+    setCascadeFieldEffectsEnabled(false)
+    $('#sync-lua, #desmume-icon').hide()
 
     syncSaveReaderControls()
 
@@ -1746,6 +1169,7 @@ function setBaseGame(title) {
 
     updateHeaderShellState()
 }
+
 function initCalc() {
   
   initializing = true
@@ -1753,144 +1177,12 @@ function initCalc() {
     initializing = false
   }, 2000)
 
-
   var head= document.getElementsByTagName('head')[0];
   var script= document.createElement('script');
   script.src= './js/shared_controls.js?emeraldblitz-mechanics1';
   head.appendChild(script);
 
   memoizedCalc = deepMemoize(calculateAllMoves);
-}
-
-
-function adjustStat(speciesName, stat, value) {
-    pokedex[speciesName].bs[stat] = value
-    speciesId = speciesName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-    SPECIES_BY_ID[gen][speciesId].baseStats[stat] = value
-}
-
-function initPlatinum() {
-  var rotom_info = [["Heat", "Fire"],["Wash", "Water"],["Mow", "Grass"],["Frost", "Ice"],["Fan", "Flying"]]
-  var deoxys_info = ['Attack', 'Defense','Speed']
-  var wormadam_info = ['Sandy', 'Trash']
-    
-    if (poksData['Rotom']) {
-       for (let i = 0; i < rotom_info.length; i++) {
-            pokedex[`Rotom-${rotom_info[i][0]}-Glitched`] = {
-                "types": [
-                    "Electric",
-                    rotom_info[i][1]
-                ],
-                "bs": poksData['Rotom']['bs'],
-                "weightkg": 0.3,
-                "abilities": {
-                    "0": "Levitate"
-                },
-                "gender": "N"
-            }
-        } 
-    }
-
-
-
-    if (poksData['Cherrim']) {
-        pokedex[`Cherrim-Sunshine-Glitched`] = {
-            "types": [
-                "Grass"
-            ],
-            "bs": poksData['Cherrim']['bs'],
-            "weightkg": 0.3,
-            "abilities": {
-                "0": "Flower Gift"
-            },
-            "otherFormes": [
-                "Cherrim",
-                "Cherrim-Sunshine"
-            ]
-        }
-        pokedex[`Cherrim-Sunshine`] = {
-            "types": [
-                "Grass"
-            ],
-            "bs": poksData['Cherrim']['bs'],
-            "weightkg": 0.3,
-            "abilities": {
-                "0": "Flower Gift"
-            },
-            "otherFormes": [
-                "Cherrim",
-                "Cherrim-Sunshine"
-            ]
-        }
-}
-    
-    if (poksData['Deoxys']) {
-        for (let i = 0; i < deoxys_info.length; i++) {
-            pokedex[`Deoxys-${deoxys_info[i]}-Glitched`] = {
-                "types": [
-                    "Psychic"
-                ],
-                "bs": poksData['Deoxys']['bs'],
-                "weightkg": 60.8,
-                "abilities": {
-                    "0": "Pressure"
-                },
-                "gender": "N",
-            }
-        }
-    }
-
-    if (poksData['Shaymin']) {
-        pokedex['Shaymin-Sky-Glitched'] = {
-            "types": [
-                "Grass",
-                "Flying"
-            ],
-            "bs": poksData['Shaymin']['bs'],
-            "weightkg": 2.1,
-            "abilities": {
-                "0": "Natural Cure"
-            },
-            "gender": "N",
-            "otherFormes": [
-                "Shaymin-Sky"
-            ]
-        }
-    }
-
-    if (poksData['Wormadam']) {
-        pokedex['Wormadam-Trash-Glitched'] = {
-            "types": [
-                "Bug",
-                "Steel"
-            ],
-            "bs": poksData['Wormadam']['bs'],
-            "weightkg": 6.5,
-            "abilities": {
-                "0": "Anticipation"
-            },
-            "otherFormes": [
-                "Wormadam-Sandy",
-                "Wormadam-Trash"
-            ]
-        }
-
-        pokedex['Wormadam-Sandy-Glitched'] = {
-            "types": [
-                "Bug",
-                "Ground"
-            ],
-            "bs": poksData['Wormadam']['bs'],
-            "weightkg": 6.5,
-            "abilities": {
-                "0": "Anticipation"
-            },
-            "otherFormes": [
-                "Wormadam-Sandy",
-                "Wormadam-Trash"
-            ]
-        }
-    }  
 }
 
 function toImportedBaseStats(bs) {
@@ -1924,23 +1216,9 @@ function applyImportedSpeciesFormData(target, jsonPok) {
     }
 }
 
-function registerImportedAbilityOptions(speciesData) {
-    const romAbilities = new Set(Object.values(speciesData).flatMap(pok => Object.values(pok.abilities || {})));
-    const extraAbilities = [...romAbilities].filter(name => !abilities.includes(name));
-    if (!extraAbilities.length) return;
-    abilities = [...abilities, ...extraAbilities];
-    $("select.ability").each(function() {
-        for (const name of extraAbilities) this.add(new Option(name, name));
-    });
-}
-
 function loadPoksData() {
     console.log("patching changed mons...")
-    if (TITLE.includes("Platinum")) {
-        initPlatinum()  
-    }
-
-
+    
 
     for (pok in pokedex) {
         if (pok.includes("Glitched")) {
@@ -1979,7 +1257,7 @@ function loadPoksData() {
         
         if (jsonPok.hasOwnProperty("abilities")) {
             pokedex[pok]["abilities"] = jsonPok["abilities"]
-            if (TITLE === "Hardlove Gold" || TITLE === EMERALD_BLITZ_TITLE) speciesEntry.abilities = jsonPok.abilities
+            
         }
         
 
@@ -1991,7 +1269,7 @@ function loadPoksData() {
     if (settings.customPoks == 1) {
         for (pok in poksData) {
             var pok_id = cleanString(pok)
-            const importedName = TITLE === "Hardlove Gold" && poksData[pok]?.name || pok
+            const importedName = pok
 
             if (typeof SPECIES_BY_ID[gen][pok_id] === "undefined" || SPECIES_BY_ID[gen][pok_id].name != importedName) {
 
@@ -2116,13 +1394,11 @@ function loadMovesData() {
         continue
     }
 
-
     if (moveName == '(No Move)') {
         continue
     }
 
     moves[moveName]["bp"] = jsonMove["basePower"] || jsonMove["bp"]
-
 
     MOVES_BY_ID[g][moveId].basePower = jsonMove["basePower"] || jsonMove["bp"]
 
@@ -2131,12 +1407,7 @@ function loadMovesData() {
       "Magnitude": 70
     }
 
-
-
-    if (isPlatinumKaizoTitle(TITLE)) {
-        special_case_power_overrides["Return"] = 121
-    }
-
+    
 
     if (moveName in special_case_power_overrides) {
       moves[moveName]["bp"] = special_case_power_overrides[moveName]
@@ -2211,7 +1482,6 @@ function loadMovesData() {
     } else {
         console.log(`${moveId} not found`)
 
-
         if (moveId == move) {
             continue
         }
@@ -2243,7 +1513,6 @@ function loadMovesData() {
             }
         }
 
-
         moves[moveName] = applyExportedMoveData(null, exportedMove, moveName, moveId)
         MOVES_BY_ID[g][moveId] = applyExportedMoveData(
           Object.assign({}, MOVES_BY_ID[8][moveId] || {}),
@@ -2258,49 +1527,6 @@ function loadMovesData() {
     registerMoveAliasesForTable(moves)
     registerMoveAliasesForTable(jsonMoves)
     registerMoveAliasesForTable(backup_moves)
-
-    if (TITLE.includes("Cascade")) {
-        jsonMoves["Hidden Power"].basePower = 70
-        jsonMoves["Hidden Force"].basePower = 70
-        typeNames = []
-        for (type in TYPES_BY_ID[gen]) {
-            typeNames.push(TYPES_BY_ID[gen][type].name)
-        }
-
-        for (type of typeNames) {
-            jsonMoves[`Hidden Power ${type}`] = {}
-            jsonMoves[`Hidden Power ${type}`].basePower = 70 
-            jsonMoves[`Hidden Power ${type}`].category = 'Special'
-            jsonMoves[`Hidden Force ${type}`] = {}
-            jsonMoves[`Hidden Force ${type}`].basePower = 70 
-            jsonMoves[`Hidden Force ${type}`].category = 'Physical'
-            jsonMoves[`Hidden Force ${type}`].type = type  
-        }
-
-        moves["Leech Life"].isBite = true
-        MOVES_BY_ID[gen].leechlife.flags.bite = true
-
-        moves["Devour"].isBite = true
-        MOVES_BY_ID[gen].devour.flags.bite = true
-
-        for (let moveID of ["shadowclaw","sacredsword","razorshell","dualchop","drillrun","solarblade","crosspoison","psychocut","xscissor","nightslash","airslash","psyblade","leafblade","dragonclaw","aerialace","aircutter","crushclaw","metalclaw","slash","furyswipes","drillpeck","razorwinds","scratch","furycutter","cut","razorleaf","secretsword"]) {
-            let moveName = MOVES_BY_ID[gen][moveID].name
-            moves[moveName].isSlicing = true;
-            MOVES_BY_ID[gen][moveID].flags.slicing = 1;
-        }
-    }
-
-    if (TITLE.includes("Sterling")) {
-        delete moves.Barrage["multihit"]
-        delete MOVES_BY_ID[g].barrage["multihit"]
-
-        moves.Clamp["multihit"] = [2,5]
-        MOVES_BY_ID[g].clamp["multihit"] = [2,5]
-
-        MOVES_BY_ID[g].avalanche.target = 'allAdjacentFoes'
-        moves.Avalanche.target = 'allAdjacentFoes'
-
-    }
 
     syncPlatinumKaizoRecoilData(TITLE, moves, MOVES_BY_ID)
 }
@@ -2367,7 +1593,6 @@ function loadDataSource(data) {
     SETDEX_BW = blankTrainerData || data
     setdex = blankTrainerData || data
 
-
     if (settings.sourceType == "full") {
         SETDEX_BW = data["formatted_sets"]
         setdex = data["formatted_sets"]
@@ -2379,7 +1604,6 @@ function loadDataSource(data) {
             hasPokReplacements = true
             pok_subs = data.poks_replacements
         }
-
 
         for (let pok in pok_subs) {
             if (data["formatted_sets"][pok] && typeof data["formatted_sets"][pok_subs[pok]]  == "undefined" ) {
@@ -2407,7 +1631,6 @@ function loadDataSource(data) {
         itemChanges[TITLE] = data['item_replacements']
     } 
 
-
     
     applyPokemonColorsDefaultMoveCategories(data)
     jsonMoves = data["moves"]
@@ -2417,7 +1640,7 @@ function loadDataSource(data) {
     if (settings.sourceType == "full") {
       poksData = data["poks"]
       if (!isBlankSlateData) loadPoksData()
-      if (TITLE === EMERALD_BLITZ_TITLE) registerImportedAbilityOptions(poksData)
+      
 
       moveData = data["moves"]
       backup_moves = data["moves"]
@@ -2443,9 +1666,7 @@ function loadDataSource(data) {
             ? window.TARNISHED_PLATINUM_SAVE_INCLUDES
             : null
 
-      if (TITLE === "Hardlove Gold" && hasCompleteEmbeddedIncludes) {
-        registerImportedAbilityOptions(data.poks)
-      }
+      
 
       if (includeSource) {
         if (mechanics == "hge") {
@@ -2473,70 +1694,11 @@ function loadDataSource(data) {
     }
     $('#save-pok').show()
 
-    if (!settings.blankDevMode && TITLE.includes("Emerald Imperium")) {
-
-        delete moves['Chloroblast'].recoil 
-        delete MOVES_BY_ID[g].chloroblast.recoil
-        moves['Chloroblast'].mindBlownRecoil = true;
-        MOVES_BY_ID[g].chloroblast.mindBlownRecoil = true;
-
-        delete moves['Flash Cannon'].isPulse 
-        delete MOVES_BY_ID[g].flashcannon.flags.pulse
-
-        delete moves['Snipe Shot'].isPulse 
-        delete MOVES_BY_ID[g].snipeshot.flags.pulse
-
-        delete moves['Octazooka'].isPulse 
-        delete MOVES_BY_ID[g].octazooka.flags.pulse
-
-        moves["Fury Attack"].bp = 20
-        MOVES_BY_ID[g].furyattack.basePower = 20
-
-        if (TITLE.includes("1.3")) {
-            $('#reasoning').show()
-            $('.move-pp').show()
-            adjustStat("Unfezant", "at", 115)
-            adjustStat("Unfezant", "sp", 108)
-
-            adjustStat("Empoleon-Mega-O", "hp", 84)
-            adjustStat("Empoleon-Mega-O", "df", 83)
-            adjustStat("Empoleon-Mega-O", "sd", 83)
-
-            adjustStat("Empoleon-Mega-D", "hp", 118)
-            adjustStat("Empoleon-Mega-D", "df", 88)
-            adjustStat("Empoleon-Mega-D", "sd", 157)
-            adjustStat("Empoleon-Mega-D", "sa", 131)
-
-            adjustStat("Infernape-Mega", "df", 82)
-            adjustStat("Infernape-Mega", "sd", 82)
-            adjustStat("Infernape-Mega", "sp", 120)
-
-            adjustStat("Slaking-Mega", "sa", 95)
-            adjustStat("Slaking-Mega", "sd", 75)
-
-            adjustStat("Roserade-Mega", "at", 80)
-            adjustStat("Roserade-Mega", "df", 90)
-            adjustStat("Roserade-Mega", "sa", 140)
-            adjustStat("Roserade-Mega", "sd", 125)
-            adjustStat("Roserade-Mega", "sp", 120)
-
-
-            moves['Mighty Cleave'].bp = 90;
-            MOVES_BY_ID[g].mightycleave.basePower = 90
-
-            $('#learnset-show').show()
-        }
-    
-        $('#maxL').next().remove()
-        $('#maxR').next().remove()
-        pokedex["Raichu"]["types"] = ["Electric", "Normal"]
-    }
     if (window.customOpponentTeams) {
         window.customOpponentTeams.loadStoredTeams()
     }
     applyPhysSpecSplitMoveCategories()
     initCalc() 
-
 
     if (localStorage.customsets) {
         console.log("loading box")
@@ -2569,10 +1731,6 @@ function loadDataSource(data) {
         "type": "Normal"
     }  
 }
-
-
-
-
 
 function loadDefaultLists() {
   syncTrainerAiTagAvailability()

@@ -5097,10 +5097,8 @@ var RR_PATCH = {
     }
 };
 
-var currentTitle = typeof TITLE === "string" ? TITLE : "";
-if (!(currentTitle.includes("Radical") || currentTitle.includes("Imperium")) ) {
-    RR_PATCH = {}
-}
+var currentTitle = TITLE;
+RR_PATCH = {}
 
 var SV = (0, util_1.extend)(true, {}, SS, SV_PATCH, RR_PATCH);
 exports.MOVES = [{}, RBY, GSC, ADV, DPP, BW, XY, SV, SV, SV];
