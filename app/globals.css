@@ -248,12 +248,30 @@ main h2::after {
 }
 
 .carousel-controls button {
-	border: 1px solid var(--line);
-	background: var(--surface-2);
-	color: inherit;
-	font: inherit;
-	padding: 4px 16px;
+	border: 0;
+	background: none;
+	padding: 0;
 	cursor: pointer;
+	line-height: 0;
+}
+
+.carousel-controls button img {
+	image-rendering: pixelated;
+}
+
+.carousel-controls button:hover img,
+.carousel-controls button:focus-visible img {
+	filter: brightness(1.3);
+}
+
+.carousel-controls button:first-child:hover img,
+.carousel-controls button:first-child:focus-visible img {
+	transform: translateX(-2px);
+}
+
+.carousel-controls button:last-child:hover img,
+.carousel-controls button:last-child:focus-visible img {
+	transform: translateX(2px);
 }
 
 .carousel-thumbs {
@@ -331,11 +349,11 @@ main h2::after {
 	inset: 0;
 	z-index: 0;
 	pointer-events: none;
-	display: none;
+	opacity: 0.4;
 }
 
 .game-card:hover .bubbles {
-	display: block;
+	opacity: 1;
 }
 
 .bubble {
@@ -391,7 +409,7 @@ main h2::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.game-card:hover .bubbles {
+	.bubbles {
 		display: none;
 	}
 }
@@ -406,9 +424,17 @@ main h2::after {
 	display: none;
 }
 
-.game-card:hover .shooting-star,
-.game-card:hover .twinkle-layer {
+.game-card:hover .shooting-star {
 	display: block;
+}
+
+.twinkle-layer {
+	display: block;
+	opacity: 0.4;
+}
+
+.game-card:hover .twinkle-layer {
+	opacity: 1;
 }
 
 .shooting-star .star,
@@ -632,8 +658,8 @@ main h2::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.game-card:hover .shooting-star,
-	.game-card:hover .twinkle-layer {
+	.shooting-star,
+	.twinkle-layer {
 		display: none;
 	}
 }
@@ -984,10 +1010,13 @@ main h2::after {
 		margin-bottom: 4px;
 	}
 
-	.game-card:hover .bubbles,
-	.game-card:hover .shooting-star,
-	.game-card:hover .twinkle-layer {
+	.game-card:hover .shooting-star {
 		display: none;
+	}
+
+	.game-card:hover .bubbles,
+	.game-card:hover .twinkle-layer {
+		opacity: 0.4;
 	}
 }
 

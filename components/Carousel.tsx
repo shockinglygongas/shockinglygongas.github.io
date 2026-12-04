@@ -49,13 +49,13 @@ export function Carousel({ shots, trailer, label }: { shots: Screenshot[]; trail
 
 			<div className="carousel-controls">
 				<button type="button" onClick={() => go(-1)} aria-label="Previous">
-					&larr;
+					<img src="/img/arrow-left.png" alt="" width={32} height={32} />
 				</button>
 				<span aria-live="polite">
 					{index + 1} / {slides.length}
 				</span>
 				<button type="button" onClick={() => go(1)} aria-label="Next">
-					&rarr;
+					<img src="/img/arrow-right.png" alt="" width={32} height={32} />
 				</button>
 			</div>
 
