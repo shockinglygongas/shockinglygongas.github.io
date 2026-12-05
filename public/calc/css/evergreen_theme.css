@@ -13,6 +13,7 @@
     --eg-accent-line: rgba(var(--eg-accent-rgb), 0.6);
     --eg-text-rgb: 242, 242, 238;
     --eg-control-line: #4a4a4a;
+    --eg-radius-card: 3px;
     --eg-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.6.6 4 4 7.4.6' fill='none' stroke='%23a8a8a2' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
@@ -223,8 +224,6 @@ select:not([multiple]) {
     color: #dcdcd6;
 }
 .field-info .btn { background: #1d1d1d; color: #dcdcd6; }
-.visually-hidden:focus + .btn,
-.btn:hover { border-color: var(--eg-line-strong); }
 .visually-hidden:checked + .btn {
     background: var(--eg-accent-soft);
     border-color: var(--eg-accent-line);
@@ -316,10 +315,38 @@ select:not([multiple]) {
     align-items: center;
 }
 .trainer-pok-container .trainer-pok-art > .trainer-pok-item { top: auto; bottom: 10px; }
-.trainer-pok-container { border: 1px solid transparent; border-radius: 10px; }
+.trainer-pok-container { border: 1px solid transparent; border-radius: var(--eg-radius-card); }
 .b2b-trainer-preview .inactive-team .trainer-pok-art > .trainer-pok-item { bottom: 4px; }
 .ai-show .trainer-pok-art { align-self: flex-start; }
 .ai-show .trainer-pok-container .trainer-pok-art > .trainer-pok-item { bottom: 0; }
+
+.party-card { position: relative; box-sizing: border-box; }
+.party-card .trainer-pok { background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card); }
+.party-card { min-width: 0; }
+.party-card > :is(.bp-infos, .bp-info, .exp-bar) { align-self: stretch; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.party-card .bp-info {
+    display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; text-align: center; font-size: 12px; line-height: 16px;
+}
+@media (min-width: 961px) {
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) {
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; align-items: start;
+        box-sizing: border-box; width: 100%; min-width: 0; padding: 0 10px;
+    }
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card {
+        width: auto; margin: 0; padding: 4px;
+    }
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > :not(.party-card) { grid-column: 1 / -1; }
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card .trainer-pok {
+        width: 100%; max-width: 64px; height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin: 0 auto;
+    }
+}
+@media (min-width: 961px) and (max-width: 1439px) {
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.party-card .exp-bar { display: block; height: auto; margin-top: 6px; padding-top: 6px; text-align: center; }
+.party-card .exp-bar::before, .party-card .exp-bar-fill { top: 0; transform: none; }
+.party-card .exp-bar-label { transform: none; margin-top: 4px; line-height: 1.2; }
 
 .poke-sprite-item {
     position: absolute;
@@ -332,15 +359,48 @@ select:not([multiple]) {
 .poke-sprite-item.item-inactive { opacity: 0.35; }
 
 .player-poks, .player-megas { overflow: auto; overflow-x: hidden; row-gap: 4px; }
-.player-poks .trainer-pok.left-side[src*="evergreen_sprites"],
-.player-megas .trainer-pok.left-side[src*="evergreen_sprites"] { width: 64px; height: 64px; margin: 0 10px 0; }
+.player-poks, .player-megas, .player-party, .tag-partner-preview,
+.mobile-box-shortcut-party, .mobile-box-shortcut-poks, .mobile-box-shortcut-megas,
+.party-row .party-card .trainer-pok, .mobile-box-shortcut-party .trainer-pok.left-side { border-radius: var(--eg-radius-card); }
+.player-poks, .player-megas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; align-items: start;
+    box-sizing: border-box; padding: 8px;
+}
+.player-poks .box-sort-card, .player-megas .box-sort-card {
+    box-sizing: border-box; width: 100%; padding: 4px; border-radius: var(--eg-radius-card);
+    display: flex; flex-direction: column; align-items: center;
+}
+.box-mon, .box-mon[src*="evergreen_sprites"] {
+    width: 64px; height: 64px; margin: 0; object-fit: contain; image-rendering: pixelated;
+    background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card);
+}
 
-.left-side:hover, .left-side.active { border: 1px solid transparent; outline: 2px solid #1abc9c; outline-offset: -2px; }
-.poke-sprite:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.trainer-name:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.alt-team:hover, .alt-team.curr { border: 0; outline: 1px solid #bb86fc; outline-offset: -1px; }
-.trainer-pok-container:hover { border-color: transparent; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.player-party .trainer-pok-container:hover { border: 1px solid transparent; outline: 0; }
+:root { --eg-hover: rgba(255, 255, 255, 0.06); --eg-ease: 120ms ease; }
+
+.box-mon, .trainer-pok-container, .trainer-name, .alt-team, .resultDamage, .poke-sprite,
+.btn, .main-view-tab, .nav-tag, #tags-left > div, .egdex-row, .egdex-tab, .egmap-tab {
+    transition: background-color var(--eg-ease), border-color var(--eg-ease), outline-color var(--eg-ease), color var(--eg-ease);
+}
+.box-mon, .trainer-pok-container, .trainer-name, .alt-team, .resultDamage, .poke-sprite {
+    outline: 1px solid transparent; outline-offset: -1px; border-radius: var(--eg-radius-card);
+}
+.box-mon:hover, .trainer-pok-container:hover, .trainer-name:hover, .alt-team:hover, .resultDamage:hover, .poke-sprite:hover {
+    outline-color: var(--eg-accent-line); background-color: rgba(var(--eg-accent-rgb), 0.06);
+}
+.box-mon.active, .alt-team.curr { outline: 2px solid var(--eg-accent); outline-offset: -2px; background-color: var(--eg-accent-soft); }
+.poke-sprite:hover { background-color: transparent; }
+
+.btn:hover, .visually-hidden:focus + .btn { background: #262626; border-color: var(--eg-line-strong); color: var(--eg-text); }
+.visually-hidden:checked + .btn:hover { background: rgba(var(--eg-accent-rgb), 0.24); border-color: var(--eg-accent); }
+
+#nav-tags > div:hover, #tags-left > div:hover, .trainer-preview-mobile-actions .nav-tag:hover {
+    background: var(--eg-accent-soft); border-color: var(--eg-accent);
+}
+
+:is(button, .btn, [role="tab"], a, .box-mon, .trainer-pok-container, .resultDamage):focus-visible,
+.visually-hidden:focus-visible + .btn {
+    outline: 2px solid var(--eg-accent-line); outline-offset: 1px;
+}
 
 .header-settings.app-header-shell {
     flex-wrap: nowrap; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px;

@@ -1679,8 +1679,9 @@ function evergreenBaseSpriteSrc(kind, speciesName) {
 	return evergreenSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
 }
 function evergreenItemImg(itemName) {
-	var name = String(itemName || "");
-	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}">`;
+	var name = String(itemName || "").trim();
+	if (!name || name === "-" || name.toLowerCase().includes("none")) return "";
+	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}" onerror="this.hidden=true">`;
 }
 function placePanelItemIcon(pokeInfo) {
 	var $panel = $(pokeInfo);
@@ -2061,14 +2062,10 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
-	var pok = `<div class="trainer-pok-container ${isFainted}"><div class="trainer-pok-art">
+	var pok = `<div class="trainer-pok-container party-card ${isFainted}"><div class="trainer-pok-art">
 	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="${evergreenBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
 
-	var item = setData["item"]
-
-	if (item && item != "-" && !item.toLowerCase().includes("none")) {
-		pok += evergreenItemImg(item)
-	}
+	pok += evergreenItemImg(setData["item"])
 	pok += `</div>`
 
 	if (inactiveTeam) return pok + '</div>'
@@ -3656,7 +3653,7 @@ $(".gen").change(function () {
 	randdex = RANDDEX[gen];
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
-	items = calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; }));
+	items = filterEvergreenItemNames(calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; })));
 	
 	abilities = calc.ABILITIES[gen];
 
@@ -3775,6 +3772,16 @@ function filterEvergreenMoveNames(names) {
 	if (!Array.isArray(window.EVERGREEN_MOVES)) return names;
 	var keep = new Set(window.EVERGREEN_MOVES);
 	return names.filter(function (name) { return keep.has(name) || name === "(No Move)" || name.indexOf("Hidden Power") === 0; });
+}
+
+var EVERGREEN_KEY_ITEMS = ["Bicycle", "Town Map", "Red Orb", "Blue Orb", "Helix Fossil", "Dome Fossil", "Old Amber", "Root Fossil", "Claw Fossil"];
+function filterEvergreenItemNames(names) {
+	var rom = window.evergreenSaveConstants && window.evergreenSaveConstants.items;
+	if (!Array.isArray(rom)) return names;
+	var norm = function (name) { return String(name).toLowerCase().replace(/[^a-z0-9]/g, ""); };
+	var keep = new Set(rom.map(norm));
+	var keyItems = new Set(EVERGREEN_KEY_ITEMS.map(norm));
+	return names.filter(function (name) { return keep.has(norm(name)) && !keyItems.has(norm(name)); });
 }
 
 function filterEvergreenAbilityNames(names) {
