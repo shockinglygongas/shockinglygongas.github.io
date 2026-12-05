@@ -534,3 +534,11 @@ select:not([multiple]) {
         box-sizing: border-box; height: 40px; padding: 0 16px; font-size: 14px; line-height: 38px; text-align: center;
     }
 }
+
+/* Header: game title + view tabs in the main site's font (Power Red and Green; @font-face in evergreen_map.css).
+   font-size-adjust scales the pixel font to about the old text's apparent size. */
+#rom-title, #main-view-tabs, #main-view-tabs * {
+    font-family: "Power Red and Green", Verdana, sans-serif;
+    font-size-adjust: 0.55;
+    letter-spacing: 0.03em;
+}

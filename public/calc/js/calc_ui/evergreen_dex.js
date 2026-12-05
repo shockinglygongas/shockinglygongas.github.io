@@ -23,8 +23,8 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=4').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=5').then((r) => r.json())
+				fetch('./data/evergreen_dex.json?v=5').then((r) => r.json()),
+				fetch('./data/evergreen_map.json?v=6').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -318,7 +318,7 @@
 						<tr class="egdex-bst"><th>BST</th><td class="egdex-stat-num">${bst}</td><td></td></tr>
 					</table>
 					${foundAtHtml(name)}
-					<div class="egdex-changes"><h4>Changes from vanilla</h4>${s.changes.length ? `<ul>${s.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<p class="egdex-muted">No stat, type or ability changes.</p>'}</div>
+					${s.changes.length ? `<div class="egdex-changes"><h4>Changes from vanilla</h4><ul>${s.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
 				</div>
 				<div class="egdex-learn">
 					<div class="egdex-tabs egdex-subtabs">
