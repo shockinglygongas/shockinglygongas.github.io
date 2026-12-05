@@ -4064,6 +4064,7 @@ $(document).ready(async function () {
 	var restoredOpposingSet = restoreOpposingPreviewState();
 	$(".move-selector").select2({
 		dropdownAutoWidth: true,
+		dropdownCssClass: "move-selector-drop",
 		matcher: function (term, text) {
 			return text.toUpperCase().indexOf(term.toUpperCase()) === 0 || text.toUpperCase().indexOf(" " + term.toUpperCase()) >= 0;
 		}
