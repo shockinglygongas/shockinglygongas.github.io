@@ -24,16 +24,18 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=2').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=2').then((r) => r.json())
+				fetch('./data/evergreen_dex.json?v=3').then((r) => r.json()),
+				fetch('./data/evergreen_map.json?v=3').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
 					d.locations = mapData.locations;
 					// Locations in map order (Kanto first), then by name; foundAt[species] lists every encounter of it.
 					const mapOrder = Object.fromEntries(d.maps.map((m, i) => [m.id, i]));
-					d.locationList = Object.keys(d.locations).sort((a, b) =>
-						mapOrder[d.locations[a].map] - mapOrder[d.locations[b].map] || d.locations[a].name.localeCompare(d.locations[b].name));
+					// A location split into parts (Safari Zone -> its zones) is listed by its parts only. No-map areas go last.
+					const order = (id) => mapOrder[d.locations[id].map] ?? d.maps.length;
+					d.locationList = Object.keys(d.locations).filter((id) => !(d.locations[id].children || []).length).sort((a, b) =>
+						order(a) - order(b) || d.locations[a].name.localeCompare(d.locations[b].name));
 					d.foundAt = {};
 					for (const id of d.locationList) {
 						d.locations[id].areas.forEach((area, areaIdx) => {
@@ -153,7 +155,7 @@
 			const loc = d.locations[id];
 			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
 				<span class="egdex-row-name">${esc(loc.name)}</span>
-				<span class="egdex-row-meta">${esc(mapName[loc.map] || '')}</span>
+				<span class="egdex-row-meta">${esc(mapName[loc.map] || loc.region || '')}</span>
 			</button>`;
 		});
 		return rows.join('') || '<div class="egdex-empty">No locations found.</div>';
@@ -169,13 +171,13 @@
 		const d = state.data;
 		const loc = d.locations[id];
 		const opts = options || {};
-		const mapName = (d.maps.find((m) => m.id === loc.map) || {}).name || '';
+		const mapName = (d.maps.find((m) => m.id === loc.map) || {}).name || loc.region || '';
 		const idx = Math.min(areaIdx || 0, Math.max(0, loc.areas.length - 1));
 		const area = loc.areas[idx];
 		const head = `
 			<div class="egdex-loc-head">
 				<div><h2>${esc(loc.name)}</h2><div class="egdex-muted">${esc(mapName)}</div></div>
-				${opts.mapButton ? `<button type="button" class="egdex-link-btn" data-show-on-map="${esc(id)}">View on map</button>` : ''}
+				${opts.mapButton && loc.map ? `<button type="button" class="egdex-link-btn" data-show-on-map="${esc(id)}">View on map</button>` : ''}
 				${opts.dexButton ? `<button type="button" class="egdex-link-btn" data-open-dex-location="${esc(id)}">Open in Pokédex</button>` : ''}
 			</div>`;
 		if (!area) return head + '<p class="egdex-muted">No wild Pokémon here.</p>';
