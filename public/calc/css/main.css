@@ -464,10 +464,6 @@ input[type="file"] {
     font-size: 32px;
 }
 
-.header-settings.app-header-shell .genSelection {
-    order: 4;
-}
-
 .header-settings.app-header-shell .calc-select {
     order: 3;
     box-sizing: border-box;
@@ -3839,11 +3835,6 @@ th {
 }
 .locked-move:checked + .btn {
     background: #ffff99;
-}
-
-.genSelection {
-    display: inline-block;
-    position: relative;
 }
 
 /* header */

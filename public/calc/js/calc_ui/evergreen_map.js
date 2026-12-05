@@ -35,6 +35,14 @@
 	function idsAt(x, y) {
 		return cellIds(x, y).flatMap((id) => (state.data.locations[id].children || []).length ? state.data.locations[id].children : [id]);
 	}
+	// What a square stands for when clicked or hovered: the dungeon on it if there is one (so Diglett's Cove's square
+	// differs from the rest of Site 11), else its route/town. A location split into child locations -> its first child.
+	function cellFocus(x, y) {
+		const ids = cellIds(x, y);
+		if (!ids.length) return null;
+		const id = ids[ids.length - 1], kids = state.data.locations[id].children || [];
+		return kids.length ? kids[0] : id;
+	}
 	// The map cells of a location are its own, or its parent's for a part.
 	const cellOwner = (id) => (state.data.locations[id] && state.data.locations[id].parent) || id;
 
@@ -96,24 +104,72 @@
 		const m = currentMap();
 		const s = state.scale * CELL;
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
-		const hoverIds = state.hover ? idsAt(state.hover.x, state.hover.y) : [];
+		// Fill a location's cells and outline the shape they make together (adjacent cells of a route merge into one).
 		const shade = (ids, fill, stroke) => {
 			ids = ids.map(cellOwner);
 			if (!ids.length) return;
-			ctx.fillStyle = fill;
-			ctx.strokeStyle = stroke;
-			ctx.lineWidth = 2;
+			const on = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && (ids.includes(m.grid[y][x]) || ids.includes(m.dungeon[y][x]));
 			for (let y = 0; y < m.h; y++) {
 				for (let x = 0; x < m.w; x++) {
-					if (ids.includes(m.grid[y][x]) || ids.includes(m.dungeon[y][x])) {
-						ctx.fillRect(x * s, y * s, s, s);
-						ctx.strokeRect(x * s + 1, y * s + 1, s - 2, s - 2);
-					}
+					if (!on(x, y)) continue;
+					ctx.fillStyle = fill;
+					ctx.fillRect(x * s, y * s, s, s);
+					ctx.fillStyle = stroke;   // 2px edge only where the neighbour isn't part of the location
+					if (!on(x, y - 1)) ctx.fillRect(x * s, y * s, s, 2);
+					if (!on(x, y + 1)) ctx.fillRect(x * s, (y + 1) * s - 2, s, 2);
+					if (!on(x - 1, y)) ctx.fillRect(x * s, y * s, 2, s);
+					if (!on(x + 1, y)) ctx.fillRect((x + 1) * s - 2, y * s, 2, s);
 				}
 			}
 		};
-		if (state.selected) shade([state.selected], 'rgba(179, 140, 255, 0.45)', 'rgba(110, 60, 220, 0.9)');
-		shade(hoverIds.filter((id) => cellOwner(id) !== cellOwner(state.selected)), 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.85)');
+		// A dungeon highlights its whole route/town, plus the dungeon's own square on top (brighter, light outline).
+		const highlight = (id, fill, stroke, dunFill, dunStroke) => {
+			const sel = cellOwner(id), hosts = new Set();
+			for (let y = 0; y < m.h; y++) {
+				for (let x = 0; x < m.w; x++) {
+					if (m.dungeon[y][x] === sel && m.grid[y][x] && m.grid[y][x] !== sel) hosts.add(m.grid[y][x]);
+				}
+			}
+			if (!hosts.size) { shade([id], fill, stroke); return; }
+			shade([...hosts], fill, stroke);
+			shade([id], dunFill, dunStroke);
+		};
+		if (state.selected) highlight(state.selected, 'rgba(179, 140, 255, 0.45)', 'rgba(110, 60, 220, 0.9)', 'rgba(179, 140, 255, 0.45)', 'rgba(240, 230, 255, 0.95)');
+		const hoverId = state.hover && cellFocus(state.hover.x, state.hover.y);
+		if (hoverId && cellOwner(hoverId) !== cellOwner(state.selected)) {
+			highlight(hoverId, 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 1)');
+		}
+		drawDungeonMarks(ctx, m);
+	}
+
+	// A small pixel plus in the top-right of a route/town cell that also has a dungeon (one per dungeon per place, on
+	// its top-right-most cell: Diglett's Cove gets one at each end). Drawn in map pixels, so it scales with the map.
+	const PLUS = ['.#.', '###', '.#.'];
+	function drawDungeonMarks(ctx, m) {
+		const spot = {};
+		for (let y = 0; y < m.h; y++) {
+			for (let x = 0; x < m.w; x++) {
+				const d = m.dungeon[y][x];
+				if (!d || !m.grid[y][x] || m.grid[y][x] === d) continue;
+				const k = `${d}|${m.grid[y][x]}`, c = spot[k];
+				if (!c || y < c.y || (y === c.y && x > c.x)) spot[k] = { x, y };
+			}
+		}
+		const px = state.scale;
+		ctx.save();
+		ctx.globalAlpha = 0.6;   // the whole mark (plus + outline) is semi-transparent
+		const dot = (x, y, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, px, px); };
+		for (const { x, y } of Object.values(spot)) {
+			const ox = x * CELL + CELL - 4, oy = y * CELL + 1;   // 3x3 plus + 1px outline in the cell's top-right
+			const on = (i, j) => (PLUS[j] || '')[i] === '#';
+			for (let j = -1; j <= 3; j++) {
+				for (let i = -1; i <= 3; i++) {
+					if (on(i, j)) dot(ox + i, oy + j, '#b38cff');   // theme purple
+					else if ([-1, 0, 1].some((dj) => [-1, 0, 1].some((di) => on(i + di, j + dj)))) dot(ox + i, oy + j, '#6a6a6a');
+				}
+			}
+		}
+		ctx.restore();
 	}
 
 	// Name label that follows the pointer.
@@ -144,7 +200,7 @@
 		const ids = idsAt(cell.x, cell.y);
 		if (!ids.length) return;
 		state.choices = ids;
-		state.selected = ids[0];
+		state.selected = cellFocus(cell.x, cell.y) || ids[0];   // the dungeon on a dungeon square, else the route
 		state.areaIdx = 0;
 		renderPanel();
 		draw();

@@ -3723,9 +3723,10 @@ var RANDDEX = [
 	{},
 ];
 var gen, genWasChanged, notation, pokedex, setdex, randdex, typeChart, moves, abilities, items, calcHP, calcStat, GENERATION;
-$(".gen").change(function () {
+// Data tables (species/moves/items) come from gen 8; damage mechanics and the type chart are Gen 3 (settings).
+function setCalcGeneration(g) {
 	/*eslint-disable */
-	gen = ~~$(this).val() || 8;
+	gen = ~~g || 8;
 	GENERATION = calc.Generations.get(gen);
 	genWasChanged = true;
 	/* eslint-enable */
@@ -3766,7 +3767,7 @@ $(".gen").change(function () {
 	
 	var itemOptions = getSelectOptions(items, true);
 	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
-});
+}
 
 $(".notation").change(function () {
 	notation = $(this).val();
@@ -4164,8 +4165,7 @@ $(document).ready(async function () {
 		suffix = "gif"
 	}
 	console.log(`Initializing Calc with moves from gen ${g} and mechanics from gen ${settings.damageGen}`)
-	$("#gen" + g).prop("checked", true);
-	$("#gen" + g).change();
+	setCalcGeneration(g);
 	$("#percentage").prop("checked", true);
 	$("#percentage").change();
 	loadDefaultLists();
