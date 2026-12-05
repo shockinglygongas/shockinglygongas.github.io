@@ -1041,10 +1041,6 @@ function abv(s, containerSelector = '.player-party', maxLength = 13, force = fal
         return s
     }
 
-    if (!force && document.documentElement.classList.contains("gen5ui")) {
-        return s
-    }
-
     var container = $(containerSelector)
     var containerWidth = container.width() || container.parent().width() || $('.player-party').width() || $('.trainer-poks').first().width() || 0
     if (force || (containerWidth / s.length <= 50)) {
@@ -1452,10 +1448,6 @@ function displayParty() {
         $('.player-party').css('display', 'flex')
         $('#clear-party').css('display', 'inline-block')
 
-        if (saveUploaded) {
-            $('#edge').css('display', 'inline-block')
-        }
-
         for (const i of partyDisplayOrder()) {
 
             let pok = ""
@@ -1477,7 +1469,6 @@ function displayParty() {
                 $('.player-party').html("")
                 $('.player-party').hide()
                 $('#clear-party').hide()
-                $('#edge').hide()
                 break;
             }            
             destination.append(pok)
@@ -1719,7 +1710,6 @@ function syncMobileBoxShortcutPartyState() {
     if (!Array.isArray(currentParty) || currentParty.length === 0) {
         $('.player-party').html("").hide()
         $('#clear-party').hide()
-        $('#edge').hide()
         if (typeof refreshTagPartnerPreview === "function") {
             refreshTagPartnerPreview()
         }
