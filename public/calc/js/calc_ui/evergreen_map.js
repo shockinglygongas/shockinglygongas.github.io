@@ -25,7 +25,8 @@
 	}
 
 	// Location ids at a cell: the route/town first, then a dungeon on the same cell (if any). A location split into
-	// parts (Safari Zone) stands for its parts.
+	// child locations stands for its children (none at the moment: multi-part places like Pokémon Tower and the Safari
+	// Zone are one location with area tabs).
 	function cellIds(x, y) {
 		const m = currentMap();
 		if (x < 0 || y < 0 || x >= m.w || y >= m.h) return [];
@@ -119,7 +120,7 @@
 	function showTip(cell, px, py) {
 		const tip = root().querySelector('.egmap-tip');
 		if (!tip) return;
-		const ids = cell ? cellIds(cell.x, cell.y) : [];   // "Safari Zone", not each zone
+		const ids = cell ? cellIds(cell.x, cell.y) : [];
 		if (!ids.length) { tip.hidden = true; return; }
 		tip.textContent = ids.map((id) => state.data.locations[id].name).join(' · ');
 		tip.hidden = false;

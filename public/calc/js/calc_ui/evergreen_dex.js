@@ -24,7 +24,7 @@
 		if (!state.loading) {
 			state.loading = Promise.all([
 				fetch('./data/evergreen_dex.json?v=3').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=3').then((r) => r.json())
+				fetch('./data/evergreen_map.json?v=4').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;

@@ -1,3 +1,9 @@
+@font-face {
+    font-family: "Power Red and Green";
+    src: url("../../fonts/pkmnfl.ttf") format("truetype");   /* the main site's copy (public/fonts) */
+    font-display: swap;
+}
+
 /* Evergreen region map (js/calc_ui/evergreen_map.js). The side panel reuses the Pokédex's location styles, so it
    defines the same colour variables as #evergreen-dex-root. */
 #evergreen-map-root {
@@ -33,9 +39,15 @@
 .egmap-stage { position: relative; margin: 0 auto; touch-action: manipulation; user-select: none; }
 .egmap-img, .egmap-overlay { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .egmap-overlay { pointer-events: none; }
+/* Hover label: an in-game text box. img/map/tooltip-frame.png is the Evergreen 9-slice (nine 8x8 tiles stitched into
+   one 24x24 sheet), drawn at 2x with crisp pixels; text in the main site's font (Power Red and Green, public/fonts),
+   FRLG-style dark grey with a light drop shadow. */
 .egmap-tip {
-    position: absolute; z-index: 2; padding: 3px 8px; border: 1px solid #777; border-radius: 4px; background: rgba(20, 20, 20, 0.92);
-    color: #fff; font-size: 9pt; white-space: nowrap; pointer-events: none;
+    position: absolute; z-index: 2; pointer-events: none; white-space: nowrap;
+    border: 16px solid transparent; border-image: url("../img/map/tooltip-frame.png") 8 fill / 16px stretch;
+    image-rendering: pixelated; background: none; border-radius: 0; padding: 0 4px;
+    font: 18px/1 "Power Red and Green", Verdana, sans-serif; color: #404040; text-shadow: 1px 1px 0 #d0d0c8;
+    -webkit-font-smoothing: none; font-smooth: never;
 }
 .egmap-choices { margin-bottom: 10px; }
 
