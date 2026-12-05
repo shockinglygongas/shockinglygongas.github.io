@@ -1354,11 +1354,11 @@ function generatePartyHTML(set_data, species_name) {
         dataId: species_name + " (My Box)",
         interactiveClass: "left-side",
         containerSelector: ".player-party",
-        // Same card content as the opposing team: sprite, held item and the four moves (no nature / ability).
+        // Sprite, held item and the four moves (like the opposing team), plus the set's nature and ability.
         showItem: true,
         showMoves: true,
-        showNature: false,
-        showAbility: false
+        showNature: true,
+        showAbility: true
     })
 }
 

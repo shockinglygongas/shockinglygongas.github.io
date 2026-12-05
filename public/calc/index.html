@@ -20,7 +20,7 @@
         })();
     </script>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?eg34" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg36" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
     <link type="text/css" rel="stylesheet" href="./css/frags.css?eg4" />
     <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg3" />
@@ -62,7 +62,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg14" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg11" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg52" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg60" />
 
 
 </head>
@@ -1653,7 +1653,7 @@
                               <td colspan="2"><div class="left" title="Has this Pokémon's power been boosted by Brock's badge?">
                                   <div hidden="" id="selectAtkBadgeInstruction">Has this Pokémon's power been boosted by Brock's badge?</div>
                                   <input aria-describedby="selectAtkBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="AtkL">
-                                  <label class="btn btn-xxwide" for="AtkL">Attack Boost - Defeated Brock</label>
+                                  <label class="btn btn-xxwide" for="AtkL"><img class="badge-icon" src="./img/evergreen_badges/boulder.png" alt="Boulder Badge (Brock)" title="Boulder Badge (Brock)">Attack Boost</label>
                               </div></td>
                              <!--  <td><div class="right" title="Has this Pokémon's power been boosted by Brock's badge?">
                                   <input aria-describedby="selectAtkBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="AtkR">
@@ -1664,7 +1664,7 @@
                               <td colspan="2"><div class="left" title="Has this Pokémon's power been boosted by Lt. Surge's badge?">
                                   <div hidden="" id="selectSpeedBadgeInstruction">Has this Pokémon's power been boosted by Lt. Surge's badge?</div>
                                   <input aria-describedby="selectSpeedBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="SpeL">
-                                  <label class="btn btn-xxwide" for="SpeL">Speed Boost - Defeated Lt. Surge</label>
+                                  <label class="btn btn-xxwide" for="SpeL"><img class="badge-icon" src="./img/evergreen_badges/thunder.png" alt="Thunder Badge (Lt. Surge)" title="Thunder Badge (Lt. Surge)">Speed Boost</label>
                               </div></td>
                              <!--  <td><div class="right" title="Has this Pokémon's power been boosted by Lt. Surge's badge?">
                                   <input aria-describedby="selectAtkBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="SpeR">
@@ -1675,7 +1675,7 @@
                               <td colspan="2"><div class="left" title="Has this Pokémon's power been boosted by Koga's badge?">
                                   <div hidden="" id="SelectSpecBadgeInstruction">Has this Pokémon's power been boosted by Koga's badge?</div>
                                   <input aria-describedby="SelectDefBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="DefL">
-                                  <label class="btn btn-xxwide" for="DefL">Defense Boost - Defeated Koga</label>
+                                  <label class="btn btn-xxwide" for="DefL"><img class="badge-icon" src="./img/evergreen_badges/soul.png" alt="Soul Badge (Koga)" title="Soul Badge (Koga)">Defense Boost</label>
                               </div></td>
                              <!--  <td><div class="right" title="Has this Pokémon's power been boosted by Koga's badge?">
                                   <input aria-describedby="SelectDefBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="DefR">
@@ -1686,7 +1686,7 @@
                               <td colspan="2"><div class="left" title="Has this Pokémon's power been boosted by Sabrina's badge?">
                                   <div hidden="" id="SelectSpecBadgeInstruction">Has this Pokémon's power been boosted by Sabrina's badge?</div>
                                   <input aria-describedby="SelectSpecBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="SpecL">
-                                  <label class="btn btn-xxwide" for="SpecL">Special Boost - Defeated Sabrina</label>
+                                  <label class="btn btn-xxwide" for="SpecL"><img class="badge-icon" src="./img/evergreen_badges/marsh.png" alt="Marsh Badge (Sabrina)" title="Marsh Badge (Sabrina)">Special Boost</label>
                               </div></td>
                              <!--  <td><div class="right" title="Has this Pokémon's power been boosted by Sabrina's badge?">
                                   <input aria-describedby="SelectSpecBadgeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="SpecR">
@@ -1753,9 +1753,6 @@
     <div aria-label="Pok&eacute;mon 2" role="region" class="panel third mobile-side-panel mobile-side-panel-p2">
         <div id="opponent-tags-row">
             <div class="opponent-tags-leading">
-                <div id="mobile-tags">
-                    <div id="set-partner">Toggle as Partner</div>
-                </div>
                 <a class="opponent-ai-link" href="https://github.com/iriv24/pokeemerald-expansion/blob/0449d67c3e376f1545e2630ebf19a825a7fc89cd/docs/tutorials/ai_flags.md" target="_blank" rel="noopener noreferrer">
                     <div id="ai-tags" hidden>
                         <div id="ai1" class="ai-tag">Basic</div>
@@ -2518,7 +2515,7 @@
     <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg14"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
     <script type="text/javascript" src="./js/initialize.js?eg8"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg13"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg14"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
     <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg3"></script>
@@ -2526,8 +2523,8 @@
     
     <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg4"></script>
 
-    <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg3"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?eg8"></script>
+    <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg4"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg9"></script>
 
 
     <!-- Uncomment to create orders file -->

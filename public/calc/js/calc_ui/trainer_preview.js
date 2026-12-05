@@ -405,7 +405,6 @@ function syncOpposingPreviewControls() {
     $('#add-opposing-partner').prop('disabled', !valid || !!state.mode || !!state.presetGauntletId)
     $('#add-opposing-team').prop('disabled', !valid || !!state.presetGauntletId || state.mode === 'partner' || state.teams.length >= MAX_OPPOSING_PREVIEW_TEAMS)
     $('#opposing-partner-active').prop('hidden', state.mode !== 'partner')
-    $('#set-partner').text(state.mode === 'partner' || state.pinnedSetId ? 'Clear Partner' : 'Toggle as Partner')
 }
 
 function syncOpposingPreviewState(setId) {

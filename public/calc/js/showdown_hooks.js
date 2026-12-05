@@ -808,11 +808,11 @@ $(document).ready(function() {
         syncResultCritState(side)
    })
 
+   // Alt + P: pin the current trainer as a multi battle partner (or clear it). The "+ Multi Battle Partner" button
+   // below the team does the same from the set picker.
    function setPartner() {
         toggleOpposingPreviewPartner()
     }
-
-    $(document).on('click', '#set-partner', setPartner)
 
     $(document).on('click', '#add-opposing-partner, #add-opposing-team', function() {
         beginOpposingPreviewSelection(this.id === 'add-opposing-partner' ? 'partner' : 'b2b')

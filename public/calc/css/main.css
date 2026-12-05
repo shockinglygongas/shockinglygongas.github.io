@@ -88,7 +88,7 @@ input[type="file"] {
     display: none;
 }
 
-#ai-tags, #player-tags, #mobile-tags {
+#ai-tags, #player-tags {
     position: absolute;
     display: flex;
     top: 71px;
@@ -130,7 +130,7 @@ input[type="file"] {
         min-width: 0;
     }
 
-    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row :is(#ai-tags, #mobile-tags, #nav-tags) {
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row :is(#ai-tags, #nav-tags) {
         position: static;
         flex-wrap: wrap;
         pointer-events: auto;
@@ -184,7 +184,7 @@ input[type="file"] {
     min-height: 100px;
 }
 
-#ai-tags, #nav-tags, #mobile-tags {
+#ai-tags, #nav-tags {
     position: absolute;
     display: flex;
     top: 71px;
@@ -194,7 +194,7 @@ input[type="file"] {
     z-index: 12;
 }
 
-#ai-tags div, #nav-tags div, #mobile-tags div, #learnset-show, #box-remove, #save-pok, #add-party-pok, #met-loc, #frag-count, #dex-show {
+#ai-tags div, #nav-tags div, #learnset-show, #box-remove, #save-pok, #add-party-pok, #met-loc, #frag-count, #dex-show {
     line-height: 20px;
     margin-right: 10px;
     color: var(--eg-accent);
@@ -3068,7 +3068,6 @@ body.hide-party-data .player-party .bp-info {
     cursor: pointer;
 }
 
-
 .tag-partner-preview .trainer-pok.tag-partner-pok {
     cursor: pointer;
 }
@@ -4325,9 +4324,8 @@ table.field {
   }
 
   .poke-sprite {
-    height: 60px;
+    height: 96px;
     max-width: initial;
-    top: 120px;
   }
 
   .wrapper {
@@ -4883,12 +4881,8 @@ table.field {
         width: 160px;
     }
 
-    #ai-tags div:not(#partner) {
+    #ai-tags div {
         display: none !important;
-    }
-
-    #mobile-tags div {
-        display: block;
     }
 
     #p1 > legend,
@@ -4955,7 +4949,8 @@ table.field {
         width: 45%;
     }
 
-    #player-tags div, #nav-tags div, #mobile-tags div {
+    #player-tags div,
+    #nav-tags div {
         height: 40px;
         font-size: 18px;
         line-height: 40px;
@@ -5089,7 +5084,7 @@ table.field {
         line-height: 42px;
     }
 
-    #player-tags, #mobile-tags {
+    #player-tags {
         top: 88px;
         left: 10px;
     }
@@ -5143,8 +5138,7 @@ table.field {
         overflow-y: visible;
     }
 
-    .panel-wrapper.mobile-dual-panel-layout #player-tags,
-    .panel-wrapper.mobile-dual-panel-layout #mobile-tags {
+    .panel-wrapper.mobile-dual-panel-layout #player-tags {
         position: absolute;
         display: flex;
         top: 52px;
@@ -5160,14 +5154,12 @@ table.field {
     }
 
     .panel-wrapper.mobile-dual-panel-layout #tags-left,
-    .panel-wrapper.mobile-dual-panel-layout #tags-right,
-    .panel-wrapper.mobile-dual-panel-layout #mobile-tags {
+    .panel-wrapper.mobile-dual-panel-layout #tags-right {
         flex-wrap: wrap;
         gap: 4px;
     }
 
     .panel-wrapper.mobile-dual-panel-layout #player-tags div,
-    .panel-wrapper.mobile-dual-panel-layout #mobile-tags div,
     .panel-wrapper.mobile-dual-panel-layout #learnset-show,
     .panel-wrapper.mobile-dual-panel-layout #box-remove,
     .panel-wrapper.mobile-dual-panel-layout #save-pok,
@@ -5183,10 +5175,6 @@ table.field {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .panel-wrapper.mobile-dual-panel-layout #mobile-tags #partner {
-        flex: 1 1 100%;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .player .select2-chosen,
@@ -5799,14 +5787,6 @@ table.field {
     #ai-tags,
     #ai-tags div {
         display: none !important;
-    }
-
-    #mobile-tags {
-        display: flex;
-    }
-
-    #mobile-tags div {
-        display: block !important;
     }
 
     #mid-panel-layout-toggle {

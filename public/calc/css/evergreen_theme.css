@@ -348,9 +348,13 @@ select:not([multiple]) {
 /* Export row: normal buttons, not stretched */
 .field-info table.field tr.field-exports td > .left { justify-content: flex-start; gap: 6px; }
 .field-info table.field tr.field-exports td > .right { justify-content: flex-end; gap: 6px; }
-/* Badge boosts are the player's only (left side): one shared width that fits the longest label, not the full panel.
+/* Badge boosts are the player's only (left side): one shared width that fits the longest label (badge icon + name),
+   centred, not the full panel.
    Their rows still span both columns so the long labels never squeeze the right column. */
-.field-info table.field td[colspan] > .left .btn { flex: 0 0 auto; width: min(21em, 100%); white-space: normal; overflow: visible; }
+.field-info table.field td[colspan] > .left .btn {
+    flex: 0 0 auto; width: min(13em, 100%); white-space: normal; overflow: visible;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+}
 
 /* ---------- Sprites, team rows and held items ---------- */
 /* TODO (CSS rehaul, later): the team card hover styling, the card box around the party icon + item, and the general
@@ -358,7 +362,7 @@ select:not([multiple]) {
 /* Big panel sprites: Gen 3 ROM sprites are 64x64; show them at exactly 2x (same footprint as the old 96px + 20px box). */
 .poke-sprite[src*="evergreen_sprites"] { height: 128px; padding: 4px; image-rendering: pixelated; }
 /* Below 1540px the panels are a third of the window: drop to 1x so the sprite stays clear of the info rows. */
-@media (max-width: 1540px) { .poke-sprite[src*="evergreen_sprites"] { height: 64px; } }
+@media (max-width: 1540px) { .poke-sprite[src*="evergreen_sprites"] { height: 96px; } }
 
 /* Evergreen bag icons are 24x24 pixel art: show them at native size, sharp. */
 .trainer-pok-item[src*="evergreen_items"] { width: 24px; height: 24px; image-rendering: pixelated; }
@@ -384,44 +388,52 @@ select:not([multiple]) {
 
 /* ---------- Party rows: one component for every team row ----------
    .party-row = the player's party, the opposing team and the tag-partner team; .party-card = each Pokémon in them.
-   Style changes here apply to all three. The player's cards show sprite + item; the opposing cards add their move /
-   switch info and the EXP bar. The AI-info list and the B2B / dual previews keep their own layouts. */
-.party-card { position: relative; box-sizing: border-box; }
-.party-card .trainer-pok { background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card); }
-/* Card text (move / switch lines): clipped to the card's width with an ellipsis, so long names never run into the
-   next card; min-width: 0 lets the cards shrink inside the grid instead of overflowing it. */
-.party-card { min-width: 0; }
-/* The card is a centred flex column, so its children would size to their own content: the opposing cards' move
-   wrapper (.bp-infos) grew to its longest line and the lines clipped at that width, past the card. Stretch the text
-   blocks to the card's width so the ellipsis applies at the card's edge. */
-.party-card > :is(.bp-infos, .bp-info, .exp-bar) { align-self: stretch; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
-.party-card .bp-info {
-    display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; text-align: center; font-size: 12px; line-height: 16px;
+   Style changes here apply to all three. The AI-info list and the B2B / dual previews keep their own layouts.
+   Card: one framed box. Icon tile (keeps the KO / speed highlight colours) with the held item in its top-right
+   corner, a divider, the moves as left-aligned single lines (ellipsis when too long), and the EXP bar at the bottom. */
+.party-card {
+    position: relative; box-sizing: border-box; min-width: 0;
+    display: flex; flex-direction: column; align-items: stretch;
+    border: 1px solid var(--eg-line) !important; background: rgba(255, 255, 255, 0.025);
 }
+.party-card .trainer-pok { background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card); margin: 0 auto; }
+.party-card .trainer-pok.right-side.lead { margin-bottom: 0; }
+.party-card .trainer-pok-art { padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid var(--eg-line); }
+.party-card .trainer-pok-art > .trainer-pok-item { top: 0; right: 0; bottom: auto; left: auto; }
+.party-card > :is(.bp-infos, .bp-info, .exp-bar) { align-self: stretch; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* :is(#p1, #p2, body) out-ranks main.css's "#p2 .bp-info" (centred, nowrap, 13px). */
+:is(#p1, #p2, body) .party-card .bp-info {
+    display: block; box-sizing: border-box; width: 100%; min-width: 0; padding: 0 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: 11px; line-height: 13px; min-height: 13px;
+}
+:is(#p1, #p2, body) .party-card .bp-info + .bp-info { margin-top: 2px; }
+/* Player cards: nature + ability under the moves, muted, after a divider. */
+:is(#p1, #p2, body) .party-card .bp-info.nature-info { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--eg-line); }
+:is(#p1, #p2, body) .party-card .bp-info:is(.nature-info, .extra-info) { color: var(--eg-muted); }
+:is(#p1, #p2, body) .party-card .bp-info.extra-info { margin-top: 0; }
 @media (min-width: 961px) {
     /* Six columns where the panel is wide enough; three in the 961-1439px tier, where six cards would be ~60px. */
     .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) {
-        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; align-items: start;
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: stretch;
         box-sizing: border-box; width: 100%; min-width: 0; padding: 0 10px;
     }
     .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card {
-        width: auto; margin: 0; padding: 4px;
+        width: auto; margin: 0; padding: 5px;
     }
     /* Anything in the row that isn't a card (EXP total, trainer warnings ...) spans the whole row. */
     .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > :not(.party-card) { grid-column: 1 / -1; }
     .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card .trainer-pok {
-        width: 100%; max-width: 64px; height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin: 0 auto;
+        width: 100%; max-width: 64px; height: auto; aspect-ratio: 1 / 1; object-fit: contain;
     }
 }
 @media (min-width: 961px) and (max-width: 1439px) {
     .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* EXP bar: the "+123 EXP" label sits under the bar line in normal flow, so the card (and its hover outline) grows to
-   hold it. main.css pushed it down with a transform, which leaves the layout box behind and spilled out of the card. */
-.party-card .exp-bar { display: block; height: auto; margin-top: 6px; padding-top: 6px; text-align: center; }
-.party-card .exp-bar::before, .party-card .exp-bar-fill { top: 0; transform: none; }
-.party-card .exp-bar-label { transform: none; margin-top: 4px; line-height: 1.2; }
+/* EXP bar: pinned to the card's bottom (cards in a row share a height); the "+123 EXP" label sits under the bar line
+   in normal flow. main.css pushed it down with a transform, which left the layout box behind. */
+.party-card .exp-bar { display: block; height: auto; margin-top: auto; padding-top: 8px; text-align: center; }
+.party-card .exp-bar::before, .party-card .exp-bar-fill { top: 4px; transform: none; }
+.party-card .exp-bar-label { transform: none; margin-top: 4px; line-height: 1.2; font-size: 11px; }
 
 /* Held item over the big front/back sprite (placed by placePanelItemIcon in shared_controls.js). */
 .poke-sprite-item {
@@ -541,4 +553,9 @@ select:not([multiple]) {
     font-family: "Power Red and Green", Verdana, sans-serif;
     font-size-adjust: 0.55;
     letter-spacing: 0.03em;
+}
+
+/* Badge boost buttons (field panel): the badge icon before the boost name. */
+.badge-icon {
+    width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; image-rendering: pixelated;
 }
