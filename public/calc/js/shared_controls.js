@@ -1673,10 +1673,14 @@ function renderGroupedFormeOptions(formeSelect, groups, selectedSpeciesName) {
 function evergreenSpriteSrc(kind, speciesName) {
 	return `./img/evergreen_sprites/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 }
+function evergreenBaseSpriteSrc(kind, speciesName) {
+	var name = String(speciesName || "").split(" (")[0];
+	var entry = typeof pokedex !== "undefined" && pokedex ? pokedex[name] : null;
+	return evergreenSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
+}
 function evergreenItemImg(itemName) {
 	var name = String(itemName || "");
-	var oldSlug = name.toLowerCase().replace(" ", "_").replace("'", "");
-	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" data-fallback="./img/items/${oldSlug}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}">`;
+	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}">`;
 }
 function placePanelItemIcon(pokeInfo) {
 	var $panel = $(pokeInfo);
@@ -1693,7 +1697,7 @@ function placePanelItemIcon(pokeInfo) {
 	}
 	var src = `./img/evergreen_items/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 	if ($icon.attr('data-item') !== item) {
-		$icon.attr({ 'data-item': item, title: item, 'data-fallback': `./img/items/${item.toLowerCase().replace(" ", "_").replace("'", "")}.png`, src: src });
+		$icon.attr({ 'data-item': item, title: item, src: src }).css('visibility', '');
 	}
 	var cs = getComputedStyle(sprite);
 	var padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
@@ -1718,21 +1722,20 @@ $(window).on('resize', placePanelItemIcons);
 
 document.addEventListener("error", function (event) {
 	var img = event.target;
-	if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && (img.src.indexOf("evergreen_sprites") !== -1 || img.src.indexOf("evergreen_items") !== -1)) {
+	if (!img || img.tagName !== "IMG") return;
+	if (img.src.indexOf("evergreen_items") !== -1) {
+		img.style.visibility = "hidden";
+	} else if (img.dataset.fallback && img.src.indexOf("evergreen_sprites") !== -1 && img.getAttribute("src") !== img.dataset.fallback) {
 		img.src = img.dataset.fallback;
 	}
 }, true);
-
-function getLeftPokeSpriteName(pokemonName) {
-	return getSpriteSpeciesName(pokemonName).toLowerCase().replace(" ", "").replace(".","").replace("’","");
-}
 
 function updateLeftPokeSprite(pokemonName) {
 	if (!pokemonName) {
 		return;
 	}
 	$('#p1 .poke-sprite')
-		.attr('data-fallback', `./img/${playerSprites}/${getLeftPokeSpriteName(pokemonName)}.${suffix}`)
+		.attr('data-fallback', evergreenBaseSpriteSrc('back', pokemonName))
 		.attr('src', evergreenSpriteSrc('back', pokemonName));
 	$('#p1 .poke-sprite').addClass('no-flip');
 }
@@ -2037,7 +2040,6 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 		next_pok[5] = String(next_pok[5])
 	}
 
-	var pok_name = getSpriteSpeciesName(next_pok[0].split(" (")[0]).toLowerCase().replace(" ","-").replace(".","").replace("’","").replace(":","-")
 	for (let n = 0; n < 4; n++) {
 		if (!next_pok[4][n]) {
 			next_pok[4][n] = ""
@@ -2060,7 +2062,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
 	var pok = `<div class="trainer-pok-container ${isFainted}"><div class="trainer-pok-art">
-	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="./img/${sprite_style}/${pok_name.replace(" ", "").replace(/-s$/, "")}.png" data-id="${dataID}">`
+	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="${evergreenBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
 
 	var item = setData["item"]
 
@@ -2677,22 +2679,8 @@ $(".set-selector").change(function () {
 		} else {
 			$('#trainer-sprite').hide()
 		}
-		var pokesprite = getSpriteSpeciesName(pokemonName).toLowerCase().replace(" ", "").replace(".","").replace("’","").replace(":","-").replace(/-s$/, "")
-
-		if (pokesprite.includes("galarian-")) {
-			pokesprite = pokesprite.split("galarian-")[1] +  "-galar"
-		}
-
-		if (pokesprite.includes("hisuian-")) {
-			pokesprite = pokesprite.split("hisuian-")[1] +  "-hisui"
-		}
-
-		if ((pokesprite).includes("alolan-")) {
-			pokesprite = pokesprite.split("alolan-")[1] +  "-alola"
-		}
-
 		$('#p2 .poke-sprite')
-			.attr('data-fallback', `./img/${trainerSprites}/${pokesprite.replace("-glitched", "").replace(/-s$/, "")}.${suffix}`)
+			.attr('data-fallback', evergreenBaseSpriteSrc('front', pokemonName))
 			.attr('src', evergreenSpriteSrc('front', pokemonName))
 
 		if ($('#player-poks-filter:visible').length > 0 && typeof queueBoxMatchupRefresh === "function") {

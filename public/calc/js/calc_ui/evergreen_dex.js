@@ -6,7 +6,6 @@
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-	const spriteName = (name) => (typeof getLeftPokeSpriteName === 'function' ? getLeftPokeSpriteName(name) : String(name).toLowerCase().replace(/[ .’]/g, ''));
 	const TYPE_ICONS = new Set(['bug', 'dark', 'dragon', 'electric', 'fighting', 'fire', 'flying', 'ghost', 'grass', 'ground', 'ice', 'normal',
 		'poison', 'psychic', 'rock', 'steel', 'water']);
 	const typePill = (t) => {
@@ -74,12 +73,11 @@
 	}
 
 	function spriteImg(name, cls) {
-		const s = spriteName(name);
-		return `<img class="${cls}" alt="" loading="lazy" src="./img/evergreen_sprites/front/${norm(name)}.png" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./img/newhd/${s}.png'}else{this.onerror=null;this.src='./img/pokesprite/${s}.png'}">`;
+		return `<img class="${cls}" alt="" loading="lazy" src="./img/evergreen_sprites/front/${norm(name)}.png">`;
 	}
 
 	function iconImg(name, cls) {
-		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="./img/evergreen_sprites/icons/${norm(name)}.png" onerror="this.onerror=null;this.src='./img/pokesprite/${spriteName(name)}.png'">`;
+		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="./img/evergreen_sprites/icons/${norm(name)}.png">`;
 	}
 
 	function render() {

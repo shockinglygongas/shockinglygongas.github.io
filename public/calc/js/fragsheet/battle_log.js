@@ -66,21 +66,11 @@
     }
 
     function spritePath(species) {
-        const slug = toBattleSpriteSlug(species) || safeCleanString(species);
-        return `./img/pokesprite/${slug}.png`;
+        return evergreenSpriteSrc("icons", species);
     }
 
     function animatedFrontSpritePath(species) {
-        const slug = String(species ?? "")
-            .toLowerCase()
-            .replace(/♀/g, "-f")
-            .replace(/♂/g, "-m")
-            .replace(/[’'.:]/g, "")
-            .replace(/[\s_]+/g, "")
-            .replace(/[^a-z0-9-]/g, "")
-            .replace(/-+/g, "-")
-            .replace(/^-|-$/g, "");
-        return `./img/front/${slug}.gif`;
+        return evergreenSpriteSrc("front", species);
     }
 
     function itemSpritePath(itemName) {
@@ -88,12 +78,7 @@
         if (!trimmed || trimmed.toLowerCase() === "none" || trimmed === "-") {
             return "";
         }
-        const slug = trimmed
-            .toLowerCase()
-            .replace(/\s+/g, "_")
-            .replace(/[’']/g, "")
-            .replace(/[.:]/g, "");
-        return `./img/items/${slug}.png`;
+        return `./img/evergreen_items/${trimmed.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
     }
 
     function getBattleLogMoveType(moveName) {
@@ -2097,112 +2082,11 @@
             .trim();
     }
 
-    function getBattleLogSplitHeaderSpriteCandidates(label) {
-        const rawLabel = String(label || "").trim();
-        if (!rawLabel) {
-            return [];
-        }
-
-        const candidates = [];
-        const seen = {};
-
-        function pushCandidate(value) {
-            const slug = slugifyBattleLogSplitLabel(value);
-            if (!slug || seen[slug]) {
-                return;
-            }
-            seen[slug] = true;
-            candidates.push(`./img/trainer_sprites/${slug}.png`);
-        }
-
-        pushCandidate(rawLabel);
-
-        if (rawLabel.includes("/")) {
-            pushCandidate(rawLabel.split("/")[0]);
-        }
-
-        if (rawLabel.includes("&")) {
-            pushCandidate(rawLabel.split("&")[0]);
-        }
-
-        return candidates;
-    }
-
-    function handleBattleLogSplitHeaderImageError(img) {
-        if (!img) {
-            return;
-        }
-
-        const remaining = String(img.getAttribute("data-fallback-sources") || "")
-            .split("|")
-            .map((value) => String(value || "").trim())
-            .filter(Boolean);
-
-        if (remaining.length) {
-            const [nextSource, ...rest] = remaining;
-            img.setAttribute("data-fallback-sources", rest.join("|"));
-            img.src = nextSource;
-            return;
-        }
-
-        if (img.parentNode) {
-            img.parentNode.style.display = "none";
-        } else {
-            img.style.display = "none";
-        }
-    }
-
     function renderBattleLogSplitSectionHeader(label) {
         const splitLabel = String(label || "").trim();
         const title = splitLabel ? `${splitLabel} Split` : "Split";
-        const lowerLabel = splitLabel.toLowerCase();
-        let spriteHtml = "";
-
-        if (lowerLabel.includes("tate") && lowerLabel.includes("liza")) {
-            spriteHtml = `
-                <div class="battle-log-split-section-img-pair">
-                    <div class="battle-log-split-section-img-wrap">
-                        <img
-                            class="battle-log-split-section-img"
-                            src="./img/trainer_sprites/tate.png"
-                            alt=""
-                            data-fallback-sources=""
-                            onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                        >
-                    </div>
-                    <div class="battle-log-split-section-img-wrap">
-                        <img
-                            class="battle-log-split-section-img"
-                            src="./img/trainer_sprites/liza.png"
-                            alt=""
-                            data-fallback-sources=""
-                            onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                        >
-                    </div>
-                </div>
-            `;
-        } else {
-            const spriteCandidates = getBattleLogSplitHeaderSpriteCandidates(splitLabel);
-            const primarySprite = spriteCandidates[0] || "";
-            const fallbackSprites = spriteCandidates.slice(1).join("|");
-            spriteHtml = primarySprite
-                ? `
-                    <div class="battle-log-split-section-img-wrap">
-                        <img
-                            class="battle-log-split-section-img"
-                            src="${escHtml(primarySprite)}"
-                            alt=""
-                            data-fallback-sources="${escHtml(fallbackSprites)}"
-                            onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                        >
-                    </div>
-                `
-                : "";
-        }
-
         return `
             <div class="battle-log-split-section-header">
-                ${spriteHtml}
                 <div class="battle-log-split-section-title">${escHtml(title)}</div>
             </div>
         `;
@@ -2968,7 +2852,7 @@
         return {
             isHighlighted: true,
             spriteKey,
-            spritePath: spriteKey ? `./img/trainer_sprites/${toBattleSpriteSlug(spriteKey)}.png` : "",
+            spritePath: "",
             matchesSplitName: Boolean(normalizedSpriteKey && normalizedSplitLabel && normalizedSplitLabel.includes(normalizedSpriteKey)),
             titleLead,
             titleSuffix
@@ -3750,7 +3634,6 @@
         initializeBattleLogUi();
         setViewMode(mode);
     };
-    window.handleBattleLogSplitHeaderImageError = handleBattleLogSplitHeaderImageError;
     window.isBattleLogEnabledForTitle = isBattleLogEnabledForTitle;
     window.hasSaveFileBattleLogData = hasSaveFileBattleLogData;
     window.isSaveFileBattleLogActive = isSaveFileBattleLogActive;
