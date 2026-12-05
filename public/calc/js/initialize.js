@@ -1,5 +1,5 @@
 const params = new URLSearchParams(window.location.search);
-const npoint = `https://api.npoint.io/${params.get('data')}`
+const npoint = './data/evergreen_calc.json?v=1'
 
 const getBool = (key, truthy = "1") => params.get(key) === truthy;
 
@@ -41,7 +41,7 @@ const settings = {
 
 const BLANK_DEV_TITLE = "Blank Slate Dev Calc";
 const isSharedCalc = params.has("share");
-const isBlankDevMode = settings.devMode && !params.get('data') && !isSharedCalc;
+const isBlankDevMode = false;
 settings.blankDevMode = isBlankDevMode;
 const forceBlankConfig = getBool('forceBlankConfig');
 const SWITCH_PREVIEW_STORAGE_PREFIX = "calcSwitchPreview:";
@@ -744,7 +744,7 @@ function prepareDynamicCalcData(data, options = {}) {
 }
 
 function getCurrentBackupFileName() {
-    const sourceId = params.get("data");
+    const sourceId = window.CALC_SOURCE_ID;
     const mappedTitle = sourceId && SOURCES[sourceId] ? SOURCES[sourceId] : "";
 
     if (mappedTitle && backupFiles[mappedTitle]) {
@@ -861,7 +861,6 @@ async function tryLoadStoredDevOverride() {
 }
 
 $(document).ready(async function() {
-  $('.genSelection').hide()
   console.log(TITLE)
   if (isSharedCalc) {
     try {

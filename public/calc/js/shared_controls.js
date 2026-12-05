@@ -3645,8 +3645,8 @@ var RANDDEX = [
 	{},
 ];
 var gen, genWasChanged, notation, pokedex, setdex, randdex, typeChart, moves, abilities, items, calcHP, calcStat, GENERATION;
-$(".gen").change(function () {
-	gen = ~~$(this).val() || 8;
+function setCalcGeneration(g) {
+	gen = ~~g || 8;
 	GENERATION = calc.Generations.get(gen);
 	genWasChanged = true;
 	
@@ -3683,7 +3683,7 @@ $(".gen").change(function () {
 	
 	var itemOptions = getSelectOptions(items, true);
 	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
-});
+}
 
 $(".notation").change(function () {
 	notation = $(this).val();
@@ -4063,8 +4063,7 @@ $(document).ready(async function () {
 		suffix = "gif"
 	}
 	console.log(`Initializing Calc with moves from gen ${g} and mechanics from gen ${settings.damageGen}`)
-	$("#gen" + g).prop("checked", true);
-	$("#gen" + g).change();
+	setCalcGeneration(g);
 	$("#percentage").prop("checked", true);
 	$("#percentage").change();
 	loadDefaultLists();

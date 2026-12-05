@@ -258,7 +258,7 @@ var opposingPreviewRoster = null
 function getOpposingPreviewStorageKey() {
     var source = window.devDataOverrides
         ? window.devDataOverrides.getCurrentSourceId()
-        : new URLSearchParams(window.location.search).get('data') || 'default'
+        : window.CALC_SOURCE_ID || 'default'
     return 'calcOpposingPreview:' + source + ':' + TITLE
 }
 

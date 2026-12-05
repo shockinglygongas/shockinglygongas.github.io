@@ -218,12 +218,11 @@
     }
 
     function isBlankDevMode() {
-        return isDevModeEnabled() && !getUrlParams().get("data");
+        return false;
     }
 
     function getCurrentSourceId() {
-        const params = getUrlParams();
-        return params.get("data") || BLANK_SOURCE_ID;
+        return window.CALC_SOURCE_ID || BLANK_SOURCE_ID;
     }
 
     function getOverrideStorageKey() {
