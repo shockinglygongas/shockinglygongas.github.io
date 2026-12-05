@@ -46,7 +46,6 @@
     margin: 10px 0px;
 }
 
-
 .switch {
   position: relative;
   display: inline-block;
@@ -120,10 +119,6 @@ input:checked + .slider:before {
 
 .slider.round:before {
   border-radius: 50%;
-}
-
-#field-extras {
-  display: none;
 }
 
 #open-dex {
