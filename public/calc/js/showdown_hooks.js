@@ -801,8 +801,6 @@ $(document).ready(function() {
         toggleOpposingPreviewPartner()
     }
 
-    $(document).on('click', '#set-partner', setPartner)
-
     $(document).on('click', '#add-opposing-partner, #add-opposing-team', function() {
         beginOpposingPreviewSelection(this.id === 'add-opposing-partner' ? 'partner' : 'b2b')
     })

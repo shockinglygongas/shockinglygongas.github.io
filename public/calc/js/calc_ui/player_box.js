@@ -1353,8 +1353,8 @@ function generatePartyHTML(set_data, species_name) {
         containerSelector: ".player-party",
         showItem: true,
         showMoves: true,
-        showNature: false,
-        showAbility: false
+        showNature: true,
+        showAbility: true
     })
 }
 
