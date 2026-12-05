@@ -10,8 +10,12 @@
     --eg-muted: #a8a8a2;
     --eg-accent: #b38cff;
     --eg-accent-text: #cdb6ff;
-    --eg-accent-soft: rgba(179, 140, 255, 0.16);
-    --eg-accent-line: rgba(179, 140, 255, 0.6);
+    --eg-accent-rgb: 179, 140, 255;
+    --eg-accent-soft: rgba(var(--eg-accent-rgb), 0.16);
+    --eg-accent-line: rgba(var(--eg-accent-rgb), 0.6);
+    --eg-text-rgb: 242, 242, 238;
+    --eg-control-line: #4a4a4a;
+    --eg-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.6.6 4 4 7.4.6' fill='none' stroke='%23a8a8a2' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
 html, body { background-color: var(--eg-bg); color: var(--eg-text); }
@@ -58,7 +62,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.visuall
 select,
 textarea {
     background-color: var(--eg-field);
-    border: 1px solid #4a4a4a;
+    border: 1px solid var(--eg-control-line);
     border-radius: 4px;
     color: var(--eg-text);
 }
@@ -71,6 +75,133 @@ textarea:focus {
 }
 textarea::placeholder, input::placeholder { color: #77776f; }
 option { background: #1f1f1f; color: var(--eg-text); }
+
+/* ---------- Dropdowns: native <select> and searchable (select2) look the same ----------
+   Same field, border, corners and chevron; purple border on focus/open. Image props are !important because main.css
+   sets `background:` shorthands on individual selects, which would otherwise wipe the chevron. */
+select:not([multiple]) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 18px;
+    background-image: var(--eg-chevron) !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 8px 5px !important;
+}
+.select2-container .select2-choice > .select2-chosen {
+    border: 1px solid var(--eg-control-line);
+    border-radius: 4px;
+    background-color: var(--eg-field);
+    color: var(--eg-text);
+}
+.select2-container.move-selector .select2-choice > .select2-chosen { border: 0; }
+.select2-container.move-selector { border-color: var(--eg-control-line); border-radius: 4px; background-color: var(--eg-field); }
+.select2-container-active .select2-choice > .select2-chosen,
+.select2-dropdown-open .select2-choice > .select2-chosen,
+.select2-container-active.move-selector,
+.select2-dropdown-open.move-selector { border-color: var(--eg-accent); }
+.select2-container .select2-choice .select2-arrow,
+.select2-dropdown-open .select2-choice .select2-arrow { background: none; border: 0; }
+.select2-container .select2-choice .select2-arrow b {
+    background-image: var(--eg-chevron) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 8px 5px !important;
+}
+.select2-dropdown-open .select2-choice .select2-arrow b { transform: rotate(180deg); }
+.select2-drop, .select2-drop-active, .select2-drop.select2-drop-above.select2-drop-active {
+    background: var(--eg-field);
+    color: var(--eg-text);
+    border: 1px solid var(--eg-accent-line);
+    border-radius: 4px;
+}
+.select2-search input {
+    background: var(--eg-panel) !important;
+    border: 1px solid var(--eg-control-line);
+    border-radius: 4px;
+    color: var(--eg-text);
+    font-family: inherit;
+    padding: 4px 8px;
+}
+.select2-results .select2-highlighted { background: var(--eg-accent-soft); color: #fff; }
+.select2-results li em { background: transparent; color: var(--eg-accent-text); font-style: normal; }
+.select2-results .select2-no-results, .select2-results .select2-searching { background: var(--eg-field); color: var(--eg-muted); }
+
+/* ---------- One control spec: text, padding, height ----------
+   14px text everywhere; 8px side padding (4px in the narrow stat-table number boxes; dropdowns keep 22px on the right
+   for the chevron). Desktop rows are 26px tall, the Pokémon set picker 34px; mobile keeps its own touch heights. */
+.poke-info input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden),
+.poke-info select, .field-info select, .field-info input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden),
+#search-row input, #search-row select, .poke-import .import-name-text {
+    box-sizing: border-box;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 0 8px;
+}
+.poke-info select:not([multiple]), .field-info select:not([multiple]), #search-row select { padding: 0 22px 0 8px; }
+.poke-info .info-group table input:not([type="checkbox"]),
+.poke-info input.move-bp, .poke-info input.move-info, .poke-info input.current-hp, .poke-info input.percent-hp { padding: 0 4px; text-align: center; }
+/* Number boxes: no spinner arrows (typing and arrow keys still work), and widths sized to their digits. */
+.poke-info input[type="number"]:not(.level):not(#panel-lvl-cap) { appearance: textfield; -moz-appearance: textfield; }
+.poke-info input[type="number"]:not(.level):not(#panel-lvl-cap)::-webkit-inner-spin-button,
+.poke-info input[type="number"]:not(.level):not(#panel-lvl-cap)::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.poke-info input.base, .poke-info input.ivs, .poke-info input.evs, .poke-info input.move-bp,
+.poke-info input.current-hp, .poke-info input.percent-hp { width: 44px; }   /* 3 digits */
+/* Level and its cap keep the spinner arrows and read left-aligned like the other fields; wider to fit 3 digits + arrows. */
+.poke-info input.level, #panel-lvl-cap { width: 64px; padding: 0 4px 0 8px; text-align: left; }
+.poke-info input.move-pp { width: 36px; }                  /* 2 digits */
+/* Lay the level row out like the other info rows (inline, not flex) so its box lines up with Type/Form/Gender;
+   the cap box just follows the level box. */
+.poke-info .level-cap-row { display: block; white-space: nowrap; }
+.poke-import textarea { font-size: 13px; padding: 8px; box-sizing: border-box; }
+.select2-container .select2-choice > .select2-chosen { box-sizing: border-box; padding: 0 22px 0 8px; font-size: 14px; }
+.select2-results .select2-result-label { padding: 5px 8px; font-size: 14px; }
+.select2-search { padding: 6px 6px 2px; }
+
+/* Pokémon set picker: the border goes on the whole box (as in the mobile two-up layout), not on the inner text, so
+   the box, its chevron and the open list share one edge. Its list sits directly under it (no -16px offset hack). */
+.select2-container.set-selector { margin-bottom: 20px; }
+.select2-container.set-selector .select2-choice {
+    box-sizing: border-box;
+    height: 34px;
+    line-height: 32px;
+    margin: 0;
+    padding: 0 28px 0 10px;
+    border: 1px solid var(--eg-control-line);
+    border-radius: 4px;
+    background: var(--eg-field);
+    font-size: 15px;
+}
+.select2-container.set-selector .select2-choice > .select2-chosen,
+#p2 .select2-container.set-selector .select2-choice > .select2-chosen {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+/* Text size: no #p2 variant here, so both panels follow the same rules (incl. the mobile two-up layout's 15px). */
+.select2-container.set-selector .select2-choice > .select2-chosen { font-size: inherit; line-height: inherit; }
+.select2-container.set-selector .select2-choice .select2-arrow { right: 8px !important; width: 14px; height: 100%; }
+.select2-container-active.set-selector .select2-choice,
+.select2-dropdown-open.set-selector .select2-choice { border-color: var(--eg-accent); }
+.select2-dropdown-open.set-selector .select2-choice { border-radius: 4px 4px 0 0; }
+.select2-container .select2-choice, .select2-container-active .select2-choice, .select2-dropdown-open .select2-choice { box-shadow: none; }
+@media (max-width: 960px) { .select2-container.set-selector .select2-choice { height: 44px; line-height: 42px; } }
+.set-selector-drop.select2-drop { transform: none; margin-top: -1px; border-radius: 0 0 4px 4px; padding-top: 0; }
+.set-selector-drop.select2-drop.select2-drop-above { margin-top: 1px; border-radius: 4px 4px 0 0; }
+
+@media (min-width: 961px) {
+    .poke-info input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden),
+    .poke-info select, .field-info select, #search-row input, #search-row select, #box-sort-direction {
+        height: 26px;
+        line-height: 24px;
+    }
+    .small-select.select2-container .select2-choice,
+    .small-select.select2-container .select2-choice > .select2-chosen { height: 26px; line-height: 24px; }
+}
 
 /* ---------- Toggle buttons (field, weather, screens, boosts, crit) ---------- */
 .btn {
@@ -127,7 +258,7 @@ option { background: #1f1f1f; color: var(--eg-text); }
 /* Save / Remove: keep a comfortable size, with space between them and below them. */
 #save-pok, #box-remove { font-size: 12px; line-height: 20px; padding: 0 12px; margin-right: 8px; }
 
-@media (min-width: 901px) {
+@media (min-width: 961px) {
     .poke-info .info-group { padding-left: 20px; padding-right: 20px; }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { padding-left: 20px; padding-right: 20px; }
     /* Info rows: a fixed-width label column so every control starts at the same x. Not flex: Form and Gender are
@@ -139,10 +270,7 @@ option { background: #1f1f1f; color: var(--eg-text); }
         display: inline-block; width: 72px; margin-right: 8px; vertical-align: middle;
     }
     .poke-info .info-group.top > div > select, .poke-info .info-group.top > div > input { vertical-align: middle; margin: 0 4px 0 0; }
-    .poke-info .info-group.top select { padding: 2px 6px; }
-    .poke-info .info-group.top input.level { padding: 2px 6px; }
     /* Set dropdown ("Munna (My Box)"): a smaller name than the panel's 18px base; box height unchanged. */
-    .player .select2-chosen, .opposing .select2-chosen { font-size: 15px; }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { margin-bottom: 4px; }
 }
 
@@ -187,6 +315,8 @@ option { background: #1f1f1f; color: var(--eg-text); }
    hover/selection look (outlines below) are functional but rough; restyle them together. */
 /* Big panel sprites: Gen 3 ROM sprites are 64x64; show them at exactly 2x (same footprint as the old 96px + 20px box). */
 .poke-sprite[src*="evergreen_sprites"] { height: 128px; padding: 4px; image-rendering: pixelated; }
+/* Below 1540px the panels are a third of the window: drop to 1x so the sprite stays clear of the info rows. */
+@media (max-width: 1540px) { .poke-sprite[src*="evergreen_sprites"] { height: 64px; } }
 
 /* Evergreen bag icons are 24x24 pixel art: show them at native size, sharp. */
 .trainer-pok-item[src*="evergreen_items"] { width: 24px; height: 24px; image-rendering: pixelated; }
@@ -260,7 +390,7 @@ option { background: #1f1f1f; color: var(--eg-text); }
         order: 98; margin-left: auto;
         box-sizing: border-box; display: inline-flex; flex: 0 0 auto; width: 40px; height: 40px;
         align-items: center; justify-content: center; flex-direction: column; gap: 5px; padding: 0;
-        border: 1px solid rgb(118, 118, 118); border-radius: 10px; background: rgba(24, 24, 24, 0.8); color: #f1f1f1; cursor: pointer;
+        border: 1px solid var(--eg-line-strong); border-radius: 10px; background: var(--eg-field); color: var(--eg-text); cursor: pointer;
     }
     .main-view-menu-toggle span { display: block; width: 18px; height: 2px; border-radius: 999px; background: currentColor; }
     .header-settings.app-header-shell #open-menu { margin-left: 0; }
@@ -275,4 +405,11 @@ option { background: #1f1f1f; color: var(--eg-text); }
         width: 100%; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px;
     }
     .main-view-tab { width: 100%; justify-content: flex-start; text-align: left; }
+
+    /* One touch size for every action button (Read .sav, Import, Export, Save, Clear ...). */
+    #save-pok, #box-remove, #exportAllL, #exportL, #exportR, #read-save, #import, #import-right, #clearSets,
+    #add-player-partner, #add-opposing-partner, #add-opposing-team {
+        display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+        height: 40px; padding: 0 16px; font-size: 14px; line-height: 1;
+    }
 }

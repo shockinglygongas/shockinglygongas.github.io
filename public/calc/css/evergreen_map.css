@@ -39,7 +39,7 @@
 }
 .egmap-choices { margin-bottom: 10px; }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     .egmap { flex-direction: column; }
     .egmap-left { width: 100%; overflow-x: auto; }
     .egmap-panel { position: static; max-height: none; width: 100%; }

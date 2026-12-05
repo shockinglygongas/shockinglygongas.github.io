@@ -78,7 +78,7 @@ html.old, body.old {
     margin-left: 20px;
 }
 
-@media (width <= 960px) {
+@media (max-width: 960px) {
     .old .wrapper {
         box-sizing: border-box;
         width: 100vw;

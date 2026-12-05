@@ -1457,6 +1457,7 @@ function loadDataSource(data) {
 function loadDefaultLists() {
   syncTrainerAiTagAvailability()
   $(".player.set-selector").select2({
+    dropdownCssClass: "set-selector-drop",
     formatResult: function (object) {
       if ($("#randoms").prop("checked")) {
         return object.pokemon;
@@ -1493,6 +1494,7 @@ function loadDefaultLists() {
     }
   });
   $(".opposing.set-selector").select2({
+    dropdownCssClass: "set-selector-drop",
     formatResult: function (object) {
       if ($("#randoms").prop("checked")) {
         return object.pokemon;

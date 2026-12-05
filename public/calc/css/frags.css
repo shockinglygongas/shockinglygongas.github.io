@@ -1472,7 +1472,7 @@ body.main-page-battle-log-view #fragsheet-shell #battle-log-fragsheet-panel {
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     #view-tabs,
     #battle-log-split-tabs,
     #tabs,
