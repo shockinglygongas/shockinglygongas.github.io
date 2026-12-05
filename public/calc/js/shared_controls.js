@@ -1,3 +1,9 @@
+var EVERGREEN_EXTRA_ITEMS = ["Gold Razz", "Silver Pinap", "Amulet Coin", "Cleanse Tag", "Smoke Ball", "Everstone", "Lucky Egg", "Stick"];
+var EVERGREEN_FLAT_HEAL_BERRIES = {
+	"Oran Berry": 10, "Berry Juice": 20, "Razz Berry": 20, "Pinap Berry": 25, "Sitrus Berry": 30,
+	"Silver Pinap": 40, "Gold Razz": 50
+};
+
 if (!Array.prototype.indexOf) {
 	Array.prototype.indexOf = function (searchElement, fromIndex) {
 		var k;
@@ -887,39 +893,20 @@ function getHealingChipDamage(poke, maxHp) {
 	return createChipHealingEntry(healing, sources);
 }
 
-function getBerryHealingGenNum() {
-	var genNum = getChipDamageGenNum();
-	var mechanicsGen = typeof gameGen === "undefined" ? genNum : Number(gameGen);
-	if (mechanicsGen >= 7) {
-		return 8;
-	}
-	return genNum;
-}
-
 function getBerryHealingEntry(poke, maxHp) {
-	var genNum = getBerryHealingGenNum();
 	var item = getPokeInfoItem(poke);
 	var dislikedStats = {
 		"Figy Berry": "atk", "Wiki Berry": "spa", "Mago Berry": "spe",
 		"Aguav Berry": "spd", "Iapapa Berry": "def"
 	};
-	var divisor = item === "Sitrus Berry" && genNum >= 4 ? 4
-		: dislikedStats[item] && genNum >= 3 ? (genNum >= 8 ? 3 : genNum === 7 ? 2 : 8) : 0;
-	if (!maxHp || !divisor) {
+	var flatHealing = EVERGREEN_FLAT_HEAL_BERRIES[item] || 0;
+	if (!maxHp || (!flatHealing && !dislikedStats[item])) {
 		return null;
 	}
 
 	var ability = getPokeInfoAbility(poke);
-	var opponent = $(poke).attr("id") === "p1" ? $("#p2") : $("#p1");
-	if (pokeInfoHasAbility(opponent, "Neutralizing Gas")) {
-		ability = "";
-	}
-	var healing = Math.max(1, Math.floor(maxHp / divisor));
+	var healing = flatHealing ? Math.min(flatHealing, maxHp) : Math.max(1, Math.floor(maxHp / 8));
 	var details = [];
-	if (ability === "Ripen") {
-		healing *= 2;
-		details.push("Ripen doubles recovery");
-	}
 
 	var nature = calc.NATURES[$(poke).find(".nature").val()];
 	var dislikesFlavor = nature && nature[0] !== nature[1] && nature[1] === dislikedStats[item];
@@ -931,7 +918,7 @@ function getBerryHealingEntry(poke, maxHp) {
 	}
 	return {
 		kind: "berry-healing",
-		label: item + ": restores " + healing + " HP when eaten" + (details.length ? "; " + details.join("; ") : ""),
+		label: item + ": restores " + healing + " HP " + (flatHealing ? "at half HP" : "when eaten") + (details.length ? "; " + details.join("; ") : ""),
 		damage: healing,
 		text: "+" + healing + (causesConfusion ? " + ??" : "")
 	};
@@ -4023,7 +4010,7 @@ $(".gen").change(function () {
 	randdex = RANDDEX[gen];
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
-	items = calc.ITEMS[gen];
+	items = calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; }));
 	
 	abilities = calc.ABILITIES[gen];
 
