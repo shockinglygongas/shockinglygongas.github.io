@@ -61,7 +61,7 @@
 
 	function panelHtml() {
 		if (!state.selected || !state.data.locations[state.selected]) {
-			return '<div class="egmap-placeholder">Click a route, town or dungeon on the map to see its wild Pokémon.</div>';
+			return '<div class="egmap-placeholder">Click a location on the map to see its wild Pokémon.</div>';
 		}
 		const choices = state.choices.length > 1
 			? `<div class="egdex-filter egmap-choices">${state.choices.map((id) => `<button type="button" class="egdex-filter-btn${id === state.selected ? ' active' : ''}" data-choose="${esc(id)}">${esc(state.data.locations[id].name)}</button>`).join('')}</div>`
