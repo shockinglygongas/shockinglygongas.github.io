@@ -3112,6 +3112,10 @@ $(".forme").change(function () {
 	var pokeInfo = $(this).closest(".poke-info");
 	if (isLeftPlayerPoke(pokeInfo)) {
 		updateLeftPokeSprite($(this).val());
+	} else {
+		pokeInfo.children('.poke-sprite')
+			.attr('data-fallback', evergreenBaseSpriteSrc('front', $(this).val()))
+			.attr('src', evergreenSpriteSrc('front', $(this).val()));
 	}
 
 	$(this).parent().siblings().find(".type1").val(altForme.types[0]);

@@ -960,19 +960,18 @@ $(document).ready(function() {
 
 
    $(document).on('click', '#weather-bar label', function() {
-        var weather = $(this).text()
-        lastClickedWeather = weather
+        lastClickedWeather = $(this).text()
+   })
 
-        if ($('.opposing .forme:visible').length < 1 || !$('.forme').last().val().includes("Castform")) {
-            return
-        }
-        // Castform's weather forms come from the ROM (img/evergreen_sprites/front/castform{sunny,rainy,snowy}.png).
-        var forme = {Rain: "Castform-Rainy", Sun: "Castform-Sunny", Hail: "Castform-Snowy", None: "Castform"}[weather]
-        if (forme) {
-            $('.forme').last().val(forme).change()
-            $('#p2 .poke-sprite').attr('src', evergreenSpriteSrc('front', forme))
-        }
-    })
+   // Castform takes its weather form on both panels (sprites: img/evergreen_sprites/{front,back}/castform*.png).
+   $(document).on('change', "input[name='weather']", function() {
+        var forme = {Sun: "Castform-Sunny", Rain: "Castform-Rainy", Hail: "Castform-Snowy"}[this.value] || "Castform"
+        $('.poke-info .forme:visible').each(function() {
+            if ($(this).val().includes("Castform") && $(this).val() !== forme) {
+                $(this).val(forme).change()
+            }
+        })
+   })
 
     $(document).on('click', '.trainer-pok.left-side', function() {
         if ($(this).closest('#mobile-box-shortcut-modal').length && Date.now() < mobileBoxShortcutSuppressClickUntil) {
