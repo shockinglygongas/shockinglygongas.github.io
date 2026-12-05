@@ -970,7 +970,7 @@ function getItem(currentRow, j) {
 		let itemId = cleanString(item);
 
 		item = item.replace("’", "'");
-		if (calc.ITEMS[8].indexOf(item) != -1) {
+		if (calc.ITEMS[8].indexOf(item) != -1 || (typeof EVERGREEN_EXTRA_ITEMS !== "undefined" && EVERGREEN_EXTRA_ITEMS.indexOf(item) != -1)) {
 			if (itemChanges[TITLE] && itemChanges[TITLE][itemId]) {
 				return ITEMS_BY_ID[gen][itemChanges[TITLE][itemId]].name
 			}

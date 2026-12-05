@@ -1,3 +1,15 @@
+// Evergreen held items (items with a hold effect in the ROM) that the calc's item list doesn't have. Without them a
+// set holding one loads, or imports, with no item. None change damage in the calc:
+// - Gold Razz / Silver Pinap: Evergreen's healing berries (restore 50 / 40 HP at half HP).
+// - Amulet Coin, Cleanse Tag, Smoke Ball, Everstone, Lucky Egg, Stick: Gen 3 items the modern list dropped or renamed
+//   (Stick is "Leek" since Gen 8); spelled as the save reader writes them.
+var EVERGREEN_EXTRA_ITEMS = ["Gold Razz", "Silver Pinap", "Amulet Coin", "Cleanse Tag", "Smoke Ball", "Everstone", "Lucky Egg", "Stick"];
+// HP restored by Evergreen's flat-healing hold items (ROM hold effect 1), eaten/used at half HP.
+var EVERGREEN_FLAT_HEAL_BERRIES = {
+	"Oran Berry": 10, "Berry Juice": 20, "Razz Berry": 20, "Pinap Berry": 25, "Sitrus Berry": 30,
+	"Silver Pinap": 40, "Gold Razz": 50
+};
+
 if (!Array.prototype.indexOf) {
 	Array.prototype.indexOf = function (searchElement, fromIndex) { // eslint-disable-line no-extend-native
 		var k;
@@ -888,40 +900,22 @@ function getHealingChipDamage(poke, maxHp) {
 	return createChipHealingEntry(healing, sources);
 }
 
-function getBerryHealingGenNum() {
-	var genNum = getChipDamageGenNum();
-	var mechanicsGen = typeof gameGen === "undefined" ? genNum : Number(gameGen);
-	// gen789 profiles use modern berries unless the hack uses Gen 7 recovery.
-	if (mechanicsGen >= 7) {
-		return 8;
-	}
-	return genNum;
-}
-
+// Healing berries, from Evergreen's ROM item data: flat-HP items (EVERGREEN_FLAT_HEAL_BERRIES) at half HP, and the
+// confusion berries for 1/8 of max HP.
 function getBerryHealingEntry(poke, maxHp) {
-	var genNum = getBerryHealingGenNum();
 	var item = getPokeInfoItem(poke);
 	var dislikedStats = {
 		"Figy Berry": "atk", "Wiki Berry": "spa", "Mago Berry": "spe",
 		"Aguav Berry": "spd", "Iapapa Berry": "def"
 	};
-	var divisor = item === "Sitrus Berry" && genNum >= 4 ? 4
-		: dislikedStats[item] && genNum >= 3 ? (genNum >= 8 ? 3 : genNum === 7 ? 2 : 8) : 0;
-	if (!maxHp || !divisor) {
+	var flatHealing = EVERGREEN_FLAT_HEAL_BERRIES[item] || 0;
+	if (!maxHp || (!flatHealing && !dislikedStats[item])) {
 		return null;
 	}
 
 	var ability = getPokeInfoAbility(poke);
-	var opponent = $(poke).attr("id") === "p1" ? $("#p2") : $("#p1");
-	if (pokeInfoHasAbility(opponent, "Neutralizing Gas")) {
-		ability = "";
-	}
-	var healing = Math.max(1, Math.floor(maxHp / divisor));
+	var healing = flatHealing ? Math.min(flatHealing, maxHp) : Math.max(1, Math.floor(maxHp / 8));
 	var details = [];
-	if (ability === "Ripen") {
-		healing *= 2;
-		details.push("Ripen doubles recovery");
-	}
 
 	var nature = calc.NATURES[$(poke).find(".nature").val()];
 	var dislikesFlavor = nature && nature[0] !== nature[1] && nature[1] === dislikedStats[item];
@@ -933,7 +927,7 @@ function getBerryHealingEntry(poke, maxHp) {
 	}
 	return {
 		kind: "berry-healing",
-		label: item + ": restores " + healing + " HP when eaten" + (details.length ? "; " + details.join("; ") : ""),
+		label: item + ": restores " + healing + " HP " + (flatHealing ? "at half HP" : "when eaten") + (details.length ? "; " + details.join("; ") : ""),
 		damage: healing,
 		text: "+" + healing + (causesConfusion ? " + ??" : "")
 	};
@@ -4095,7 +4089,7 @@ $(".gen").change(function () {
 	randdex = RANDDEX[gen];
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
-	items = calc.ITEMS[gen];
+	items = calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; }));
 	
 	abilities = calc.ABILITIES[gen];
 
