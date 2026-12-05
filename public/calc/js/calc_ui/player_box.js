@@ -1310,16 +1310,16 @@ function buildBoxSpriteHTML(setId, highlights) {
     var highlightClasses = highlights ? ` ${highlights.trim()}` : ""
     return `<div class="box-sort-card${highlightClasses}" data-set-id="${setId}">
         <div class="box-sort-metric"></div>
-        <img class="trainer-pok left-side ${sprite_style} ${highlights}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${setId}">
+        <img class="trainer-pok left-side box-mon ${highlights}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${setId}">
     </div>`
 }
 
 function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveClass = "", containerSelector = ".player-party", showItem = true, showMoves = true, showNature = true, showAbility = true }) {
     var imageClass = interactiveClass ? ` ${interactiveClass}` : ""
-    var pok = `<div class="trainer-pok-container"><div class="trainer-pok-art">
+    var pok = `<div class="trainer-pok-container party-card"><div class="trainer-pok-art">
         <img class="trainer-pok${imageClass}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${dataId}">`
 
-    if (showItem && setData['item']) {
+    if (showItem) {
         pok += evergreenItemImg(setData['item'])
     }
     pok += `</div>`
@@ -1354,9 +1354,11 @@ function generatePartyHTML(set_data, species_name) {
         dataId: species_name + " (My Box)",
         interactiveClass: "left-side",
         containerSelector: ".player-party",
+        // Same card content as the opposing team: sprite, held item and the four moves (no nature / ability).
         showItem: true,
-        showNature: true,
-        showAbility: true
+        showMoves: true,
+        showNature: false,
+        showAbility: false
     })
 }
 
@@ -1449,7 +1451,7 @@ function displayParty() {
     }
 
     if (currentParty.length > 0) {
-        $('.player-party').css('display', 'flex')
+        $('.player-party').css('display', 'grid')
         $('#clear-party').css('display', 'inline-block')
 
         for (const i of partyDisplayOrder()) {

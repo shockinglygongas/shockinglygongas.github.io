@@ -15,6 +15,7 @@
     --eg-accent-line: rgba(var(--eg-accent-rgb), 0.6);
     --eg-text-rgb: 242, 242, 238;
     --eg-control-line: #4a4a4a;
+    --eg-radius-card: 3px;   /* party / box cards, their sprites and frames */
     --eg-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.6.6 4 4 7.4.6' fill='none' stroke='%23a8a8a2' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
@@ -255,8 +256,6 @@ select:not([multiple]) {
     color: #dcdcd6;
 }
 .field-info .btn { background: #1d1d1d; color: #dcdcd6; }
-.visually-hidden:focus + .btn,
-.btn:hover { border-color: var(--eg-line-strong); }
 .visually-hidden:checked + .btn {
     background: var(--eg-accent-soft);
     border-color: var(--eg-accent-line);
@@ -377,11 +376,52 @@ select:not([multiple]) {
     align-items: center;
 }
 .trainer-pok-container .trainer-pok-art > .trainer-pok-item { top: auto; bottom: 10px; }
-/* Cards keep a constant transparent border so nothing hovers or toggles its size (highlights: see "Hover / selection"). */
-.trainer-pok-container { border: 1px solid transparent; border-radius: 10px; }
+/* Cards keep a constant transparent border so nothing hovers or toggles its size (highlights: see "Hover, selection and focus"). */
+.trainer-pok-container { border: 1px solid transparent; border-radius: var(--eg-radius-card); }
 .b2b-trainer-preview .inactive-team .trainer-pok-art > .trainer-pok-item { bottom: 4px; }
 .ai-show .trainer-pok-art { align-self: flex-start; }
 .ai-show .trainer-pok-container .trainer-pok-art > .trainer-pok-item { bottom: 0; }
+
+/* ---------- Party rows: one component for every team row ----------
+   .party-row = the player's party, the opposing team and the tag-partner team; .party-card = each Pokémon in them.
+   Style changes here apply to all three. The player's cards show sprite + item; the opposing cards add their move /
+   switch info and the EXP bar. The AI-info list and the B2B / dual previews keep their own layouts. */
+.party-card { position: relative; box-sizing: border-box; }
+.party-card .trainer-pok { background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card); }
+/* Card text (move / switch lines): clipped to the card's width with an ellipsis, so long names never run into the
+   next card; min-width: 0 lets the cards shrink inside the grid instead of overflowing it. */
+.party-card { min-width: 0; }
+/* The card is a centred flex column, so its children would size to their own content: the opposing cards' move
+   wrapper (.bp-infos) grew to its longest line and the lines clipped at that width, past the card. Stretch the text
+   blocks to the card's width so the ellipsis applies at the card's edge. */
+.party-card > :is(.bp-infos, .bp-info, .exp-bar) { align-self: stretch; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.party-card .bp-info {
+    display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; text-align: center; font-size: 12px; line-height: 16px;
+}
+@media (min-width: 961px) {
+    /* Six columns where the panel is wide enough; three in the 961-1439px tier, where six cards would be ~60px. */
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) {
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; align-items: start;
+        box-sizing: border-box; width: 100%; min-width: 0; padding: 0 10px;
+    }
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card {
+        width: auto; margin: 0; padding: 4px;
+    }
+    /* Anything in the row that isn't a card (EXP total, trainer warnings ...) spans the whole row. */
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > :not(.party-card) { grid-column: 1 / -1; }
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) > .party-card .trainer-pok {
+        width: 100%; max-width: 64px; height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin: 0 auto;
+    }
+}
+@media (min-width: 961px) and (max-width: 1439px) {
+    .party-row:not(.ai-show):not(.dual-trainer-preview):not(.b2b-trainer-preview) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* EXP bar: the "+123 EXP" label sits under the bar line in normal flow, so the card (and its hover outline) grows to
+   hold it. main.css pushed it down with a transform, which leaves the layout box behind and spilled out of the card. */
+.party-card .exp-bar { display: block; height: auto; margin-top: 6px; padding-top: 6px; text-align: center; }
+.party-card .exp-bar::before, .party-card .exp-bar-fill { top: 0; transform: none; }
+.party-card .exp-bar-label { transform: none; margin-top: 4px; line-height: 1.2; }
 
 /* Held item over the big front/back sprite (placed by placePanelItemIcon in shared_controls.js). */
 .poke-sprite-item {
@@ -397,20 +437,59 @@ select:not([multiple]) {
 /* ---------- Box view (saved Pokémon grid) ---------- */
 /* main.css uses overflow: scroll, which draws both scrollbars even when nothing overflows; only scroll when needed. */
 .player-poks, .player-megas { overflow: auto; overflow-x: hidden; row-gap: 4px; }
-/* Evergreen icons are 32x32: show them at exactly 2x (64x64) so every pixel is the same size, centred in the card
-   (the old 84x65 slot gave a ~2.03x, slightly uneven scale). The matchup highlight colours still fill the icon box. */
-.player-poks .trainer-pok.left-side[src*="evergreen_sprites"],
-.player-megas .trainer-pok.left-side[src*="evergreen_sprites"] { width: 64px; height: 64px; margin: 0 10px 0; }
+/* Grid: columns at least 72px, stretched to fill the row, even gaps; each card centres a 64x64 sprite (exact 2x of
+   the 32px icons). The KO / speed highlight colours stay on the card (.box-sort-card.ohko etc. in main.css). */
+.player-poks, .player-megas, .player-party, .tag-partner-preview,
+.mobile-box-shortcut-party, .mobile-box-shortcut-poks, .mobile-box-shortcut-megas,
+.party-row .party-card .trainer-pok, .mobile-box-shortcut-party .trainer-pok.left-side { border-radius: var(--eg-radius-card); }
+.player-poks, .player-megas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; align-items: start;
+    box-sizing: border-box; padding: 8px;
+}
+.player-poks .box-sort-card, .player-megas .box-sort-card {
+    box-sizing: border-box; width: 100%; padding: 4px; border-radius: var(--eg-radius-card);
+    display: flex; flex-direction: column; align-items: center;
+}
+.box-mon, .box-mon[src*="evergreen_sprites"] {
+    width: 64px; height: 64px; margin: 0; object-fit: contain; image-rendering: pixelated;
+    background-color: rgba(255, 255, 255, 0.06); border-radius: var(--eg-radius-card);
+}
 
-/* ---------- Hover / selection highlights ----------
-   main.css highlights by changing the border (box/party icons go 1px -> 3px, the big sprites and some labels gain a
-   1px border), which shrinks or shifts the element. Highlights here are outlines, which don't take up space. */
-.left-side:hover, .left-side.active { border: 1px solid transparent; outline: 2px solid #1abc9c; outline-offset: -2px; }
-.poke-sprite:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.trainer-name:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.alt-team:hover, .alt-team.curr { border: 0; outline: 1px solid #bb86fc; outline-offset: -1px; }
-.trainer-pok-container:hover { border-color: transparent; outline: 1px solid #1abc9c; outline-offset: -1px; }
-.player-party .trainer-pok-container:hover { border: 1px solid transparent; outline: 0; }   /* main.css sets border: none here */
+/* ---------- Hover, selection and focus: one system ----------
+   Clickable cards (party/box mons, trainer names, alt teams, damage results, the big sprites): soft purple outline +
+   faint tint on hover, solid outline when selected. Outlines take no space, so nothing shifts or resizes.
+   Toggle buttons and tabs: a lighter surface on hover. Everything eases over 120ms; keyboard focus gets a purple ring.
+   (Replaces main.css's teal borders, the light-theme .button gradients and a global button/label darkening.) */
+:root { --eg-hover: rgba(255, 255, 255, 0.06); --eg-ease: 120ms ease; }
+
+.box-mon, .trainer-pok-container, .trainer-name, .alt-team, .resultDamage, .poke-sprite,
+.btn, .main-view-tab, .nav-tag, #tags-left > div, .egdex-row, .egdex-tab, .egmap-tab {
+    transition: background-color var(--eg-ease), border-color var(--eg-ease), outline-color var(--eg-ease), color var(--eg-ease);
+}
+.box-mon, .trainer-pok-container, .trainer-name, .alt-team, .resultDamage, .poke-sprite {
+    outline: 1px solid transparent; outline-offset: -1px; border-radius: var(--eg-radius-card);
+}
+/* Box sprites (.box-mon) and cards highlight; sprites inside a party card don't, the card around them does. */
+.box-mon:hover, .trainer-pok-container:hover, .trainer-name:hover, .alt-team:hover, .resultDamage:hover, .poke-sprite:hover {
+    outline-color: var(--eg-accent-line); background-color: rgba(var(--eg-accent-rgb), 0.06);
+}
+.box-mon.active, .alt-team.curr { outline: 2px solid var(--eg-accent); outline-offset: -2px; background-color: var(--eg-accent-soft); }
+.poke-sprite:hover { background-color: transparent; }
+
+/* Toggle buttons (field, boosts, crit ...) */
+.btn:hover, .visually-hidden:focus + .btn { background: #262626; border-color: var(--eg-line-strong); color: var(--eg-text); }
+.visually-hidden:checked + .btn:hover { background: rgba(var(--eg-accent-rgb), 0.24); border-color: var(--eg-accent); }
+
+/* Tag buttons above the panels (Prev / Next, Dex ...) and the mobile Prev / Next */
+#nav-tags > div:hover, #tags-left > div:hover, .trainer-preview-mobile-actions .nav-tag:hover {
+    background: var(--eg-accent-soft); border-color: var(--eg-accent);
+}
+
+/* Keyboard focus: one visible ring (mouse clicks don't show it). */
+:is(button, .btn, [role="tab"], a, .box-mon, .trainer-pok-container, .resultDamage):focus-visible,
+.visually-hidden:focus-visible + .btn {
+    outline: 2px solid var(--eg-accent-line); outline-offset: 1px;
+}
 
 /* ---------- Header ----------
    Two layouts: above 960px the view tabs sit inline after the logo; at 960px and below they move into a ☰ dropdown.

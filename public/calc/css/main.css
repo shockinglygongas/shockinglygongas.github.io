@@ -54,25 +54,8 @@ input[type="file"] {
     display: none;
 }
 
-.trainer-name:hover {
-    cursor: pointer;
-    border:  1px solid #1abc9c;
-}
-
 ::-webkit-scrollbar {
   display: none;
-}
-.header {
-    margin: 0 0 30px 0;
-
-    background: #E5ECFB;
-    background: -webkit-gradient(linear, left top, left bottom, from(#E8EEFC), to(#D7DEEA));
-    background: -moz-linear-gradient(top,  #E8EEFC,  #D7DEEA);
-    background: linear-gradient(top,  #E8EEFC,  #D7DEEA);
-
-    border-bottom: 1px solid #AAA;
-    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .6), 0px 2px 2px rgba(0, 0, 0, .15);
-    min-height: 50px;
 }
 
 .crit-text {
@@ -221,16 +204,8 @@ input[type="file"] {
     display: none;
 }
 
-#tags-left div:hover {
-    background: rgba(255,255,255,0.1);
-}
-
 #nav-tags .next {
     margin-right: 0px;
-}
-
-#nav-tags .next:hover , #nav-tags .prev:hover {
-    background: rgba(255,255,255, 0.1);
 }
 
 #nav-tags .bad-odds {
@@ -2356,10 +2331,6 @@ input {
     pointer-events: none;
 }
 
-.trainer-preview-mobile-actions .nav-tag:hover {
-    background: transparent;
-}
-
 .frag-text, .unfrag-text {
     color: #1abc9c;
     position: absolute;
@@ -2412,65 +2383,6 @@ input {
 .nav {
     padding: 15px 6px 15px 6px;
 }
-.header .nav {
-    padding: 15px 0 15px 155px;
-}
-
-.nav .button {
-    position: relative;
-    padding: 5px 10px;
-    margin: 0 -1px 0 0;
-    border-radius: 0;
-}
-.nav .button img {
-    position: absolute;
-    top: -8px;
-    left: -150px;
-}
-
-.nav .button.cur,
-.nav .button.cur:hover {
-    color: #777777;
-    background: #f8f8f8;
-    box-shadow: 0 1px 2px rgba(0,0,0,.2);
-}
-.nav .button.cur:hover {
-    border: solid 1px #888888;
-}
-.nav .button:hover {
-    z-index: 10;
-}
-
-.button {
-    outline: none;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    text-shadow: 0 1px 0 rgba(255,255,255,.4);
-    border-radius: 5px;
-    box-shadow: 0 1px 2px rgba(0,0,0,.2), inset 0 -1px 2px rgba(255,255,255,1);
-    white-space: nowrap;
-
-    /* default colors */
-    color: #222222;
-    border: solid 1px var(--eg-text);
-    background: #e3e3e3;
-    background: -webkit-gradient(linear, left top, left bottom, from(#f6f6f6), to(#e3e3e3));
-    background: -moz-linear-gradient(top,  #f6f6f6,  #e3e3e3);
-    background: linear-gradient(top,  #f6f6f6,  #e3e3e3);
-}
-.button:hover {
-    background: #cfcfcf;
-    background: -webkit-gradient(linear, left top, left bottom, from(#f2f2f2), to(#cfcfcf));
-    background: -moz-linear-gradient(top,  #f2f2f2,  #cfcfcf);
-    background: linear-gradient(top,  #f2f2f2,  #cfcfcf);
-    border-color: #606060;
-}
-.button:active {
-    background: -webkit-gradient(linear, left top, left bottom, from(#cfcfcf), to(#f2f2f2));
-    background: -moz-linear-gradient(top,  #cfcfcf,  #f2f2f2);
-    background: linear-gradient(top,  #cfcfcf,  #f2f2f2);
-}
 
 /* general page styling */
 html, body {
@@ -2505,10 +2417,6 @@ html, body {
     box-sizing: border-box;
     padding: 4px 0px;
     width: 85px;
-}
-
-.alt-team:hover, .alt-team.curr {
-    border: 1px solid var(--eg-accent);;
 }
 
 .rival.alt-team {
@@ -3164,40 +3072,9 @@ body.hide-party-data .player-party .bp-info {
     cursor: pointer;
 }
 
-.tag-partner-preview .trainer-pok-container,
-.player-party .trainer-pok-container {
-    width: calc(16.66% - 5px);
-    margin: 0;
-    padding: 0;
-    position: relative;
-    margin-right: 3px;
-}
-
-.tag-partner-preview .trainer-pok-container {
-    box-sizing: border-box;
-    border: 1px solid transparent;
-    border-radius: 10px;
-}
-
-.tag-partner-preview .trainer-pok-container:first-child,
-.player-party .trainer-pok-container:first-child {
-    margin-left: 10px;
-}
-
-.tag-partner-preview .trainer-pok.tag-partner-pok,
-.player-party .trainer-pok.left-side {
-    background: rgba(255,255,255,0.1);
-    background-size: cover ;
-    height:  100%;
-    width:  100%;
-}
 
 .tag-partner-preview .trainer-pok.tag-partner-pok {
     cursor: pointer;
-}
-
-.tag-partner-preview .trainer-pok-container:hover {
-    border-color: #1abc9c;
 }
 
 #clear-party {
@@ -3433,17 +3310,6 @@ body.hide-party-data .player-party .bp-info {
     cursor: pointer;
 }
 
-.poke-sprite:hover {
-    border: 1px solid #1abc9c;
-}
-
-.trainer-pok-list .pokesprite.left-side, .pokesprite .trainer-pok.left-side {
-    margin: 0px 5px;
-    height: 65px;
-    width: 84px;
-    margin-bottom: 4px;
-}
-
 .trainer-pok.right-side {
     height: auto;
     width:  100%;
@@ -3572,11 +3438,6 @@ body.hide-party-data .player-party .bp-info {
     background: linear-gradient(to right, rgba(var(--box-filter-min-dealt-rgb), 0.4) 50%, rgb(var(--box-filter-max-taken-rgb)) 50%);
 }
 
-.left-side:hover, .left-side.active {
-    border:  3px solid #1abc9c;
-    border-radius: 10px;
-}
-
 .trainer-pok-container {
     display: flex;
     flex-direction: column;
@@ -3585,15 +3446,6 @@ body.hide-party-data .player-party .bp-info {
     padding:  5px;
     width: calc(16.66% - 24px);
     position: relative;
-}
-
-.trainer-pok-container:hover {
-    border: 1px solid #1abc9c;
-    border-radius: 10px;
-}
-
-.player-party .trainer-pok-container:hover {
-    border: none;
 }
 
 .info-group.hp-cntrl {
@@ -4229,10 +4081,6 @@ select.toxic-counter {
     margin-top: 20px;
 }
 
-button:hover, label:hover {
-    background: rgba(0,0,0,0.1) !important;
-}
-
 table.field {
     width: 100%;
 }
@@ -4426,9 +4274,6 @@ table.field {
     border-right-color: #a3260d;
 }
 
-.pool {
-    padding: 15px 0;
-}
 .ability-pool, .move-pool  {
     padding-bottom: 5px;
 }
@@ -4454,10 +4299,6 @@ table.field {
 .resultDamage {
     cursor: pointer;
     padding: 1px 2px;
-}
-
-.resultDamage:hover {
-    border: 1px solid rgb(255, 85, 85);
 }
 
 @media (max-width: 1540px) {

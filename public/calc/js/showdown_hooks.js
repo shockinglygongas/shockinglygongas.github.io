@@ -733,7 +733,7 @@ $(document).ready(function() {
 
         if (!parentBox.hasClass('trainer-pok-container')) {
             destination = $('.player-party')
-            $('.player-party').css('display', 'flex')
+            $('.player-party').css('display', 'grid')
             $('#clear-party').css('display', 'inline-block')
             destination.append(pok)
 
