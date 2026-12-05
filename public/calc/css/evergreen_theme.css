@@ -238,3 +238,42 @@ option { background: #1f1f1f; color: var(--eg-text); }
 .alt-team:hover, .alt-team.curr { border: 0; outline: 1px solid #bb86fc; outline-offset: -1px; }
 .trainer-pok-container:hover { border-color: transparent; outline: 1px solid #1abc9c; outline-offset: -1px; }
 .player-party .trainer-pok-container:hover { border: 1px solid transparent; outline: 0; }   /* main.css sets border: none here */
+
+/* ---------- Header ----------
+   Two layouts: above 960px the view tabs sit inline after the logo; at 960px and below they move into a ☰ dropdown.
+   This replaces the header rules main.css spread over five overlapping breakpoints (≤1540, 1440–1540, 961–1439,
+   961–1540, ≤960). Order: logo, tabs (or ☰), settings gear at the far right. */
+.header-settings.app-header-shell {
+    flex-wrap: nowrap; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px;
+}
+.header-settings.app-header-shell #open-menu { order: 99; flex: 0 0 auto; width: 40px; height: 40px; margin-left: auto; }
+.header-settings.app-header-shell .title-text { display: none; }
+#main-view-tabs {
+    order: 2; flex: 0 1 auto; min-width: 0; width: auto; flex-wrap: nowrap; white-space: nowrap; overflow: visible;
+}
+.main-view-tabs-primary, #main-view-version-tabs, .dev-data-controls { flex: 0 0 auto; flex-wrap: nowrap; }
+.main-view-tab, .main-view-version-link { padding: 10px 16px; font-size: 16px; }
+
+@media (max-width: 960px) {
+    .header-settings.app-header-shell { gap: 8px; }
+    .main-view-menu-toggle {
+        order: 98; margin-left: auto;
+        box-sizing: border-box; display: inline-flex; flex: 0 0 auto; width: 40px; height: 40px;
+        align-items: center; justify-content: center; flex-direction: column; gap: 5px; padding: 0;
+        border: 1px solid rgb(118, 118, 118); border-radius: 10px; background: rgba(24, 24, 24, 0.8); color: #f1f1f1; cursor: pointer;
+    }
+    .main-view-menu-toggle span { display: block; width: 18px; height: 2px; border-radius: 999px; background: currentColor; }
+    .header-settings.app-header-shell #open-menu { margin-left: 0; }
+    #main-view-tabs {
+        position: absolute; top: calc(100% + 8px); right: 0; z-index: 80; display: none;
+        width: min(260px, 100%); max-height: calc(100vh - 90px); overflow-y: auto;
+        flex: none; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px;
+    }
+    #main-view-tabs.main-view-tabs-open { display: flex; }
+    #main-view-tabs.main-view-tabs-hidden + .main-view-menu-toggle { display: none; }
+    .main-view-tabs-primary, #main-view-version-tabs, .dev-data-controls {
+        width: 100%; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px;
+    }
+    #main-view-version-tabs { margin-left: 0; }
+    .main-view-tab, .main-view-version-link { width: 100%; justify-content: flex-start; text-align: left; }
+}
