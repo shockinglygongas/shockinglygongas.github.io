@@ -18,7 +18,7 @@
         })();
     </script>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?eg5" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg6" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
     <link type="text/css" rel="stylesheet" href="./css/frags.css?eg2" />
     <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg2" />
@@ -58,7 +58,8 @@
     <script src="./js/vendor/jquery.terminal-2.43.0.min.js"></script>
     <script src="./js/vendor/ai.min.js?eg2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg10" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg11" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg3" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg10" />
 
 
@@ -392,6 +393,7 @@
             <div class="main-view-tabs-primary">
                 <button type="button" class="main-view-tab active" data-view="calculator">Calculator</button>
                 <button type="button" class="main-view-tab" id="main-nav-dex" data-view="dex">Dex</button>
+                <button type="button" class="main-view-tab" id="main-nav-map" data-view="map">Map</button>
             </div>
             <div id="main-view-version-tabs" aria-label="Game versions"></div>
             <div id="dev-data-controls" class="dev-data-controls" hidden>
@@ -978,9 +980,6 @@
                         <option value="spd">Special Defense</option>
                         <option value="spe">Speed</option>
                     </select>
-                </div>
-                <div class="blitz-rage-fist" hidden>
-                    <label class="blitz-rage-label"><input type="checkbox" class="blitz-rage-hit calc-trigger"> Rage Fist: Hit taken</label>
                 </div>
                 <div class="gen-specific g2 g3 g4 g5 g6 g7 g8 inline-toggle-field">
                     <label for="itemL1">Item</label>
@@ -2184,9 +2183,6 @@
                         <option value="spe">Speed</option>
                     </select>
                 </div>
-                <div class="blitz-rage-fist" hidden>
-                    <label class="blitz-rage-label"><input type="checkbox" class="blitz-rage-hit calc-trigger"> Rage Fist: Hit taken</label>
-                </div>
                 <div class="gen-specific g2 g3 g4 g5 g6 g7 g8 inline-toggle-field">
                     <label for="itemR1">Item</label>
                     <select class="item terrain-trigger calc-trigger" id="itemR1"></select>
@@ -2439,6 +2435,7 @@
     <div id="dex-view" class="main-page-view">
         <div id="dex-view-frame-slot"></div>
     </div>
+    <div id="map-view" class="main-page-view" style="display: none;"></div>
     <div id="dex-modal-overlay" class="dex-modal-overlay" hidden>
         <div class="dex-modal-backdrop" data-close-dex-modal></div>
         <div id="dex-modal-dialog" class="dex-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="dex-modal-title">
@@ -2582,11 +2579,12 @@
     <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg3"></script>
-    <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg9"></script>
+    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg4"></script>
+    <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg11"></script>
+    <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg4"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
     <script type="text/javascript" src="./js/initialize.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg4"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
     <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg2"></script>
@@ -2645,7 +2643,7 @@
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
     <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?eg4"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg5"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?eg2"></script>
     <script type="text/javascript" src="./js/moveset_import.js?eg2"></script>
     <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>

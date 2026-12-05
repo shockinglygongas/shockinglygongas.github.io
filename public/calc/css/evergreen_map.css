@@ -1,0 +1,46 @@
+/* Evergreen region map (js/calc_ui/evergreen_map.js). The side panel reuses the Pokédex's location styles, so it
+   defines the same colour variables as #evergreen-dex-root. */
+#evergreen-map-root {
+    --egdex-surface: #2f2f2f;
+    --egdex-surface-2: rgba(255, 255, 255, 0.06);
+    --egdex-border: rgb(118, 118, 118);
+    --egdex-text: #f8f8f2;
+    --egdex-muted: #b8b8b0;
+    --egdex-purple: #b38cff;
+    color: var(--egdex-text);
+    font: 10pt Verdana, Helvetica, Arial, sans-serif;
+    padding: 8px 0 24px;
+}
+#evergreen-map-root, #evergreen-map-root * { box-sizing: border-box; }
+#evergreen-map-root :is(button, input) { font-family: inherit; }
+
+.egmap-loading, .egmap-placeholder { color: var(--egdex-muted); padding: 24px; text-align: center; }
+.egmap { display: flex; gap: 10px; align-items: flex-start; }
+.egmap-left, .egmap-panel { background: var(--egdex-surface); border: 1px solid var(--egdex-border); padding: 16px; }
+.egmap-left { flex: 0 0 auto; }
+.egmap-panel { flex: 1 1 340px; min-width: 300px; max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 8px; }
+
+/* Region switcher: the same Showdown-style tab bar as the Pokédex. */
+.egmap-tabs { display: flex; justify-content: center; margin-bottom: 12px; }
+.egmap-tab {
+    border: 1px solid #aaa; margin-right: -1px; padding: 5px 12px; background: none; color: var(--egdex-text); font-size: 10pt; cursor: pointer;
+}
+.egmap-tab:first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.egmap-tab:last-child { border-top-right-radius: 5px; border-bottom-right-radius: 5px; margin-right: 0; }
+.egmap-tab:hover { background: rgba(255, 255, 255, 0.06); }
+.egmap-tab.active { font-weight: 600; text-decoration: underline; background: #242424; position: relative; z-index: 1; }
+
+.egmap-stage { position: relative; margin: 0 auto; touch-action: manipulation; user-select: none; }
+.egmap-img, .egmap-overlay { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.egmap-overlay { pointer-events: none; }
+.egmap-tip {
+    position: absolute; z-index: 2; padding: 3px 8px; border: 1px solid #777; border-radius: 4px; background: rgba(20, 20, 20, 0.92);
+    color: #fff; font-size: 9pt; white-space: nowrap; pointer-events: none;
+}
+.egmap-choices { margin-bottom: 10px; }
+
+@media (max-width: 900px) {
+    .egmap { flex-direction: column; }
+    .egmap-left { width: 100%; overflow-x: auto; }
+    .egmap-panel { position: static; max-height: none; width: 100%; }
+}

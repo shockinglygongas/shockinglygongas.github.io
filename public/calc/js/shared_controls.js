@@ -1999,9 +1999,15 @@ function renderGroupedFormeOptions(formeSelect, groups, selectedSpeciesName) {
 function evergreenSpriteSrc(kind, speciesName) {
 	return `./img/evergreen_sprites/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 }
+// Bag icons from Evergreen's ROM (img/evergreen_items/<name>.png); the old item art is the fallback.
+function evergreenItemImg(itemName) {
+	var name = String(itemName || "");
+	var oldSlug = name.toLowerCase().replace(" ", "_").replace("'", "");
+	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" data-fallback="./img/items/${oldSlug}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}">`;
+}
 document.addEventListener("error", function (event) {
 	var img = event.target;
-	if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && img.src.indexOf("evergreen_sprites") !== -1) {
+	if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && (img.src.indexOf("evergreen_sprites") !== -1 || img.src.indexOf("evergreen_items") !== -1)) {
 		img.src = img.dataset.fallback;
 	}
 }, true);
@@ -2373,8 +2379,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var item = setData["item"]
 
 	if (item && item != "-" && !item.toLowerCase().includes("none")) {
-		item_name = item.toLowerCase().replace(" ", "_").replace("'","") 
-		pok += `<img class="trainer-pok-item" src="./img/items/${item_name}.png">`
+		pok += evergreenItemImg(item)
 	}
 
 	if (inactiveTeam) return pok + '</div>'

@@ -1350,8 +1350,7 @@ function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveC
         <img class="trainer-pok${imageClass}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="./img/${sprite_style}/${sprite_name}.png" data-id="${dataId}">`
 
     if (showItem && setData['item']) {
-        var item_name = setData['item'].toLowerCase().replace(" ", "_").replace("'", "")
-        pok += `<img class="trainer-pok-item" src="./img/items/${item_name}.png">`
+        pok += evergreenItemImg(setData['item'])
     }
 
     if (showMoves) {

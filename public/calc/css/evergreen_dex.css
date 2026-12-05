@@ -244,3 +244,30 @@
 .egdex-tag { font-size: 8pt; font-weight: bold; padding: 0 5px; border-radius: 3px; margin-left: 6px; vertical-align: 1px; }
 .egdex-tag-new { background: rgba(80, 200, 120, 0.16); color: #7ee2a0; border: 1px solid rgba(80, 200, 120, 0.45); }
 .egdex-tag-changed { background: rgba(255, 196, 0, 0.12); color: #f2c94c; border: 1px solid rgba(255, 196, 0, 0.4); }
+
+/* ---------- Locations (Pokédex tab and the Map's side panel) ---------- */
+.egdex-row-meta { flex: 0 0 auto; color: var(--egdex-muted); font-size: 8pt; }
+.egdex-row-dim .egdex-row-name { color: var(--egdex-muted); }
+.egdex-loc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.egdex-loc-head h2 { margin: 0 0 2px; font-size: 16pt; }
+.egdex-link-btn {
+    flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--egdex-purple); border-radius: 5px; background: rgba(179, 140, 255, 0.08);
+    color: #cdb6ff; font: inherit; font-size: 9pt; cursor: pointer;
+}
+.egdex-link-btn:hover { background: rgba(179, 140, 255, 0.18); }
+.egdex-area-tabs { flex-wrap: wrap; margin: 4px 0 6px; }
+.egdex-area-tabs .egdex-filter-btn { flex: 0 0 auto; }
+.egdex-enc { display: flex; flex-direction: column; gap: 1px; }
+.egdex-enc-row, .egdex-found-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 1px 6px 1px 0; border: 1px solid transparent; background: none;
+    color: var(--egdex-text); font: inherit; font-size: 10pt; text-align: left; cursor: pointer;
+}
+.egdex-enc-row:hover, .egdex-found-row:hover { background: var(--egdex-surface-2); border-color: #555; }
+.egdex-enc-row img { width: 32px; height: 32px; image-rendering: pixelated; margin: -2px 0; }
+.egdex-enc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egdex-enc-lv { flex: 0 0 80px; color: var(--egdex-muted); font-size: 9pt; }
+.egdex-enc-rate { flex: 0 0 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.egdex-found { display: flex; flex-direction: column; gap: 2px; }
+.egdex-found-row { align-items: flex-start; padding: 3px 6px; }
+.egdex-found-loc { flex: 0 0 38%; font-weight: bold; }
+.egdex-found-how { flex: 1; color: var(--egdex-muted); font-size: 9pt; line-height: 1.5; }

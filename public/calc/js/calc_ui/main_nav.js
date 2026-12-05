@@ -161,6 +161,7 @@
         document.body.classList.remove(
             "main-page-calculator-view",
             "main-page-dex-view",
+            "main-page-map-view",
             "main-page-box-view",
             "main-page-fragsheet-view",
             "main-page-battle-log-view"
@@ -188,6 +189,7 @@
     function setViewVisibility(viewName) {
         const calculatorView = document.getElementById("calculator-view");
         const dexView = document.getElementById("dex-view");
+        const mapView = document.getElementById("map-view");
         const fragsheetShell = document.getElementById("fragsheet-shell");
         const boxView = document.getElementById("box-view");
 
@@ -196,6 +198,9 @@
         }
         if (dexView) {
             dexView.style.display = viewName === "dex" ? "block" : "none";
+        }
+        if (mapView) {
+            mapView.style.display = viewName === "map" ? "block" : "none";
         }
         if (fragsheetShell) {
             fragsheetShell.style.display = (viewName === "fragsheet" || viewName === "battle-log") ? "block" : "none";
@@ -251,7 +256,7 @@
         if (requested === "fragsheet" && !isFragsheetAvailable()) {
             return "calculator";
         }
-        if (["calculator", "dex", "box", "fragsheet", "battle-log"].includes(requested)) {
+        if (["calculator", "dex", "map", "box", "fragsheet", "battle-log"].includes(requested)) {
             return requested;
         }
         return "calculator";
@@ -325,6 +330,10 @@
         } else if (nextView === "dex") {
             if (typeof window.ensureDexViewLoaded === "function") {
                 window.ensureDexViewLoaded();
+            }
+        } else if (nextView === "map") {
+            if (typeof window.ensureMapViewLoaded === "function") {
+                window.ensureMapViewLoaded();
             }
         } else if (nextView === "box") {
             if (typeof window.renderBoxView === "function") {

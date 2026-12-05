@@ -1,9 +1,11 @@
-// Evergreen Pokédex: an in-page dex (Pokémon + Moves) that replaces the external dex iframe.
-// Data comes from ./data/evergreen_dex.json (built from the ROM, Gongas's move sheet and the vanilla diff).
+// Evergreen Pokédex: an in-page dex (Pokémon, Moves, Locations) that replaces the external dex iframe.
+// Data comes from ./data/evergreen_dex.json (built from the ROM, Gongas's move sheet and the vanilla diff) and
+// ./data/evergreen_map.json (region maps, locations and wild encounters from the ROM; also used by evergreen_map.js).
 (function () {
 	const ROOT_ID = 'evergreen-dex-root';
 	const STAT_KEYS = [['hp', 'HP'], ['at', 'Attack'], ['df', 'Defense'], ['sa', 'Sp. Atk'], ['sd', 'Sp. Def'], ['sp', 'Speed']];
-	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', learnTab: 'learnset' };
+	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', learnTab: 'learnset', location: null, areaIdx: 0 };
+	const METHODS = [['grass', 'Grass / Cave'], ['surf', 'Surfing'], ['rock', 'Rock Smash'], ['fish', 'Fishing']];
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -21,9 +23,27 @@
 	function loadData() {
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
-			state.loading = fetch('./data/evergreen_dex.json?v=2')
-				.then((r) => r.json())
-				.then((d) => {
+			state.loading = Promise.all([
+				fetch('./data/evergreen_dex.json?v=2').then((r) => r.json()),
+				fetch('./data/evergreen_map.json?v=2').then((r) => r.json())
+			])
+				.then(([d, mapData]) => {
+					d.maps = mapData.maps;
+					d.locations = mapData.locations;
+					// Locations in map order (Kanto first), then by name; foundAt[species] lists every encounter of it.
+					const mapOrder = Object.fromEntries(d.maps.map((m, i) => [m.id, i]));
+					d.locationList = Object.keys(d.locations).sort((a, b) =>
+						mapOrder[d.locations[a].map] - mapOrder[d.locations[b].map] || d.locations[a].name.localeCompare(d.locations[b].name));
+					d.foundAt = {};
+					for (const id of d.locationList) {
+						d.locations[id].areas.forEach((area, areaIdx) => {
+							for (const [method] of METHODS) {
+								for (const [sp, min, max, rate] of area.encounters[method] || []) {
+									(d.foundAt[sp] = d.foundAt[sp] || []).push({ id, areaIdx, area: area.name, method, min, max, rate });
+								}
+							}
+						});
+					}
 					d.speciesList = Object.keys(d.species).sort((a, b) => d.species[a].num - d.species[b].num || a.localeCompare(b));
 					d.moveList = Object.keys(d.moves).sort((a, b) => a.localeCompare(b));
 					d.prevo = {};
@@ -83,13 +103,14 @@
 					<div class="egdex-tabs" role="tablist">
 						<button type="button" class="egdex-tab${state.tab === 'pokemon' ? ' active' : ''}" data-tab="pokemon">Pokémon</button>
 						<button type="button" class="egdex-tab${state.tab === 'moves' ? ' active' : ''}" data-tab="moves">Moves</button>
+						<button type="button" class="egdex-tab${state.tab === 'locations' ? ' active' : ''}" data-tab="locations">Locations</button>
 					</div>
-					<input type="search" class="egdex-search" placeholder="${state.tab === 'pokemon' ? 'Search Pokémon, type or ability' : 'Search moves or type'}" value="${esc(state.query)}" autocomplete="off">
+					<input type="search" class="egdex-search" placeholder="${{ pokemon: 'Search Pokémon, type or ability', moves: 'Search moves or type', locations: 'Search locations or Pokémon' }[state.tab]}" value="${esc(state.query)}" autocomplete="off">
 					${state.tab === 'moves' ? `<div class="egdex-filter" role="group" aria-label="Filter moves">${[['all', 'All'], ['changed', 'Changed'], ['new', 'New']].map(([k, label]) =>
 						`<button type="button" class="egdex-filter-btn${state.moveFilter === k ? ' active' : ''}" data-move-filter="${k}" aria-pressed="${state.moveFilter === k}">${label}</button>`).join('')}</div>` : ''}
-					<div class="egdex-list">${state.tab === 'pokemon' ? speciesListHtml() : moveListHtml()}</div>
+					<div class="egdex-list">${listHtml()}</div>
 				</aside>
-				<section class="egdex-main">${state.tab === 'pokemon' ? speciesHtml() : moveHtml()}</section>
+				<section class="egdex-main">${{ pokemon: speciesHtml, moves: moveHtml, locations: locationPageHtml }[state.tab]()}</section>
 			</div>`;
 		const active = el.querySelector('.egdex-row.active');
 		if (active) active.scrollIntoView({ block: 'nearest' });
@@ -112,6 +133,82 @@
 			</button>`;
 		});
 		return rows.join('') || '<div class="egdex-empty">No Pokémon found.</div>';
+	}
+
+	function listHtml() {
+		return { pokemon: speciesListHtml, moves: moveListHtml, locations: locationListHtml }[state.tab]();
+	}
+
+	// ---------- locations ----------
+	function locationListHtml() {
+		const d = state.data;
+		const q = norm(state.query);
+		const mapName = Object.fromEntries(d.maps.map((m) => [m.id, m.name]));
+		const rows = d.locationList.filter((id) => {
+			const loc = d.locations[id];
+			if (!q) return true;
+			// Match the location name or any Pokémon found there.
+			return norm(loc.name).includes(q) || loc.areas.some((a) => Object.values(a.encounters).some((rows) => rows.some(([sp]) => norm(sp).includes(q))));
+		}).map((id) => {
+			const loc = d.locations[id];
+			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
+				<span class="egdex-row-name">${esc(loc.name)}</span>
+				<span class="egdex-row-meta">${esc(mapName[loc.map] || '')}</span>
+			</button>`;
+		});
+		return rows.join('') || '<div class="egdex-empty">No locations found.</div>';
+	}
+
+	function locationPageHtml() {
+		if (!state.location || !state.data.locations[state.location]) return '<div class="egdex-placeholder">Pick a location on the left, or click one on the Map.</div>';
+		return locationHtml(state.location, state.areaIdx, { mapButton: true });
+	}
+
+	// One location's encounters: area tabs (if several), then one table per method. Shared with the Map tab.
+	function locationHtml(id, areaIdx, options) {
+		const d = state.data;
+		const loc = d.locations[id];
+		const opts = options || {};
+		const mapName = (d.maps.find((m) => m.id === loc.map) || {}).name || '';
+		const idx = Math.min(areaIdx || 0, Math.max(0, loc.areas.length - 1));
+		const area = loc.areas[idx];
+		const head = `
+			<div class="egdex-loc-head">
+				<div><h2>${esc(loc.name)}</h2><div class="egdex-muted">${esc(mapName)}</div></div>
+				${opts.mapButton ? `<button type="button" class="egdex-link-btn" data-show-on-map="${esc(id)}">View on map</button>` : ''}
+				${opts.dexButton ? `<button type="button" class="egdex-link-btn" data-open-dex-location="${esc(id)}">Open in Pokédex</button>` : ''}
+			</div>`;
+		if (!area) return head + '<p class="egdex-muted">No wild Pokémon here.</p>';
+		const tabs = loc.areas.length > 1
+			? `<div class="egdex-filter egdex-area-tabs">${loc.areas.map((a, i) => `<button type="button" class="egdex-filter-btn${i === idx ? ' active' : ''}" data-area="${i}">${esc(a.name)}</button>`).join('')}</div>`
+			: '';
+		const tables = METHODS.filter(([m]) => area.encounters[m]).map(([m, label]) => `
+			<h4>${label}</h4>
+			<div class="egdex-enc">${area.encounters[m].map(([sp, min, max, rate]) => `
+				<button type="button" class="egdex-enc-row" data-species="${esc(sp)}">
+					${iconImg(sp)}<span class="egdex-enc-name">${esc(sp)}</span>
+					<span class="egdex-enc-lv">Lv. ${min === max ? min : `${min}–${max}`}</span>
+					<span class="egdex-enc-rate">${rate}%</span>
+				</button>`).join('')}</div>`).join('');
+		return head + tabs + tables;
+	}
+
+	// Species page: every place it can be found, grouped by location.
+	function foundAtHtml(name) {
+		const d = state.data;
+		const list = d.foundAt[name] || [];
+		if (!list.length) return '<h4>Where to find</h4><p class="egdex-muted">Not found in the wild.</p>';
+		const methodLabel = Object.fromEntries(METHODS);
+		const byLoc = new Map();
+		for (const e of list) {
+			if (!byLoc.has(e.id)) byLoc.set(e.id, []);
+			byLoc.get(e.id).push(e);
+		}
+		return `<h4>Where to find</h4><div class="egdex-found">${[...byLoc].map(([id, rows]) => `
+			<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${rows[0].areaIdx}">
+				<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
+				<span class="egdex-found-how">${rows.map((e) => `${e.area ? esc(e.area) + ' · ' : ''}${methodLabel[e.method]} · Lv. ${e.min === e.max ? e.min : `${e.min}–${e.max}`} · ${e.rate}%`).join('<br>')}</span>
+			</button>`).join('')}</div>`;
 	}
 
 	// A move is "new" if it isn't in vanilla FireRed (or replaced a vanilla move), "changed" if a vanilla move's stats differ.
@@ -220,6 +317,7 @@
 						${STAT_KEYS.map(([k, label]) => `<tr><th>${label}</th><td class="egdex-stat-num">${s.bs[k]}</td><td class="egdex-stat-bar"><span style="width:${Math.min(100, s.bs[k] / 1.8)}%;background:${statColor(s.bs[k])}"></span></td></tr>`).join('')}
 						<tr class="egdex-bst"><th>BST</th><td class="egdex-stat-num">${bst}</td><td></td></tr>
 					</table>
+					${foundAtHtml(name)}
 					<div class="egdex-changes"><h4>Changes from vanilla</h4>${s.changes.length ? `<ul>${s.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<p class="egdex-muted">No stat, type or ability changes.</p>'}</div>
 				</div>
 				<div class="egdex-learn">
@@ -296,6 +394,15 @@
 		} else if (t.dataset.species) {
 			state.tab = 'pokemon';
 			state.species = t.dataset.species;
+		} else if (t.dataset.location) {
+			state.tab = 'locations';
+			state.location = t.dataset.location;
+			state.areaIdx = Number(t.dataset.areaIdx || 0);
+		} else if (t.dataset.area) {
+			state.areaIdx = Number(t.dataset.area);
+		} else if (t.dataset.showOnMap) {
+			if (typeof window.openEvergreenMap === 'function') window.openEvergreenMap(t.dataset.showOnMap);
+			return;
 		} else if (t.dataset.moveFilter) {
 			state.moveFilter = t.dataset.moveFilter;
 		} else if (t.dataset.move) {
@@ -317,7 +424,7 @@
 		if (e.target.matches('.egdex-search')) {
 			state.query = e.target.value;
 			const list = root().querySelector('.egdex-list');
-			list.innerHTML = state.tab === 'pokemon' ? speciesListHtml() : moveListHtml();
+			list.innerHTML = listHtml();
 		}
 	}
 
@@ -344,5 +451,17 @@
 	}
 
 	window.openEvergreenDex = openEvergreenDex;
+	// Used by js/calc_ui/evergreen_map.js: shared data, the encounter view, and opening a location in the dex.
+	window.evergreenDexApi = {
+		loadData,
+		locationHtml: (id, areaIdx, options) => locationHtml(id, areaIdx, options),
+		openLocation(id, areaIdx) {
+			state.tab = 'locations';
+			state.location = id;
+			state.areaIdx = areaIdx || 0;
+			state.query = '';
+			openEvergreenDex(null);
+		}
+	};
 	window.ensureDexViewLoaded = () => openEvergreenDex(null, { activateTab: false });
 })();
