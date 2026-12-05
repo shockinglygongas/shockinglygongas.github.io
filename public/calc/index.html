@@ -18,7 +18,7 @@
         })();
     </script>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?eg12" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg13" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
     <link type="text/css" rel="stylesheet" href="./css/frags.css?eg2" />
     <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg2" />
@@ -60,7 +60,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg11" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg3" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg22" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg23" />
 
 
 </head>
@@ -352,15 +352,6 @@
                 <span class="slider round"></span>
               </label>
             </div>
-            <div id="toggle-platinum-redux-type-chart" class="menu-item">
-              <div class="menu-label">
-                Redux Type Chart
-              </div>
-              <label class="switch">
-                <input type="checkbox">
-                <span class="slider round"></span>
-              </label>
-            </div>
             <div id="toggle-challenge-mode" class="menu-item">
               <div class="menu-label">
                 Challenge Mode
@@ -395,7 +386,6 @@
                 <button type="button" class="main-view-tab" id="main-nav-dex" data-view="dex">Dex</button>
                 <button type="button" class="main-view-tab" id="main-nav-map" data-view="map">Map</button>
             </div>
-            <div id="main-view-version-tabs" aria-label="Game versions"></div>
             <div id="dev-data-controls" class="dev-data-controls" hidden>
                 <button type="button" class="main-view-tab" id="dev-upload-data">Upload Data</button>
                 <button type="button" class="main-view-tab" id="dev-open-configs">Calc Configs</button>
@@ -961,7 +951,6 @@
                     <select class="ability terrain-trigger calc-trigger" id="abilityL1"></select>
                     <span class="ability-toggles" hidden>
                         <input type="checkbox" title="Is this ability active?" aria-label="Ability active" class="abilityToggle calc-trigger">
-                        <span class="blitz-ability-state" hidden></span>
                     </span>
                     <select hidden aria-label="Allies fainted" class="alliesFainted calc-trigger">
                         <option value="0">Zero allies fainted</option>
@@ -1045,7 +1034,6 @@
                 <div class="trainer-preview-separator tag-partner-header">
                     <span class="tag-partner-label">Tag Partner</span>
                     <span class="tag-partner-actions">
-                        <select id="tag-partner-starter" aria-label="Your starter" hidden></select>
                         <button type="button" class="tag-partner-change">Change</button>
                         <button type="button" class="tag-partner-clear">Clear</button>
                     </span>
@@ -1384,34 +1372,6 @@
                         <span hidden id="gravityInstruction">Is gravity in effect?</span>
                         <input aria-describedby="gravityInstruction" class="visually-hidden calc-trigger" type="checkbox" id="gravity" />
                         <label class="btn" for="gravity">Gravity</label>
-                    </div>
-                    <details id="pokeweb-opening-fields" hidden>
-                        <summary>Additional Gen 5 field conditions</summary>
-                        <div id="pokeweb-opening-global"></div>
-                        <div id="pokeweb-opening-side-l"></div>
-                        <div id="pokeweb-opening-side-r"></div>
-                    </details>
-                    <div id="hardlove-opening-fields" hidden>
-                        <label id="hardlove-trick-room-field" hidden><input type="checkbox" class="calc-trigger" id="hardlove-trick-room"> Trick Room</label>
-                        <label id="hardlove-toxic-spikes-field" hidden>Player Toxic Spikes
-                            <select class="calc-trigger" id="hardlove-toxic-spikes"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
-                        </label>
-                    </div>
-                    <div id="blitz-run-faints-field" hidden>
-                        <label for="blitz-run-faints">Last Respects: Run faints</label>
-                        <input id="blitz-run-faints" class="calc-trigger" type="number" min="0" max="255" step="1" value="0" style="inline-size: 6ch;">
-                    </div>
-                    <div class="g6 g7 g8 cascade-effects" title="Select the current weather condition.">
-                        <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="" id="clear-cascade" checked="checked" />
-                        <label class="btn btn-small btn-left" for="clear-cascade">None</label>
-                        <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="Chargestone" id="chargestone" />
-                        <label class="btn btn-small btn-mid" for="chargestone">Charged</label>
-                        <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="Mistralton" id="mistralton" />
-                        <label class="btn btn-small btn-mid" for="mistralton">Skyla</label>
-                        <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="Opelucid" id="opelucid" />
-                        <label class="btn btn-small btn-mid" for="opelucid">Drayden</label>
-                        <input class="visually-hidden calc-trigger" type="radio" name="cascade" value="Celestial" id="celestial" />
-                        <label class="btn btn-small btn-right" for="celestial">Celestial</label>
                     </div>
                     
                   </div>
@@ -1795,10 +1755,8 @@
                             Read .sav
                     </label>
                     <button type="button" class="bs-btn bs-btn-default" id="sync-master" style="display:none;">Sync</button>
-                    <button type="button" class="bs-btn bs-btn-default" id="sync-lua" style="display:none;">Sync</button>
                     <input id="save-upload" type="file" />
                 </div>
-                <a id="desmume" href="https://github.com/hzla/Desmume-Pokemon-Nuzlockers-Edition" target="_blank"><img id="desmume-icon" src="./img/desmume.png"></a>
                 <span class="importedSetsOptions" style="width:auto;">
                     <button id="clearSets">Clear Imported Sets</button>
                     <a id="fragsheet-link" href="" target="_blank"><button id="fragsheet-howto">View Fragsheet</button></a>
@@ -2163,7 +2121,6 @@
                     <select class="ability terrain-trigger calc-trigger" id="abilityR1"></select>
                     <span class="ability-toggles" hidden>
                         <input type="checkbox" title="Is this ability active?" aria-label="Ability active" class="abilityToggle calc-trigger">
-                        <span class="blitz-ability-state" hidden></span>
                     </span>
                     <select hidden aria-label="Allies fainted" class="alliesFainted calc-trigger">
                         <option value="0">Zero allies fainted</option>
@@ -2567,40 +2524,38 @@
     
     <script type="text/javascript" src="./js/calc_ui/utility_functions.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/master_file_poller.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?eg4"></script>
     <script type="text/javascript" src="./js/fragsheet/aggrid_options.js?eg2"></script>
     <script type="text/javascript" src="./js/fragsheet/controls.js?eg2"></script>
-    <script type="text/javascript" src="./js/fragsheet/move_changes.js?eg2"></script>
-    <script type="text/javascript" src="./js/fragsheet/battle_log_split_rules.js?eg2"></script>
-    <script type="text/javascript" src="./js/fragsheet/battle_log.js?eg2"></script>
+    <script type="text/javascript" src="./js/fragsheet/move_changes.js?eg3"></script>
+    <script type="text/javascript" src="./js/fragsheet/battle_log_split_rules.js?eg3"></script>
+    <script type="text/javascript" src="./js/fragsheet/battle_log.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/box_view.js?eg2"></script>
-    <script src="./calc/mechanics/pokeweb-ability-catalog.js"></script>
-    <script src="./calc/mechanics/pokeweb-ability-sync.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg4"></script>
+    <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg5"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg12"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg5"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
-    <script type="text/javascript" src="./js/initialize.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg5"></script>
+    <script type="text/javascript" src="./js/initialize.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg6"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
-    <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg2"></script>
-    <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?eg3"></script>
     
-    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg2"></script>
+    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg3"></script>
 
     <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg2"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?eg3"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg4"></script>
 
 
 
     <!-- Uncomment to create orders file -->
     <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?eg2"></script> -->
 
-    <script type="text/javascript" src="./js/savereaders/enums.js?eg2"></script>
+    <script type="text/javascript" src="./js/savereaders/enums.js?eg3"></script>
     <script type="text/javascript" src="./js/savereaders/savereader.js?eg2"></script>
     <script type="text/javascript" src="./js/savereaders/save_constants/evergreen.js?eg2"></script>
     <script type="text/javascript" src="./js/savereaders/savereader_g3.js?eg2"></script>
@@ -2608,7 +2563,7 @@
 
     <script type="text/javascript" src="./calc/data/types.js?eg2"></script>
     <script type="text/javascript" src="./calc/data/evos.js?eg2"></script>
-    <script type="text/javascript" src="./calc/data/splits.js?eg2"></script>
+    <script type="text/javascript" src="./calc/data/splits.js?eg3"></script>
     <script type="text/javascript" src="./calc/data/learnsets.js?eg2"></script>
 
     <script type="text/javascript" src="./calc/data/natures.js?eg2"></script>
@@ -2643,9 +2598,9 @@
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
     <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?eg11"></script>
-    <script type="text/javascript" src="./js/index_randoms_controls.js?eg2"></script>
-    <script type="text/javascript" src="./js/moveset_import.js?eg3"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg12"></script>
+    <script type="text/javascript" src="./js/index_randoms_controls.js?eg3"></script>
+    <script type="text/javascript" src="./js/moveset_import.js?eg4"></script>
     <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>
     <script type="text/javascript" src="./js/analytics/index.js?eg2"></script>
 

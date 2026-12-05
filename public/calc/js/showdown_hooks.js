@@ -825,12 +825,6 @@ $(document).ready(function() {
         syncResultCritState(side)
    })
 
-   $(document).on('click', '.cascade-effects input', function() {
-        var effect = $(this).attr('id')
-        FIELD_EFFECTS = {}
-        FIELD_EFFECTS[effect] = true
-   })
-
    function setPartner() {
         toggleOpposingPreviewPartner()
     }

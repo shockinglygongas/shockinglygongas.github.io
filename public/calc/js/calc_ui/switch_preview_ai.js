@@ -466,12 +466,6 @@ function deepMemoize(fn) {
 
   return function(...args) {
     currentKey = hashPokemonPair([compressPlayerPok(args[1]), compressTrainerPok(args[3])]);
-    if (typeof backup_data !== "undefined" && backup_data?.pokewebBattleRules?.version === 1) {
-      const defender = args[3];
-      const abilityState = mon => [mon.pokewebAbilityId, mon.pokewebAbilityActive, mon.pokewebAbilitySuppressed, mon.alliesFainted];
-      currentKey += ":" + JSON.stringify([args[2], args[4], defender.originalCurHP, defender.status, defender.types,
-        defender.boosts, abilityState(args[1]), abilityState(defender)]);
-    }
     if (resultsCache.has(currentKey)) {
       return resultsCache.get(currentKey);
     }
@@ -564,8 +558,6 @@ function get_next_in() {
     // A saved selection can outlive its imported box; keep enemy navigation usable.
     var hasPlayerPokemon = Boolean(p1 && p1.name && Array.isArray(p1.types) && p1.types[0] && p1.types[0] !== "???")
     var showAdvancedSwitchInfo = localStorage.switchInfo == '1' && hasPlayerPokemon
-    var showInclementPreviewDamage = false
-    var canCalculateInclementPreviewDamage = false
 
     if (p1.ability == "Intimidate") {
         p1.ability = "Run Away"

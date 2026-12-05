@@ -3,8 +3,7 @@ export const SHARE_ID = /^[a-f0-9]{32}$/;
 
 const sections = new Set([
     "title", "formatted_sets", "poks", "moves", "order", "poks_replacements",
-    "pok_replacements", "move_replacements", "ability_replacements", "item_replacements",
-    "pokewebBattleRules"
+    "pok_replacements", "move_replacements", "ability_replacements", "item_replacements"
 ]);
 const unsafeKeys = new Set([
     "__proto__", "prototype", "constructor", "hasOwnProperty", "toString", "valueOf",
@@ -12,7 +11,6 @@ const unsafeKeys = new Set([
 ]);
 const unsafeText = /[<>"`=\\]|&(?:#|[a-z]+;)|[\x00-\x08\x0b\x0c\x0e-\x1f]/i;
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
-const table = value => Array.isArray(value) && value.every(row => Array.isArray(row) && row.length >= 2);
 
 export function serializeBridgedCalc(data) {
     const text = JSON.stringify(Object.fromEntries([...sections]
@@ -40,15 +38,6 @@ export function parseSharedCalc(text) {
     for (const key of sections) {
         if (key !== "title" && Object.hasOwn(data, key) && !record(data[key])) {
             throw new Error("Expected an object for " + key + ".");
-        }
-    }
-    if (Object.hasOwn(data, "pokewebBattleRules")) {
-        const rules = data.pokewebBattleRules;
-        if (rules.version !== 1 || !["BW", "BW2"].includes(rules.baseGame) || rules.abilityTemplates ||
-            ["items", "abilities", "moves", "moveData", "stockAbilityAliases"]
-                .some(key => Object.hasOwn(rules, key) && !table(rules[key])) ||
-            (Object.hasOwn(rules, "names") && (!record(rules.names) || Object.values(rules.names).some(rows => !table(rows))))) {
-            throw new Error("Expected expanded Pokeweb battle rules for BW or BW2.");
         }
     }
     for (const sets of Object.values(data.formatted_sets)) {

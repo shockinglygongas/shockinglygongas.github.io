@@ -80,56 +80,6 @@ function renderAiBlocks(blocks) {
 
 function getAiHeaderLinkHtml() {
     return ""
-
-    return `<a class="ai-header-link" href="https://gist.github.com/hzla/2af68d802a571d6f1ba5e061981a36cc" target="_blank" rel="noopener noreferrer">Click Here to see detailed PK AI changes</a>`
-}
-
-const PLATINUM_KAIZO_MOVE_AI_BASE_URL = "https://bparkpk.github.io/PKMoveScoring/"
-
-// Exact PKMoveScoring filenames where calculator spelling or casing differs.
-const PLATINUM_KAIZO_MOVE_AI_PAGE_NAMES = {
-    "Feint Attack": "FaintAttack",
-    "High Jump Kick": "HiJumpKick",
-    "Judgment": "Judgement",
-    "Self-Destruct": "Selfdestruct",
-    "Smelling Salts": "SmellingSalt",
-    "Smokescreen": "SmokeScreen",
-    "Soft-Boiled": "Softboiled",
-    // The charging move and PK's separate Solar-Beam move have different AI.
-    "Solar Beam": "SolarBeam2",
-    "SolarBeam": "SolarBeam2",
-    "Solar-Beam": "SolarBeam",
-    "U-turn": "U-turn",
-    "Vise Grip": "ViceGrip"
-}
-
-function formatPlatinumKaizoMoveAiPageName(moveName) {
-    let normalizedMoveName = String(moveName || "").trim()
-    if (typeof normalizedMoveName.normalize === "function") {
-        normalizedMoveName = normalizedMoveName.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    }
-
-    if (Object.prototype.hasOwnProperty.call(PLATINUM_KAIZO_MOVE_AI_PAGE_NAMES, normalizedMoveName)) {
-        return PLATINUM_KAIZO_MOVE_AI_PAGE_NAMES[normalizedMoveName]
-    }
-
-    return normalizedMoveName
-        .replace(/['\u2019]/g, "")
-        .split(/[^a-zA-Z0-9]+/)
-        .filter(Boolean)
-        .map(function(part) {
-            return part.charAt(0).toUpperCase() + part.slice(1)
-        })
-        .join("")
-}
-
-function getPlatinumKaizoMoveAiUrl(moveName) {
-    let pageName = formatPlatinumKaizoMoveAiPageName(moveName)
-    return pageName ? PLATINUM_KAIZO_MOVE_AI_BASE_URL + "move" + pageName + ".html" : ""
-}
-
-if (typeof window !== "undefined") {
-    window.getPlatinumKaizoMoveAiUrl = getPlatinumKaizoMoveAiUrl
 }
 
 // One configured mask drives both the badges and Gen V reference. CSS visibility

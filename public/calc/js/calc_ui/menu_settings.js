@@ -113,14 +113,6 @@ function setSettingsDefaults() {
     localStorage.invertTypes = settings && settings.invertTypes ? 1 : 0
   }
 
-  if (typeof localStorage.platinumReduxTypeChart === 'undefined') {
-    localStorage.platinumReduxTypeChart = 1
-  }
-  var devBlankConfig = typeof window.getCurrentDevBlankConfig === "function" ? window.getCurrentDevBlankConfig() : null
-  if (devBlankConfig && Object.prototype.hasOwnProperty.call(devBlankConfig, "platinumReduxTypeChart")) {
-    localStorage.platinumReduxTypeChart = devBlankConfig.platinumReduxTypeChart ? '1' : '0'
-  }
-
   if (typeof localStorage.dynamicTypeBug === 'undefined') {
     localStorage.dynamicTypeBug = 1
   }
@@ -145,7 +137,7 @@ function setSettingsDefaults() {
   }
 
   if (typeof settings !== 'undefined' && settings) {
-    settings.hasEvs = getRuntimeTitle() !== EMERALD_BLITZ_TITLE && localStorage.calcHasEvs == '1'
+    settings.hasEvs = localStorage.calcHasEvs == '1'
     settings.physSpecSplit = getPhysSpecSplitUrlOverride() ?? (localStorage.physSpecSplit == '1')
     settings.invertTypes = localStorage.invertTypes == '1'
   }
@@ -220,8 +212,8 @@ function setMoveAiPreviewSettingEnabled(enabled) {
 
 // Settings toggle
 function setSettingsTogglesFromLocalStorage() {
-    applyImperiumOnlySettingsVisibility()
-    $('#save-toggle input, #toggle-remember-hp-status input, #toggle-use-evs input, #toggle-phys-spec-split input, #toggle-invert-types input, #toggle-platinum-redux-type-chart input, #toggle-challenge-mode input, #toggle-import-party-preview input, #toggle-sync-lua input, #save-filter-toggle input, #theme-toggle input, #toggle-mobile-dual-panel input, #toggle-party-data input, #toggle-mobile-move-ui input, #toggle-boxroll input, #toggle-hide-prevos-dead input, #toggle-battle-notes input, #toggle-rand input, #toggle-abil input, #toggle-switch-info input, #toggle-switch-preview input, #toggle-switch-ai-info input, #toggle-move-ai-preview input, #toggle-exp-bars input, #toggle-hl-moves input, #toggle-analytics input, #dynamic-type-bug input, #toggle-dex-species-modal input, #toggle-show-ability-slot input, #toggle-hide-current-ai-mon input').prop('checked', false)
+    applyHiddenSettingsVisibility()
+    $('#save-toggle input, #toggle-remember-hp-status input, #toggle-use-evs input, #toggle-phys-spec-split input, #toggle-invert-types input, #toggle-challenge-mode input, #toggle-import-party-preview input, #toggle-sync-lua input, #save-filter-toggle input, #theme-toggle input, #toggle-mobile-dual-panel input, #toggle-party-data input, #toggle-mobile-move-ui input, #toggle-boxroll input, #toggle-hide-prevos-dead input, #toggle-battle-notes input, #toggle-rand input, #toggle-abil input, #toggle-switch-info input, #toggle-switch-preview input, #toggle-switch-ai-info input, #toggle-move-ai-preview input, #toggle-exp-bars input, #toggle-hl-moves input, #toggle-analytics input, #dynamic-type-bug input, #toggle-dex-species-modal input, #toggle-show-ability-slot input, #toggle-hide-current-ai-mon input').prop('checked', false)
 
     if (sprite_style == "pokesprite") {
         $('#sprite-toggle input').prop('checked', true)
@@ -240,9 +232,6 @@ function setSettingsTogglesFromLocalStorage() {
   }
   if (typeof settings !== 'undefined' && settings && settings.invertTypes) {
     $('#toggle-invert-types input').prop('checked', true)
-  }
-  if (localStorage.platinumReduxTypeChart != '0') {
-    $('#toggle-platinum-redux-type-chart input').prop('checked', true)
   }
   if (typeof settings !== 'undefined' && settings && settings.challengeMode) {
     $('#toggle-challenge-mode input').prop('checked', true)
@@ -339,7 +328,6 @@ function setSettingsTogglesFromLocalStorage() {
     }
     applyPhysSpecSplitVisibility()
     applyInvertTypesVisibility()
-    applyPlatinumReduxTypeChartVisibility()
     applyChallengeModeVisibility()
     applyTrainerPreviewExpBarVisibility()
     applyHideCurrentAiMonVisibility()
@@ -347,8 +335,8 @@ function setSettingsTogglesFromLocalStorage() {
     applyMobileMoveUiPreference()
 }
 
-function applyImperiumOnlySettingsVisibility() {
-    var imperiumOnlySettings = [
+function applyHiddenSettingsVisibility() {
+    var hiddenSettings = [
         { selector: '#toggle-switch-info', storageKey: 'switchInfo' },
         { selector: '#save-filter-toggle', storageKey: 'filterSaveFile' },
         { selector: '#toggle-abil', storageKey: 'filterAbilities' }
@@ -357,7 +345,7 @@ function applyImperiumOnlySettingsVisibility() {
     // Backup aliases and uploaded data can resolve their title after defaults run.
     var hasResolvedTitle = true
 
-    imperiumOnlySettings.forEach(function(setting) {
+    hiddenSettings.forEach(function(setting) {
         $(setting.selector).toggle(shouldShow)
 
         localStorage[setting.storageKey] = 0
@@ -448,12 +436,9 @@ function toggle_analytics() {
 }
 
 function applySyncLuaVisibility() {
-    var syncEnabled = localStorage.syncLua == '1' &&
-        (typeof mechanics === "undefined" || mechanics !== "tarnished-platinum");
-    var usesHttpLuaSync = false;
+    var syncEnabled = localStorage.syncLua == '1';
 
-    $('#sync-master').toggle(syncEnabled && true);
-    $('#sync-lua').toggle(syncEnabled && usesHttpLuaSync);
+    $('#sync-master').toggle(syncEnabled);
 
     if (typeof updateHeaderShellState === "function") {
         updateHeaderShellState();
@@ -467,12 +452,11 @@ function applyAutoImportMegasVisibility() {
 }
 
 function canShowSwitchPreviewToggle() {
-    return Boolean(settings && settings.damageGen >= 3 && settings.damageGen <= 8 && getRuntimeTitle() !== EMERALD_BLITZ_TITLE)
+    return Boolean(settings && settings.damageGen >= 3 && settings.damageGen <= 8)
 }
 
 function applySwitchPreviewVisibility() {
-    var orderOnly = getRuntimeTitle() === EMERALD_BLITZ_TITLE
-    $('#toggle-switch-info, #toggle-use-evs').toggle(!orderOnly)
+    $('#toggle-switch-info, #toggle-use-evs').toggle(true)
     $('#toggle-switch-preview').toggle(canShowSwitchPreviewToggle())
 }
 
@@ -521,26 +505,6 @@ function applyInvertTypesVisibility() {
     if (!isVisible) {
         $('#toggle-invert-types input').prop('checked', false)
     }
-}
-
-function canShowPlatinumReduxTypeChartToggle() {
-    if (typeof isPlatinumReduxTitle === "function") {
-        return false
-    }
-    return false
-}
-
-function applyPlatinumReduxTypeChartVisibility() {
-    var isVisible = canShowPlatinumReduxTypeChartToggle()
-    $('#toggle-platinum-redux-type-chart').toggle(isVisible)
-    if (!isVisible) {
-        $('#toggle-platinum-redux-type-chart input').prop('checked', false)
-    }
-}
-
-function togglePlatinumReduxTypeChart() {
-    localStorage.platinumReduxTypeChart = localStorage.platinumReduxTypeChart == '0' ? '1' : '0'
-    location.reload()
 }
 
 function canShowChallengeModeToggle() {
@@ -732,9 +696,6 @@ $('#toggle-move-ai-preview input').on('change', function(){
     }
     var isEnabled = setMoveAiPreviewSettingEnabled($(this).prop('checked'))
     $('#toggle-move-ai-preview input').prop('checked', isEnabled)
-    if (typeof PlatinumMoveAiPreviewUI !== "undefined" && PlatinumMoveAiPreviewUI.refresh) {
-        PlatinumMoveAiPreviewUI.refresh()
-    }
 })
 
 $('#toggle-exp-bars .slider').click(function(){
@@ -773,7 +734,6 @@ $('#toggle-remember-hp-status .slider').click(function(){
 $('#toggle-use-evs .slider').click(toggleHasEvs)
 $('#toggle-phys-spec-split .slider').click(togglePhysSpecSplit)
 $('#toggle-invert-types .slider').click(toggleInvertTypes)
-$('#toggle-platinum-redux-type-chart .slider').click(togglePlatinumReduxTypeChart)
 $('#toggle-challenge-mode .slider').click(toggleChallengeMode)
 
 $('#toggle-import-party-preview .slider').click(function(){

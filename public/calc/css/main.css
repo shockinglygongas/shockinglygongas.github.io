@@ -2988,11 +2988,6 @@ input {
     transform: scaleX(1)
 }
 
-.pokeweb-link {
-    color: #f8f8f2;
-    text-decoration: none;
-    margin-top:  20px;
-}
 .header-inner {
     max-width: 605px;
     margin: 0 auto;
@@ -4619,12 +4614,6 @@ th {
     display: none;
 }
 
-#desmume-icon {
-    height: 60px;
-    margin-top: 20px;
-    display: none;
-}
-
 #toggle-additional-field-options:hover, #sync-battle:hover {
     background: rgba(255,255,255, 0.05);
 }
@@ -4702,14 +4691,6 @@ th {
     width: 4em;
 }
 
-.cascade-effects .btn-small {
-    width:  5em;
-    display: none !important;
-}
-
-.cascade-effects.cascade-effects-enabled .btn-small {
-    display: inline-flex !important;
-}
 .btn-xsmall {
     width: 1em;
 }
@@ -6913,7 +6894,7 @@ table.field {
 
 
 
-/* Compact, preview-only Platinum AI battle state controls. */
+/* Compact, preview-only move AI battle state controls. */
 .move-ai-preview details[data-ai-section] { border-top: 1px solid #444; padding: 6px 0; }
 .move-ai-preview details[data-ai-section] > summary { cursor: pointer; }
 .move-ai-preview details[data-ai-section] details { margin-left: 8px; }

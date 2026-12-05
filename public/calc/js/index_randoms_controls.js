@@ -246,9 +246,6 @@ function performCalculations() {
 	if (typeof syncAllResultCritStates === "function") {
 		syncAllResultCritStates();
 	}
-	if (typeof PlatinumMoveAiPreviewUI !== "undefined" && PlatinumMoveAiPreviewUI.refresh) {
-		PlatinumMoveAiPreviewUI.refresh();
-	}
 
 }
 

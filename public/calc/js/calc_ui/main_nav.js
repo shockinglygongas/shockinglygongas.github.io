@@ -2,18 +2,6 @@
     let currentMainPageView = "calculator";
     let mainNavInitialized = false;
     const MAIN_PAGE_VIEW_QUERY_PARAM = "view";
-    const usageStatsBaseUrl = window.USAGE_STATS_BASE_URL || "https://hzla.github.io/romhack-usage-statistics";
-    const dashboardRoutes = {
-        "Emerald Imperium 1.3": "dashboards/emeraldimperium.html",
-        "Renegade Platinum": "dashboards/renegadeplatinum.html",
-        "Platinum Kaizo": "dashboards/platinumkaizo.html",
-        "Pokemon Null 1.2": "dashboards/pokemonnull12.html",
-        "Pokemon Null 1.1": "dashboards/pokemonnull.html",
-        "Pokemon Null": "dashboards/pokemonnull12.html",
-        "Cascade White": "dashboards/cascadewhite.html",
-        "Vintage White Plus": "dashboards/vintagewhiteplus.html",
-    };
-
     function hasMainNavShell() {
         return !!document.getElementById("main-view-tabs");
     }
@@ -25,136 +13,6 @@
         }
         titleEl.textContent = window.getCalcDisplayTitle(title) || "";
         titleEl.style.display = title ? "block" : "none";
-        renderGameVersionTabs(title);
-        updateDashboardLink(title);
-    }
-
-    function getDashboardRoute(title) {
-        if (typeof title !== "string" || !title) {
-            return null;
-        }
-
-        return Object.keys(dashboardRoutes)
-            .sort((left, right) => right.length - left.length)
-            .find((key) => title.includes(key)) || null;
-    }
-
-    function ensureDashboardLink() {
-        const primaryTabs = document.querySelector(".main-view-tabs-primary");
-        if (!primaryTabs) {
-            return null;
-        }
-
-        let link = document.getElementById("main-nav-dashboard");
-        if (link) {
-            return link;
-        }
-
-        link = document.createElement("a");
-        link.id = "main-nav-dashboard";
-        link.className = "main-view-tab";
-        link.textContent = "Statistics";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.style.display = "none";
-        primaryTabs.appendChild(link);
-        return link;
-    }
-
-    function updateDashboardLink(title) {
-        const link = ensureDashboardLink();
-        if (!link) {
-            return;
-        }
-
-        const routeKey = getDashboardRoute(title);
-        if (!routeKey) {
-            link.style.display = "none";
-            link.removeAttribute("href");
-            return;
-        }
-
-        link.href = new URL(dashboardRoutes[routeKey], `${usageStatsBaseUrl.replace(/\/+$/, "")}/`).toString();
-        link.style.display = "inline-flex";
-    }
-
-    function getMatchingGameVersionKey(title) {
-        if (typeof title !== "string" || !title || typeof window.gameVersions !== "object" || !window.gameVersions) {
-            return null;
-        }
-
-        return Object.keys(window.gameVersions)
-            .sort((left, right) => right.length - left.length)
-            .find((key) => title.includes(key)) || null;
-    }
-
-    function normalizeComparableUrl(urlLike) {
-        const url = new URL(urlLike, window.location.href);
-        const params = Array.from(url.searchParams.entries())
-            .sort(([leftKey, leftValue], [rightKey, rightValue]) => {
-                if (leftKey === rightKey) {
-                    return leftValue.localeCompare(rightValue);
-                }
-                return leftKey.localeCompare(rightKey);
-            })
-            .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-            .join("&");
-
-        return `${url.pathname}${params ? `?${params}` : ""}`;
-    }
-
-    function isCurrentGameVersion(version, title) {
-        if (!version || !version.url) {
-            return false;
-        }
-
-        if (normalizeComparableUrl(version.url) === normalizeComparableUrl(window.location.href)) {
-            return true;
-        }
-
-        return typeof title === "string" && title.includes(version.id);
-    }
-
-    function renderGameVersionTabs(title) {
-        const versionTabs = document.getElementById("main-view-version-tabs");
-        if (!versionTabs) {
-            return;
-        }
-
-        versionTabs.innerHTML = "";
-        versionTabs.style.display = "none";
-
-        const versionKey = getMatchingGameVersionKey(title);
-        if (!versionKey) {
-            return;
-        }
-
-        const versions = window.gameVersions[versionKey];
-        if (!Array.isArray(versions) || versions.length < 2) {
-            return;
-        }
-
-        versions.forEach((version) => {
-            if (!version || !version.id || !version.url) {
-                return;
-            }
-
-            const link = document.createElement("a");
-            const isActive = isCurrentGameVersion(version, title);
-            link.className = `main-view-version-link${isActive ? " active" : ""}`;
-            link.href = version.url;
-            link.textContent = version.id;
-
-            if (isActive) {
-                link.setAttribute("aria-current", "page");
-            }
-
-            versionTabs.appendChild(link);
-        });
-
-        if (versionTabs.childElementCount > 0) {
-            versionTabs.style.display = "flex";
-        }
     }
 
     function updateBodyViewClasses(viewName) {
@@ -236,12 +94,8 @@
         return typeof window.isBattleLogEnabledForTitle === "function" && window.isBattleLogEnabledForTitle();
     }
 
-    function isFragsheetEnabledForTitle(title) {
-        return String(title || "") !== "Emerald but Bad";
-    }
-
     function isFragsheetAvailable() {
-        return isFragsheetEnabledForTitle(window.TITLE);
+        return true;
     }
 
     function normalizeRequestedView(viewName) {
@@ -450,7 +304,6 @@
     };
     window.updateMainPageHeaderState = updateMainPageHeaderState;
     window.updateMainPageTitle = updateMainPageTitle;
-    window.isFragsheetEnabledForTitle = isFragsheetEnabledForTitle;
 
     document.addEventListener("DOMContentLoaded", initializeMainNav);
 })();

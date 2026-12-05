@@ -251,8 +251,8 @@ option { background: #1f1f1f; color: var(--eg-text); }
 #main-view-tabs {
     order: 2; flex: 0 1 auto; min-width: 0; width: auto; flex-wrap: nowrap; white-space: nowrap; overflow: visible;
 }
-.main-view-tabs-primary, #main-view-version-tabs, .dev-data-controls { flex: 0 0 auto; flex-wrap: nowrap; }
-.main-view-tab, .main-view-version-link { padding: 10px 16px; font-size: 16px; }
+.main-view-tabs-primary, .dev-data-controls { flex: 0 0 auto; flex-wrap: nowrap; }
+.main-view-tab { padding: 10px 16px; font-size: 16px; }
 
 @media (max-width: 960px) {
     .header-settings.app-header-shell { gap: 8px; }
@@ -271,9 +271,8 @@ option { background: #1f1f1f; color: var(--eg-text); }
     }
     #main-view-tabs.main-view-tabs-open { display: flex; }
     #main-view-tabs.main-view-tabs-hidden + .main-view-menu-toggle { display: none; }
-    .main-view-tabs-primary, #main-view-version-tabs, .dev-data-controls {
+    .main-view-tabs-primary, .dev-data-controls {
         width: 100%; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px;
     }
-    #main-view-version-tabs { margin-left: 0; }
-    .main-view-tab, .main-view-version-link { width: 100%; justify-content: flex-start; text-align: left; }
+    .main-view-tab { width: 100%; justify-content: flex-start; text-align: left; }
 }

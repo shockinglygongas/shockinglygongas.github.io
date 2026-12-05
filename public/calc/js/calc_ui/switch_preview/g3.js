@@ -164,33 +164,8 @@ function getGen3TypeEffectiveness(moveType, defenderType) {
     return matchup in GEN3_PHASE1_TYPE_MATCHUPS ? GEN3_PHASE1_TYPE_MATCHUPS[matchup] : 1;
 }
 
-function getGen3EmeraldPhase2MoveScore(attackerTypes, defenderTypes, defenderAbility, move) {
-    if (!move || !move.type) {
-        return 0;
-    }
-
-    var score = 1;
-    if (attackerTypes.includes(move.type)) {
-        score *= 1.5;
-    }
-
-    if (!(defenderAbility == "Levitate" && move.type == "Ground")) {
-        var scoredTypes = {};
-        for (var i = 0; i < defenderTypes.length; i++) {
-            var defenderType = defenderTypes[i];
-            if (!defenderType || scoredTypes[defenderType]) {
-                continue;
-            }
-            score *= getGen3TypeEffectiveness(move.type, defenderType);
-            scoredTypes[defenderType] = true;
-        }
-    }
-
-    return score;
-}
-
 var GEN3_PHYSICAL_TYPES = ["Normal", "Fighting", "Flying", "Ground", "Rock", "Bug", "Ghost", "Poison", "Steel"];
-var GEN3_EMERALD_POWER_ONE_MOVES = {
+var GEN3_POWER_ONE_MOVES = {
     "Guillotine": true,
     "Horn Drill": true,
     "Sonic Boom": true,
@@ -219,27 +194,12 @@ function getGen3TypeBasedCategory(type) {
     return GEN3_PHYSICAL_TYPES.includes(type) ? "Physical" : "Special";
 }
 
-function shouldUseGen3IndexedHiddenPowerMoves() {
-    return false;
-}
-
-function shouldUseGen3EmeraldPhase2Scores() {
-    return false;
-}
-
-function getGen3EmeraldMoveTableName(moveName) {
+function getGen3MoveTableName(moveName) {
     if (!moveName) {
         return moveName;
     }
     var hiddenPowerVariant = /^(?:HP|Hidden Power)\s+(\w+)$/.exec(moveName);
-    if (hiddenPowerVariant) {
-        if (!shouldUseGen3IndexedHiddenPowerMoves()) {
-            return "Hidden Power";
-        }
-        // Emerald but Bad exports separate move-table entries under the HP names.
-        return ("Hidden Power ") + hiddenPowerVariant[1];
-    }
-    if (moveName == "Hidden Power" || moveName == "HP") {
+    if (hiddenPowerVariant || moveName == "Hidden Power" || moveName == "HP") {
         return "Hidden Power";
     }
     if (moveName == "Sonicboom") {
@@ -248,15 +208,15 @@ function getGen3EmeraldMoveTableName(moveName) {
     return moveName;
 }
 
-function isGen3EmeraldPowerOneMove(moveName) {
-    return !!GEN3_EMERALD_POWER_ONE_MOVES[getGen3EmeraldMoveTableName(moveName)];
+function isGen3PowerOneMove(moveName) {
+    return !!GEN3_POWER_ONE_MOVES[getGen3MoveTableName(moveName)];
 }
 
-function getGen3EmeraldMoveTableMove(moveName) {
-    var tableName = getGen3EmeraldMoveTableName(moveName);
+function getGen3MoveTableMove(moveName) {
+    var tableName = getGen3MoveTableName(moveName);
     var move = new calc.Move(GENERATION, tableName);
 
-    if (isGen3EmeraldPowerOneMove(moveName)) {
+    if (isGen3PowerOneMove(moveName)) {
         move.bp = 1;
     }
 
@@ -280,7 +240,7 @@ function getGen3EmeraldMoveTableMove(moveName) {
     return move;
 }
 
-function vanillaDamageCalcEmerald(attacker, defender, move, field, skipTypeCalc) {
+function vanillaDamageCalcGen3(attacker, defender, move, field, skipTypeCalc) {
     var attack = attacker.stats.atk;
     var defense = defender.stats.def;
     var spAttack = attacker.stats.spa;
@@ -420,7 +380,6 @@ function get_next_in_g3() {
     var lastMoveName = $("#gen3-switch-guide .last-move-used > select.move-selector").val();
     var lastMoveBp = moves[lastMoveName] ? moves[lastMoveName].bp : NaN;
     var currentOpposingDataId = getGen3CurrentOpposingDataId();
-    var useEmeraldPhase2Scores = shouldUseGen3EmeraldPhase2Scores();
 
 
     if (p1.species && p1.species.name === "Castform") {
@@ -441,7 +400,6 @@ function get_next_in_g3() {
     }
 
     var defenderTypes = p1.types.slice();
-    var rawDefenderTypes = p1.types.slice();
     if (!defenderTypes[1]) defenderTypes[1] = defenderTypes[0];
 
     var dead = createPokemon($("#p2"));
@@ -476,14 +434,13 @@ function get_next_in_g3() {
         var bestMove = "";
         var seMoves = [];
         var phase2Damages = [];
-        var phase2Scores = [];
 
         for (var j = 0; j < enemy.moves.length; j++) {
             var move = enemy.moves[j];
 
 
 
-            var moveCopy = getGen3EmeraldMoveTableMove(move.name);
+            var moveCopy = getGen3MoveTableMove(move.name);
 
             if (typeof moveCopy.type === "undefined") {
                 continue;
@@ -500,24 +457,17 @@ function get_next_in_g3() {
                 seMoves.push(move.name);
             }
 
-            if (isGen3EmeraldPowerOneMove(move.name)) continue;
-
-            if (useEmeraldPhase2Scores) {
-                phase2Scores.push({
-                    score: getGen3EmeraldPhase2MoveScore(dead.types, rawDefenderTypes, p1.ability, moveCopy),
-                    move: move.name
-                });
-            }
+            if (isGen3PowerOneMove(move.name)) continue;
 
             var lastMoveTableName = lastMoveName || moveCopy.name;
-            var lastMove = getGen3EmeraldMoveTableMove(lastMoveTableName);
-            if (!isGen3EmeraldPowerOneMove(lastMoveTableName) && !isNaN(lastMoveBp)) {
+            var lastMove = getGen3MoveTableMove(lastMoveTableName);
+            if (!isGen3PowerOneMove(lastMoveTableName) && !isNaN(lastMoveBp)) {
                 lastMove.bp = lastMoveBp;
             }
 
 
 
-            var baseDmg = vanillaDamageCalcEmerald(dead, p1, lastMove, field, true);
+            var baseDmg = vanillaDamageCalcGen3(dead, p1, lastMove, field, true);
             var dmg = applyGen3TypeCalcDamage(moveCopy.type, dead.types, defenderTypes, baseDmg, p1.ability);
             phase2Damages.push({
                 damage: dmg,
@@ -551,8 +501,7 @@ function get_next_in_g3() {
             hasPhase1Match: hasSE && phase1Score > 0,
             isUnavailable: isUnavailable,
             phase1Score: phase1Score,
-            phase2Damages: phase2Damages,
-            phase2Scores: phase2Scores
+            phase2Damages: phase2Damages
         };
         ranked_trainer_poks.push(entry);
     }
@@ -685,18 +634,6 @@ function chooseGen3Phase2SwitchEntry(entries) {
     var bestScore = 0;
 
     for (var i = 0; i < entries.length; i++) {
-        var scores = entries[i].gen3Switch.phase2Scores || [];
-        for (var j = 0; j < scores.length; j++) {
-            if (bestScore < scores[j].score) {
-                bestScore = scores[j].score;
-                bestEntry = entries[i];
-            }
-        }
-
-        if (scores.length) {
-            continue;
-        }
-
         var damages = entries[i].gen3Switch.phase2Damages || [];
         for (var k = 0; k < damages.length; k++) {
             if (bestScore < damages[k].damage) {
