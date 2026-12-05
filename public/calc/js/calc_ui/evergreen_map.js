@@ -67,7 +67,7 @@
 
 	function panelHtml() {
 		if (!state.selected || !state.data.locations[state.selected]) {
-			return '<div class="egmap-placeholder">Click a route, town or dungeon on the map to see its wild Pokémon.</div>';
+			return '<div class="egmap-placeholder">Click a location on the map to see its wild Pokémon.</div>';
 		}
 		// A cell with a dungeon on a route offers both, e.g. "Route 2" and "Viridian Forest".
 		const choices = state.choices.length > 1
