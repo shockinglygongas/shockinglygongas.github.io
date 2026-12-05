@@ -7303,3 +7303,5 @@ body .header-settings.app-header-shell #rom-title {
     .shortcut-list { grid-template-columns: 1fr; gap: 2px; }
     .shortcut-list dd { margin-bottom: 6px; }
 }
+
+.trainer-pok-item[src*="evergreen_items"] { width: 24px; height: 24px; image-rendering: pixelated; }
