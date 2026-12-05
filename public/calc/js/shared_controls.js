@@ -2005,6 +2005,46 @@ function evergreenItemImg(itemName) {
 	var oldSlug = name.toLowerCase().replace(" ", "_").replace("'", "");
 	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" data-fallback="./img/items/${oldSlug}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}">`;
 }
+// Held item over the bottom-left corner of the big front/back sprite in each panel. The sprite is positioned
+// differently per layout, so the icon is placed from the sprite's box (on sprite load, item/set change and resize).
+function placePanelItemIcon(pokeInfo) {
+	var $panel = $(pokeInfo);
+	var sprite = $panel.children('.poke-sprite')[0];
+	if (!sprite) return;
+	var $icon = $panel.children('.poke-sprite-item');
+	if (!$icon.length) {
+		$icon = $('<img class="poke-sprite-item" alt="">').insertAfter(sprite);
+	}
+	var item = $panel.find('select.item').val() || '';
+	if (!item || item === 'None' || !sprite.offsetParent || !$(sprite).is(':visible')) {
+		$icon.hide();
+		return;
+	}
+	var src = `./img/evergreen_items/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+	if ($icon.attr('data-item') !== item) {
+		$icon.attr({ 'data-item': item, title: item, 'data-fallback': `./img/items/${item.toLowerCase().replace(" ", "_").replace("'", "")}.png`, src: src });
+	}
+	var cs = getComputedStyle(sprite);
+	var padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+	var contentBottom = sprite.offsetTop + sprite.clientTop + sprite.clientHeight - padB;
+	$icon.css({ left: sprite.offsetLeft + sprite.clientLeft + padL + 'px', top: contentBottom - 24 + 'px' })
+		.toggleClass('item-inactive', !isPokeInfoItemActive($panel)).show();
+}
+function placePanelItemIcons() {
+	placePanelItemIcon($('#p1'));
+	placePanelItemIcon($('#p2'));
+}
+$(document).on('change', '.poke-info select.item, .poke-info .itemToggle', function () {
+	placePanelItemIcon($(this).closest('.poke-info'));
+});
+$(document).on('change', '.poke-info .set-selector', function () { setTimeout(placePanelItemIcons, 0); });
+document.addEventListener('load', function (event) {
+	if (event.target && event.target.classList && event.target.classList.contains('poke-sprite')) {
+		placePanelItemIcon($(event.target).closest('.poke-info'));
+	}
+}, true);
+$(window).on('resize', placePanelItemIcons);
+
 document.addEventListener("error", function (event) {
 	var img = event.target;
 	if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && (img.src.indexOf("evergreen_sprites") !== -1 || img.src.indexOf("evergreen_items") !== -1)) {
@@ -2124,6 +2164,10 @@ function syncControlsLittleEmeraldItemForme(pokeObj) {
 	}
 }
 
+var PINCH_BERRY_STAT = {
+	"Liechi Berry": "atk", "Ganlon Berry": "def", "Salac Berry": "spe", "Petaya Berry": "spa", "Apicot Berry": "spd"
+};
+
 function syncItemEffectToggle(pokeInfo, resetChecked) {
 	var $pokeInfo = $(pokeInfo);
 	var $itemToggle = $pokeInfo.find('.itemToggle');
@@ -2133,7 +2177,8 @@ function syncItemEffectToggle(pokeInfo, resetChecked) {
 
 	var itemName = $pokeInfo.find('.item').val();
 	if (resetChecked) {
-		$itemToggle.prop('checked', !!itemName);
+		// Pinch berries only trigger at low HP, so they start off; tick the box to apply the boost.
+		$itemToggle.prop('checked', !!itemName && !PINCH_BERRY_STAT[itemName]);
 	}
 	$itemToggle.show();
 }
@@ -2373,7 +2418,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
-	var pok = `<div class="trainer-pok-container ${isFainted}">
+	var pok = `<div class="trainer-pok-container ${isFainted}"><div class="trainer-pok-art">
 	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="./img/${sprite_style}/${pok_name.replace(" ", "").replace(/-s$/, "")}.png" data-id="${dataID}">`
 
 	var item = setData["item"]
@@ -2381,6 +2426,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	if (item && item != "-" && !item.toLowerCase().includes("none")) {
 		pok += evergreenItemImg(item)
 	}
+	pok += `</div>`
 
 	if (inactiveTeam) return pok + '</div>'
 
@@ -2516,6 +2562,16 @@ function refresh_next_in() {
 			syncOpposingKoButton()
 		}
 		return
+	}
+
+	// The opponent open in the right panel is shown first in its team (display only).
+	var shownOpposingDataId = getTrainerPreviewDataId($('input.opposing').val())
+	var shownIndex = shownOpposingDataId ? next_poks.findIndex(function(entry) {
+		return Array.isArray(entry) && typeof entry[0] === "string" && getTrainerPreviewDataId(entry[0]) === shownOpposingDataId
+	}) : -1
+	if (shownIndex > 0) {
+		next_poks = next_poks.slice()
+		next_poks.unshift(next_poks.splice(shownIndex, 1)[0])
 	}
 
 	var forceSingleTrainerPreview = false
@@ -3675,6 +3731,11 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 		var rawItem = pokeInfo.find(".item").val();
 		var itemOn = pokeInfo.find(".itemToggle").is(":checked") || !pokeInfo.find(".itemToggle").is(":visible");
 		var item = itemOn ? rawItem : '';
+		// Pinch berries: the calc engine doesn't apply them, so an activated one adds its +1 here.
+		if (item && PINCH_BERRY_STAT[item] && !ignoreStatMods) {
+			var pinchStat = PINCH_BERRY_STAT[item];
+			boosts[pinchStat] = Math.min(6, (boosts[pinchStat] || 0) + 1);
+		}
 		var isDynamaxed = pokeInfo.find(".max").prop("checked");
 		pokeInfo.isDynamaxed = isDynamaxed;
 		// Read before calcHP writes the HP fields, so these layout checks share one layout.

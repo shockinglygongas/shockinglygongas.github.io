@@ -133,8 +133,11 @@ function setSettingsDefaults() {
     localStorage.dexSpeciesModalMode = 0
   }
 
-  if (typeof localStorage.hideCurrentAiMon === 'undefined') {
-    localStorage.hideCurrentAiMon = 1
+  // Evergreen: the open opponent is shown first in its team row, so it isn't hidden by default. Reset once for
+  // browsers that saved the old default; the setting can still be turned back on.
+  if (typeof localStorage.hideCurrentAiMon === 'undefined' || localStorage.egShowCurrentAiMon !== '1') {
+    localStorage.hideCurrentAiMon = 0
+    localStorage.egShowCurrentAiMon = '1'
   }
 
   if (typeof localStorage.showAbilitySlot === 'undefined') {

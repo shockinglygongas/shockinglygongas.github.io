@@ -1346,12 +1346,13 @@ function buildBoxSpriteHTML(setId, highlights) {
 function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveClass = "", containerSelector = ".player-party", showItem = true, showMoves = true, showNature = true, showAbility = true }) {
     var sprite_name = getPreviewSpriteName(speciesName)
     var imageClass = interactiveClass ? ` ${interactiveClass}` : ""
-    var pok = `<div class="trainer-pok-container">
+    var pok = `<div class="trainer-pok-container"><div class="trainer-pok-art">
         <img class="trainer-pok${imageClass}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="./img/${sprite_style}/${sprite_name}.png" data-id="${dataId}">`
 
     if (showItem && setData['item']) {
         pok += evergreenItemImg(setData['item'])
     }
+    pok += `</div>`
 
     if (showMoves) {
         var moves = setData['moves'] || []
@@ -1450,6 +1451,31 @@ function refreshTagPartnerPreview() {
     wrapper.show()
 }
 
+// The party row shows the Pokémon open in the left panel first (display only; currentParty keeps its order).
+function selectedPartySetId() {
+    var setId = String($('#p1 input.set-selector').val() || '')
+    return /\(My Box\)$/.test(setId) ? setId : ''
+}
+
+function partyDisplayOrder() {
+    var order = currentParty.map(function(_, i) { return i })
+    var setId = selectedPartySetId()
+    var first = setId ? currentParty.indexOf(setId.replace(/ \(My Box\)$/, '')) : -1
+    if (first > 0) order.unshift(order.splice(first, 1)[0])
+    return order
+}
+
+function moveSelectedPartyPokFirst() {
+    var setId = selectedPartySetId()
+    if (!setId) return
+    var card = $('.player-party > .trainer-pok-container').filter(function() {
+        return $(this).find('.trainer-pok').attr('data-id') === setId
+    }).first()
+    if (card.length && card.index() > 0) card.parent().prepend(card)   // moved, not re-rendered: keeps the box highlights
+}
+
+$(document).on('change', '#p1 .set-selector', moveSelectedPartyPokFirst)
+
 function displayParty() {
     var destination = $('.player-party')
     $('.player-party').html("")
@@ -1466,7 +1492,7 @@ function displayParty() {
             $('#edge').css('display', 'inline-block')
         }
 
-        for (i in currentParty) {
+        for (const i of partyDisplayOrder()) {
 
             let pok = ""
             try {

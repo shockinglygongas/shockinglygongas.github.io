@@ -149,9 +149,17 @@ option { background: #1f1f1f; color: var(--eg-text); }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { margin-bottom: 4px; }
     /* Calculated stat (24, 7, 113…): a fixed-width, right-aligned slot so 1-3 digit values line up and the boost
        dropdowns after them start at the same spot, with a gap from the EV box. */
-    .poke-info .info-group.left-table .total {
+    .poke-info .info-group.left-table .total, .poke-info .info-group.right-table .total {
         display: inline-block; min-width: 3ch; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
     }
     /* Speed's total also has .totalMod, which main.css gives margin-left: 4px; drop it so Speed lines up with the rest. */
-    .poke-info .info-group.left-table .total.totalMod { margin-left: 0; }
+    .poke-info .info-group.left-table .total.totalMod, .poke-info .info-group.right-table .total.totalMod { margin-left: 0; }
+}
+
+/* Same stat-total alignment below 901px (the compact mobile dual-panel layout keeps its own sizing). */
+@media (max-width: 900px) {
+    .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.left-table .total , .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.right-table .total {
+        display: inline-block; min-width: 3ch; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.left-table .total.totalMod, .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.right-table .total.totalMod { margin-left: 0; }
 }
