@@ -20,11 +20,15 @@
 		return el;
 	}
 
-	function idsAt(x, y) {
+	function cellIds(x, y) {
 		const m = currentMap();
 		if (x < 0 || y < 0 || x >= m.w || y >= m.h) return [];
 		return [m.grid[y][x], m.dungeon[y][x]].filter((id, i, a) => id && a.indexOf(id) === i);
 	}
+	function idsAt(x, y) {
+		return cellIds(x, y).flatMap((id) => (state.data.locations[id].children || []).length ? state.data.locations[id].children : [id]);
+	}
+	const cellOwner = (id) => (state.data.locations[id] && state.data.locations[id].parent) || id;
 
 	function pickScale(el) {
 		const avail = (el.clientWidth || 1100) - 400;
@@ -83,6 +87,7 @@
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 		const hoverIds = state.hover ? idsAt(state.hover.x, state.hover.y) : [];
 		const shade = (ids, fill, stroke) => {
+			ids = ids.map(cellOwner);
 			if (!ids.length) return;
 			ctx.fillStyle = fill;
 			ctx.strokeStyle = stroke;
@@ -97,13 +102,13 @@
 			}
 		};
 		if (state.selected) shade([state.selected], 'rgba(179, 140, 255, 0.45)', 'rgba(110, 60, 220, 0.9)');
-		shade(hoverIds.filter((id) => id !== state.selected), 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.85)');
+		shade(hoverIds.filter((id) => cellOwner(id) !== cellOwner(state.selected)), 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.85)');
 	}
 
 	function showTip(cell, px, py) {
 		const tip = root().querySelector('.egmap-tip');
 		if (!tip) return;
-		const ids = cell ? idsAt(cell.x, cell.y) : [];
+		const ids = cell ? cellIds(cell.x, cell.y) : [];
 		if (!ids.length) { tip.hidden = true; return; }
 		tip.textContent = ids.map((id) => state.data.locations[id].name).join(' · ');
 		tip.hidden = false;
@@ -188,7 +193,8 @@
 			if (loc) {
 				state.mapId = loc.map;
 				state.selected = locationId;
-				state.choices = [locationId];
+				const parent = loc.parent && state.data.locations[loc.parent];
+				state.choices = parent ? parent.children : [locationId];
 				state.areaIdx = 0;
 			}
 			if (typeof window.setMainPageView === 'function') window.setMainPageView('map');
