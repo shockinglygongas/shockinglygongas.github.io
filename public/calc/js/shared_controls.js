@@ -1642,6 +1642,16 @@ function getCalcEvolutionLine(speciesName) {
 	return getUniqueSpeciesList(getEvolutionChain(speciesName));
 }
 
+// Evergreen: only Gen 3 form changes. Regional forms are separate species there (Raichu-Alola replaces Raichu), so a
+// forme is offered only if it is an Evergreen species or one of these Gen 3 forms; no Megas, Totems, costumes etc.
+var GEN3_FORMES = ["Castform-Sunny", "Castform-Rainy", "Castform-Snowy", "Deoxys-Attack", "Deoxys-Defense", "Deoxys-Speed"];
+function isEvergreenForme(name) {
+	if (GEN3_FORMES.indexOf(name) !== -1) return true;
+	if (typeof poksData === "undefined" || !poksData) return true;
+	var id = cleanString(name);
+	return Object.keys(poksData).some(function (pok) { return cleanString(pok) === id; });
+}
+
 function getPokemonAltFormes(pokemon, baseFormeName) {
 	var formes = [];
 	if (baseFormeName && pokedex[baseFormeName]) {
@@ -1650,12 +1660,12 @@ function getPokemonAltFormes(pokemon, baseFormeName) {
 	if (pokemon && Array.isArray(pokemon.otherFormes)) {
 		formes = formes.concat(pokemon.otherFormes);
 	}
-	return getUniqueSpeciesList(formes);
+	return getUniqueSpeciesList(formes).filter(isEvergreenForme);
 }
 
 function getLeftPanelFormeGroups(pokemonName, pokemon, baseFormeName) {
 	var altFormes = getPokemonAltFormes(pokemon, baseFormeName);
-	var evoLine = getCalcEvolutionLine(pokemonName);
+	var evoLine = getCalcEvolutionLine(pokemonName).filter(isEvergreenForme);
 	var evoOnly = [];
 
 	for (var i = 0; i < evoLine.length; i++) {
@@ -3027,10 +3037,12 @@ function showFormes(formeObj, pokemonName, pokemon, baseFormeName, pokeObj) {
 	var formeSelect = formeObj.children("select");
 	if (isLeftPlayerPoke(pokeObj)) {
 		var groups = getLeftPanelFormeGroups(pokemonName, pokemon, baseFormeName);
+		if (groups.altFormes.length <= 1 && groups.fullEvoLine.length <= 1) { formeObj.hide(); return; }
 		renderGroupedFormeOptions(formeSelect, groups, pokemonName);
 		formeObj.children("label").text(groups.fullEvoLine.length > 1 ? "Form/Evo" : "Form");
 	} else {
 		var formes = getPokemonAltFormes(pokemon, baseFormeName);
+		if (formes.length <= 1) { formeObj.hide(); return; }
 		var defaultForme = formes.indexOf(pokemonName);
 		if (defaultForme < 0) defaultForme = 0;
 
