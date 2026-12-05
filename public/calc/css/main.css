@@ -500,7 +500,7 @@ input[type="file"] {
 
 
 .right-table {
-    height: 205px;
+    min-height: 205px;   /* was a fixed height; the Evergreen row spacing makes the table taller than that */
 }
 
 .title-text {
@@ -4376,7 +4376,7 @@ body.hide-party-data .player-party .bp-info {
     color: #102016;
 }
 
-.info-group.left-table, .info-group-right-table {
+.info-group.left-table, .info-group.right-table {
     margin-bottom: 0px;
 }
 
@@ -7334,8 +7334,6 @@ table.field {
     display: none !important;
 }
 
-/* Evergreen: Gen 3 ROM sprites are 64x64; show them at exactly 2x (same footprint as the old 96px + 20px padding box). */
-.poke-sprite[src*="evergreen_sprites"] { height: 128px; padding: 4px; image-rendering: pixelated; }
 
 /* Evergreen: show the game logo in place of the header title text. The text stays in #rom-title for screen readers
    (scripts in js/initialize.js keep writing it), but is hidden visually. */
@@ -7373,37 +7371,3 @@ body .header-settings.app-header-shell #rom-title {
     .shortcut-list { grid-template-columns: 1fr; gap: 2px; }
     .shortcut-list dd { margin-bottom: 6px; }
 }
-
-/* Evergreen bag icons are 24x24 pixel art: show them at native size, sharp. */
-.trainer-pok-item[src*="evergreen_items"] { width: 24px; height: 24px; image-rendering: pixelated; }
-
-/* Evergreen team/box icons are 32x32 squares; the slots are sized for the old 40x30 box sprites, so keep them square. */
-.trainer-pok[src*="evergreen_sprites"] { object-fit: contain; }
-
-/* Pokémon icon + held item. The wrapper lays the icon out like the card did, and the item sits over the icon's
-   bottom-left corner (bottom offset = the icon's bottom margin in each layout). */
-.trainer-pok-art {
-    position: relative;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-.trainer-pok-container .trainer-pok-art > .trainer-pok-item { top: auto; bottom: 10px; }
-.b2b-trainer-preview .inactive-team .trainer-pok-art > .trainer-pok-item { bottom: 4px; }
-.ai-show .trainer-pok-art { align-self: flex-start; }
-.ai-show .trainer-pok-container .trainer-pok-art > .trainer-pok-item { bottom: 0; }
-
-/* Badge boost labels carry the gym leader's name. */
-label[for="AtkL"], label[for="SpeL"], label[for="DefL"], label[for="SpecL"] { width: auto; min-width: 9em; padding: 0 0.6em; white-space: nowrap; }
-
-/* Held item over the big front/back sprite (placed by placePanelItemIcon in shared_controls.js). */
-.poke-sprite-item {
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    image-rendering: pixelated;
-    z-index: 13;
-    pointer-events: none;
-}
-.poke-sprite-item.item-inactive { opacity: 0.35; }

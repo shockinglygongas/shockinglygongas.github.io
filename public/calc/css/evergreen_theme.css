@@ -143,23 +143,98 @@ option { background: #1f1f1f; color: var(--eg-text); }
     .poke-info .info-group.top input.level { padding: 2px 6px; }
     /* Set dropdown ("Munna (My Box)"): a smaller name than the panel's 18px base; box height unchanged. */
     .player .select2-chosen, .opposing .select2-chosen { font-size: 15px; }
-    /* Stat table: more air between the info rows and the table, and between table rows. */
-    .poke-info .info-group.left-table { margin-top: 12px; }
-    .poke-info .info-group.left-table td, .poke-info .info-group.left-table th { padding-top: 2px; padding-bottom: 2px; }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { margin-bottom: 4px; }
-    /* Calculated stat (24, 7, 113…): a fixed-width, right-aligned slot so 1-3 digit values line up and the boost
-       dropdowns after them start at the same spot, with a gap from the EV box. */
-    .poke-info .info-group.left-table .total, .poke-info .info-group.right-table .total {
-        display: inline-block; min-width: 3ch; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
-    }
-    /* Speed's total also has .totalMod, which main.css gives margin-left: 4px; drop it so Speed lines up with the rest. */
-    .poke-info .info-group.left-table .total.totalMod, .poke-info .info-group.right-table .total.totalMod { margin-left: 0; }
 }
 
-/* Same stat-total alignment below 901px (the compact mobile dual-panel layout keeps its own sizing). */
-@media (max-width: 900px) {
-    .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.left-table .total , .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.right-table .total {
-        display: inline-block; min-width: 3ch; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
-    }
-    .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.left-table .total.totalMod, .panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group.right-table .total.totalMod { margin-left: 0; }
+/* ---------- Stat table (both panels; the compact mobile dual-panel layout keeps its own sizing) ---------- */
+/* More air between the info rows and the table, and between table rows. */
+.panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group:is(.left-table, .right-table) { margin-top: 12px; }
+.panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group:is(.left-table, .right-table) :is(td, th) {
+    padding-top: 2px; padding-bottom: 2px;
 }
+/* Calculated stat (24, 7, 113…): a fixed-width, right-aligned slot so 1-3 digit values line up and the boost
+   dropdowns after them start at the same spot. Speed's also has .totalMod (main.css margin-left: 4px), dropped here. */
+.panel-wrapper:not(.mobile-dual-panel-layout) .poke-info .info-group:is(.left-table, .right-table) .total {
+    display: inline-block; min-width: 3ch; margin-left: 0; padding: 0 8px 0 6px; text-align: right; font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------- Field panel: per-side table ----------
+   Two equal columns whatever the labels say. Each side's buttons fill their half: a button group (Reflect | LScreen,
+   0 1 2 3 Spikes) shares the width, with the number buttons kept narrow; single toggles span the whole half; rows that
+   span both columns (badge boosts) span the panel. Replaces the floated, fixed-em buttons from main.css. */
+.field-info table.field { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 8px 5px; }
+.field-info table.field td { padding: 0; vertical-align: middle; }
+.field-info table.field td > .left,
+.field-info table.field td > .right { float: none; display: flex; width: 100%; }
+.field-info table.field .btn {
+    flex: 1 1 0; width: auto; min-width: 0; margin: 0; box-sizing: border-box;
+    padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.field-info table.field .btn-xsmall { flex: 0 0 2.2em; padding: 4px 0; }
+/* joined groups: one shared border between neighbours */
+.field-info table.field .btn-mid,
+.field-info table.field .btn-right { margin-left: -1px; }
+/* Export row: normal buttons, not stretched */
+.field-info table.field tr.field-exports td > .left { justify-content: flex-start; gap: 6px; }
+.field-info table.field tr.field-exports td > .right { justify-content: flex-end; gap: 6px; }
+/* Badge boosts are the player's only (left side): one shared width that fits the longest label, not the full panel.
+   Their rows still span both columns so the long labels never squeeze the right column. */
+.field-info table.field td[colspan] > .left .btn { flex: 0 0 auto; width: min(21em, 100%); white-space: normal; overflow: visible; }
+
+/* ---------- Sprites, team rows and held items ---------- */
+/* TODO (CSS rehaul, later): the team card hover styling, the card box around the party icon + item, and the general
+   hover/selection look (outlines below) are functional but rough; restyle them together. */
+/* Big panel sprites: Gen 3 ROM sprites are 64x64; show them at exactly 2x (same footprint as the old 96px + 20px box). */
+.poke-sprite[src*="evergreen_sprites"] { height: 128px; padding: 4px; image-rendering: pixelated; }
+
+/* Evergreen bag icons are 24x24 pixel art: show them at native size, sharp. */
+.trainer-pok-item[src*="evergreen_items"] { width: 24px; height: 24px; image-rendering: pixelated; }
+
+/* Evergreen team/box icons are 32x32 squares; the slots are sized for the old 40x30 box sprites, so keep them square. */
+.trainer-pok[src*="evergreen_sprites"] { object-fit: contain; }
+
+/* Pokémon icon + held item. The wrapper lays the icon out like the card did, and the item sits over the icon's
+   bottom-left corner (bottom offset = the icon's bottom margin in each layout). */
+.trainer-pok-art {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.trainer-pok-container .trainer-pok-art > .trainer-pok-item { top: auto; bottom: 10px; }
+/* Cards keep a constant transparent border so nothing hovers or toggles its size (highlights: see "Hover / selection"). */
+.trainer-pok-container { border: 1px solid transparent; border-radius: 10px; }
+.b2b-trainer-preview .inactive-team .trainer-pok-art > .trainer-pok-item { bottom: 4px; }
+.ai-show .trainer-pok-art { align-self: flex-start; }
+.ai-show .trainer-pok-container .trainer-pok-art > .trainer-pok-item { bottom: 0; }
+
+/* Held item over the big front/back sprite (placed by placePanelItemIcon in shared_controls.js). */
+.poke-sprite-item {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+    z-index: 13;
+    pointer-events: none;
+}
+.poke-sprite-item.item-inactive { opacity: 0.35; }
+
+/* ---------- Box view (saved Pokémon grid) ---------- */
+/* main.css uses overflow: scroll, which draws both scrollbars even when nothing overflows; only scroll when needed. */
+.player-poks, .player-megas { overflow: auto; overflow-x: hidden; row-gap: 4px; }
+/* Evergreen icons are 32x32: show them at exactly 2x (64x64) so every pixel is the same size, centred in the card
+   (the old 84x65 slot gave a ~2.03x, slightly uneven scale). The matchup highlight colours still fill the icon box. */
+.player-poks .trainer-pok.left-side[src*="evergreen_sprites"],
+.player-megas .trainer-pok.left-side[src*="evergreen_sprites"] { width: 64px; height: 64px; margin: 0 10px 0; }
+
+/* ---------- Hover / selection highlights ----------
+   main.css highlights by changing the border (box/party icons go 1px -> 3px, the big sprites and some labels gain a
+   1px border), which shrinks or shifts the element. Highlights here are outlines, which don't take up space. */
+.left-side:hover, .left-side.active { border: 1px solid transparent; outline: 2px solid #1abc9c; outline-offset: -2px; }
+.poke-sprite:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
+.trainer-name:hover { border: 0; outline: 1px solid #1abc9c; outline-offset: -1px; }
+.alt-team:hover, .alt-team.curr { border: 0; outline: 1px solid #bb86fc; outline-offset: -1px; }
+.trainer-pok-container:hover { border-color: transparent; outline: 1px solid #1abc9c; outline-offset: -1px; }
+.player-party .trainer-pok-container:hover { border: 1px solid transparent; outline: 0; }   /* main.css sets border: none here */
