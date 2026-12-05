@@ -23,7 +23,7 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=3').then((r) => r.json()),
+				fetch('./data/evergreen_dex.json?v=4').then((r) => r.json()),
 				fetch('./data/evergreen_map.json?v=5').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
@@ -197,14 +197,14 @@
 	function foundAtHtml(name) {
 		const d = state.data;
 		const list = d.foundAt[name] || [];
-		if (!list.length) return '<h4>Where to find</h4><p class="egdex-muted">Not found in the wild.</p>';
+		if (!list.length) return '<h4>Location</h4><p class="egdex-muted">Not found in the wild.</p>';
 		const methodLabel = Object.fromEntries(METHODS);
 		const byLoc = new Map();
 		for (const e of list) {
 			if (!byLoc.has(e.id)) byLoc.set(e.id, []);
 			byLoc.get(e.id).push(e);
 		}
-		return `<h4>Where to find</h4><div class="egdex-found">${[...byLoc].map(([id, rows]) => `
+		return `<h4>Location</h4><div class="egdex-found">${[...byLoc].map(([id, rows]) => `
 			<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${rows[0].areaIdx}">
 				<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
 				<span class="egdex-found-how">${rows.map((e) => `${e.area ? esc(e.area) + ' · ' : ''}${methodLabel[e.method]} · Lv. ${e.min === e.max ? e.min : `${e.min}–${e.max}`} · ${e.rate}%`).join('<br>')}</span>
@@ -348,16 +348,18 @@
 			['Priority', fmtPri(m.priority), o.priority != null ? fmtPri(o.priority) : '', o.priority != null && o.priority !== m.priority],
 			['Effect', esc(m.effect || '—'), esc(o.effect || ''), o.effect !== undefined && o.effect !== m.effect]
 		];
-		const note = o.new ? '<p class="egdex-note">New move in Evergreen.</p>'
-			: o.name ? `<p class="egdex-note">Replaces <strong>${esc(o.name)}</strong>. The "Vanilla" column shows ${esc(o.name)}.</p>` : '';
+		// One column for a new move or one identical to vanilla; Evergreen vs Vanilla only when something changed.
+		const same = !o.new && moveStatus(m) !== 'changed' && !o.name;
+		const single = o.new || same;
+		const note = o.name ? `<p class="egdex-note">Replaces <strong>${esc(o.name)}</strong>. The "Vanilla" column shows ${esc(o.name)}.</p>` : '';
 		const learners = (d.learnedBy[name] || []);
 		return `
 			<div class="egdex-move-detail">
 				<h2>${esc(name)}</h2>
 				${note}
 				<table class="egdex-cmp">
-					<thead><tr><th></th><th>Evergreen</th>${o.new ? '' : '<th>Vanilla</th>'}</tr></thead>
-					<tbody>${rows.map(([k, now, was, changed]) => `<tr class="${changed ? 'changed' : ''}"><th>${k}</th><td>${now}</td>${o.new ? '' : `<td>${was}</td>`}</tr>`).join('')}</tbody>
+					${single ? '' : '<thead><tr><th></th><th>Evergreen</th><th>Vanilla</th></tr></thead>'}
+					<tbody>${rows.map(([k, now, was, changed]) => `<tr class="${changed && !single ? 'changed' : ''}"><th>${k}</th><td>${now}</td>${single ? '' : `<td>${was}</td>`}</tr>`).join('')}</tbody>
 				</table>
 				${learnedByHtml(learners)}
 			</div>`;
