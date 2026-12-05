@@ -34,7 +34,7 @@
 .egdex-main { min-height: 480px; }
 
 .egdex-tabs { display: flex; flex-shrink: 0; border: 1px solid var(--egdex-border); border-radius: 8px; overflow: hidden; }
-.egdex-side > .egdex-search, .egdex-side > .egdex-check { flex-shrink: 0; }
+.egdex-side > .egdex-search { flex-shrink: 0; }
 .egdex-tab {
     flex: 1; border: 0; background: transparent; color: var(--egdex-text); padding: 8px 10px; cursor: pointer; font: inherit; font-size: 14px;
 }
@@ -47,7 +47,6 @@
     background: rgba(0, 0, 0, 0.25); color: var(--egdex-text); font: inherit; font-size: 14px;
 }
 .egdex-search:focus { outline: 2px solid var(--egdex-accent-line); outline-offset: 0; }
-.egdex-check { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--egdex-muted); margin: 0; font-weight: normal; }
 
 .egdex-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; flex: 1; }
 .egdex-row {
@@ -61,19 +60,11 @@
 .egdex-row-types { display: flex; gap: 3px; flex: 0 0 auto; }
 .egdex-tag { font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--egdex-surface-2); color: var(--egdex-muted); margin-left: 4px; }
 
-.egdex-type, .egdex-cat {
+.egdex-type {
     display: inline-block; min-width: 58px; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1.4;
     text-transform: uppercase; text-align: center; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); box-sizing: border-box;
 }
 .egdex-row-types .egdex-type { min-width: 52px; font-size: 10px; }
-.egdex-type-normal { background: #9fa19f; } .egdex-type-fighting { background: #ff8000; } .egdex-type-flying { background: #81b9ef; }
-.egdex-type-poison { background: #9141cb; } .egdex-type-ground { background: #915121; } .egdex-type-rock { background: #afa981; }
-.egdex-type-bug { background: #91a119; } .egdex-type-ghost { background: #704170; } .egdex-type-steel { background: #60a1b8; }
-.egdex-type-fire { background: #e62829; } .egdex-type-water { background: #2980ef; } .egdex-type-grass { background: #3fa129; }
-.egdex-type-electric { background: #d8b100; } .egdex-type-psychic { background: #ef4179; } .egdex-type-ice { background: #3dcef3; }
-.egdex-type-dragon { background: #5060e1; } .egdex-type-dark { background: #624d4e; } .egdex-type-fairy { background: #ef70ef; }
-.egdex-cat { min-width: 46px; }
-.egdex-cat-physical { background: #c92112; } .egdex-cat-special { background: #4f5870; } .egdex-cat-status { background: #8c888c; }
 
 .egdex-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
 .egdex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -151,8 +142,6 @@
     .egdex-sprite { width: 88px; height: 88px; }
 }
 
-.egdex-type-unknown { background: #68a090; }
-
 /* ---------- Match HZLA's Dynamic Dex (Classic): Showdown-dex panels, tabs and rows ---------- */
 #evergreen-dex-root {
     --egdex-surface: #2f2f2f;
@@ -202,7 +191,7 @@
 .egdex-move-row, .egdex-learner, .egdex-evo { border-radius: 0; }
 .egdex-move-row { font-size: 10pt; min-height: 36px; }
 .egdex-cmp tbody th { color: var(--egdex-text); font-weight: bold; font-size: 9pt; }
-.egdex-type, .egdex-cat { border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.45); font-family: Verdana, sans-serif; font-size: 9px; }
+.egdex-type { border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.45); font-family: Verdana, sans-serif; font-size: 9px; }
 
 /* Type icons (32x14 ROM art): native size in lists, 2x in the species header. */
 .egdex-type-icon { width: 32px; height: 14px; image-rendering: pixelated; vertical-align: middle; }

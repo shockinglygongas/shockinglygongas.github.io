@@ -76,7 +76,6 @@ div {
     background-color: rgba(21, 0, 181, 0.25);
 }
 
-
 .dark-type {
     background-color: rgba(58, 38, 24, 0.25);
 }
@@ -84,11 +83,6 @@ div {
 .fairy-type {
     background-color: rgba(188, 109, 189, 0.25);
 }
-
-
-
-
-
 
 .container {
     padding: 20px;
@@ -260,7 +254,6 @@ a:visited {
     display: none;
 }
 
-
 #stats {
     position: absolute;
     top: 132px;
@@ -324,19 +317,6 @@ a:visited {
 #delete-enc:hover {
     background: rgba(255,85,85, 0.2);
     color: #f1f1f1;
-}
-
-.stat-row {
-    display: flex;
-    justify-content: space-between;
-    height: 40px;
-    line-height: 40px;
-    font-size: 16px;
-    padding: 0px 12px;
-    border-bottom: 1px solid #68686e;
-    width: 50%;
-    border-right: 1px solid #68686e;
-    box-sizing: border-box;
 }
 
 .frag-row {
@@ -404,16 +384,6 @@ a:visited {
     border-bottom: 1px solid #68686e;
 }
 
-.stat-header {
-    font-size: 18px;
-    text-align: left;
-    border-top: 1px solid #68686e;
-    border-bottom: 1px solid #68686e;
-    padding: 10px;
-    height: 60px;
-    line-height: 60px;
-}
-
 .status-alive, .status-dead { 
     background-color: #48bb78;
     color: white;
@@ -424,12 +394,6 @@ a:visited {
 
 .status-dead {
     background-color: #FF5555;
-}
-
-.pokemon-sprite {
-    width: 32px;
-    height: 32px;
-    image-rendering: pixelated;
 }
 
 .fragsheet-grid-sprite {
@@ -480,7 +444,6 @@ a:visited {
     text-align: left;
 }
 
-
 @media (min-width: 1921px) {
     .container {
         max-width: 1920px;
@@ -511,9 +474,6 @@ a:visited {
         height: 88px;
     }
 }
-
-  
-
 
 @media (max-width: 1630px) {
     #myGrid {
