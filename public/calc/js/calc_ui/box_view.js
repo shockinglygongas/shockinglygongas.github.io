@@ -318,12 +318,8 @@
         if (!itemName) {
             return "";
         }
-        const itemSlug = String(itemName)
-            .toLowerCase()
-            .replace(/\s+/g, "_")
-            .replace(/[’']/g, "")
-            .replace(/[.:]/g, "");
-        return `<img class="box-card-item" src="./img/items/${escapeHtml(itemSlug)}.png" alt="${escapeHtml(itemName)}" onerror="this.style.display='none'">`;
+        const itemSlug = String(itemName).toLowerCase().replace(/[^a-z0-9]/g, "");
+        return `<img class="box-card-item" src="./img/evergreen_items/${escapeHtml(itemSlug)}.png" alt="${escapeHtml(itemName)}" onerror="this.style.display='none'">`;
     }
 
     function getAbilityDisplayText(setData) {
@@ -630,7 +626,6 @@
                 speciesName,
                 speciesSets,
                 setData,
-                spriteSlug: normalizeSlug(speciesName),
                 displayName: getDisplayName(speciesName, setData),
                 genderMarkup: getGenderMarkup(setData),
                 level: setData.level != null ? setData.level : "--",
@@ -787,7 +782,7 @@
                 <div class="box-card-top">
                     <div class="box-card-side">
                         <div class="box-card-sprite-wrap" data-dex-species="${escapeHtml(entry.speciesName)}">
-                            <img class="box-card-sprite" src="./img/newhd/${escapeHtml(entry.spriteSlug)}.png" alt="${escapeHtml(entry.speciesName)}" onerror="this.src='./img/default.png'">
+                            <img class="box-card-sprite" src="${escapeHtml(evergreenSpriteSrc("front", entry.speciesName))}" alt="${escapeHtml(entry.speciesName)}" onerror="this.src='./img/default.png'">
                             ${getItemSpriteMarkup(entry.setData.item)}
                             ${typeIcons ? `<div class="box-card-sprite-types">${typeIcons}</div>` : ""}
                         </div>
@@ -820,18 +815,8 @@
         `;
     }
 
-    // The front sprite's file name, as the battle log builds it (img/front mixes "mrmime" and "nidoran-f").
     function getFrontSpritePath(speciesName) {
-        const slug = String(speciesName ?? "")
-            .toLowerCase()
-            .replace(/♀/g, "-f")
-            .replace(/♂/g, "-m")
-            .replace(/[’'.:]/g, "")
-            .replace(/[\s_]+/g, "")
-            .replace(/[^a-z0-9-]/g, "")
-            .replace(/-+/g, "-")
-            .replace(/^-|-$/g, "");
-        return `./img/front/${slug}.gif`;
+        return evergreenSpriteSrc("front", speciesName);
     }
 
     function getGen5NatureClass(setData, statKey) {
@@ -912,7 +897,7 @@
             <article class="g5-box-card" data-species="${escapeHtml(entry.speciesName)}">
                 <div class="g5-box-top">
                     <button type="button" class="g5-box-win g5-anim-host" data-dex-species="${escapeHtml(entry.speciesName)}" aria-label="Open ${escapeHtml(entry.speciesName)} in the Dex">
-                        <canvas class="g5-still" width="1" height="1" data-gif="${escapeHtml(getFrontSpritePath(entry.speciesName))}" data-fallback="./img/newhd/${escapeHtml(entry.spriteSlug)}.png" data-max="140x120"></canvas>
+                        <canvas class="g5-still" width="1" height="1" data-gif="${escapeHtml(getFrontSpritePath(entry.speciesName))}" data-fallback="${escapeHtml(evergreenBaseSpriteSrc("front", entry.speciesName))}" data-max="140x120"></canvas>
                         <img class="g5-anim" alt="">
                         ${itemName ? getItemSpriteMarkup(itemName).replace('class="box-card-item"', `class="g5-box-item" title="${escapeHtml(itemName)}"`) : ""}
                     </button>

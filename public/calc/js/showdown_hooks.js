@@ -961,37 +961,17 @@ $(document).ready(function() {
 
    $(document).on('click', '#weather-bar label', function() {
         var weather = $(this).text()
-        // Evergreen's ROM sprites have no weather forms, so swap forms on the calc's older sprite (kept in data-fallback).
-        var sprite = $('#p2 .poke-sprite').attr('data-fallback') || $('#p2 .poke-sprite').attr('src')
-
         lastClickedWeather = weather
 
-        var cast_regx = /castform-?[a-z]*/i
-        var cherr_regx = /cherrim-?[a-z]*/i
-
-        if ($('.opposing .forme:visible').length < 1) {
+        if ($('.opposing .forme:visible').length < 1 || !$('.forme').last().val().includes("Castform")) {
             return
         }
-   
-        if (weather == "Rain" && $('.forme').last().val().includes("Castform")) {
-            $('.forme').last().val("Castform-Rainy").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cast_regx, "castform-rainy"))
-        } else if (weather == "Sun" && $('.forme').last().val().includes("Castform")) {
-            $('.forme').last().val("Castform-Sunny").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cast_regx, "castform-sunny"))
-        } else if (weather == "Hail" && $('.forme').last().val().includes("Castform")) {
-            $('.forme').last().val("Castform-Snowy").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cast_regx, "castform-snowy"))
-        } else if (weather == "Sun" && $('.forme').last().val().includes("Cherrim")){
-            $('.forme').last().val("Cherrim-Sunshine").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cherr_regx, "cherrim-sunshine"))
-        } else if (weather == "None"  && $('.forme').last().val().includes("Cherrim")) {
-            $('.forme').last().val("Cherrim").change()
-            $('#p2 .poke-sprite').attr('src', sprite.replace(cherr_regx, "cherrim"))
-        } else if (weather == "None"  && $('.forme').last().val().includes("Castform")) {
-            $('.forme').last().val("Castform").change()
-            $('#p2 .poke-sprite').attr('src', evergreenSpriteSrc('front', 'Castform'))
-        }     
+        // Castform's weather forms come from the ROM (img/evergreen_sprites/front/castform{sunny,rainy,snowy}.png).
+        var forme = {Rain: "Castform-Rainy", Sun: "Castform-Sunny", Hail: "Castform-Snowy", None: "Castform"}[weather]
+        if (forme) {
+            $('.forme').last().val(forme).change()
+            $('#p2 .poke-sprite').attr('src', evergreenSpriteSrc('front', forme))
+        }
     })
 
     $(document).on('click', '.trainer-pok.left-side', function() {

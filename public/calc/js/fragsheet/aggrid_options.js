@@ -127,8 +127,7 @@ const gen5PokemonCellRenderer = (params) => {
         return '';
     }
     const nickname = getDisplayNickname(params.data.nickname, species);
-    const slug = species.toLowerCase().replace(/[ :]/g, '-').replace(/[.’]/g, '').replace(/-totem$/g, '');
-    return `<span class="g5-sheet-mon"><img src="./img/pokesprite/${slug}.png" alt=""><span><b>${escapeFragHistoryHtml(nickname || species)}</b>${nickname ? `<small>${escapeFragHistoryHtml(species)}</small>` : ''}</span></span>`;
+    return `<span class="g5-sheet-mon"><img src="${evergreenSpriteSrc('icons', species)}" alt=""><span><b>${escapeFragHistoryHtml(nickname || species)}</b>${nickname ? `<small>${escapeFragHistoryHtml(species)}</small>` : ''}</span></span>`;
 };
 
 function applyGen5FragsheetColumns() {
@@ -251,7 +250,7 @@ function setColumnDefs() {
             width: 80,
             cellRenderer: (params) => {
               if (params.data.species) {
-                return `<span class="fragsheet-grid-sprite"><img src="./img/pokesprite/${params.data.species.toLowerCase().replace(/[ :]/g, '-').replace(/[.’]/g, '').replace(/-totem$/g, '')}.png" alt="" /></span>`;
+                return `<span class="fragsheet-grid-sprite"><img src="${evergreenSpriteSrc('icons', params.data.species)}" alt="" /></span>`;
               }
               return '';
             },
@@ -486,7 +485,7 @@ function displayFragHistory(rowData) {
             let wasMegaEvolved = isMegaFragSourceForDisplay(sourceSpeciesName, rowData.species)
 
             let pokName = extractPokemonName(frag)
-            let spritePath = `./img/pokesprite/${pokName.toLowerCase().replace(/[ :'.-]+/g, '-').replace(/-totem$/g, '').replace(/^-|-glitched$|-$/g, '')}.png`
+            let spritePath = evergreenSpriteSrc('icons', pokName)
             let fragMonHtml = `<img src="${spritePath}" alt="${pokName}">`
 
             if (!hasRenderedSplitHeader) {
@@ -800,45 +799,6 @@ function isMegaFragSourceForDisplay(sourceSpeciesName, displayedSpeciesName) {
     return Boolean(sourceBaseSpecies && sourceBaseSpecies === displayedSpeciesName)
 }
 
-function slugifyFragHistorySplitLabel(label) {
-    return String(label || "")
-        .toLowerCase()
-        .replace(/&/g, "and")
-        .replace(/[^a-z0-9]+/g, "")
-        .trim()
-}
-
-function getFragHistorySplitHeaderSpriteCandidates(label) {
-    const rawLabel = String(label || "").trim()
-    if (!rawLabel) {
-        return []
-    }
-
-    const candidates = []
-    const seen = {}
-
-    function pushCandidate(value) {
-        const slug = slugifyFragHistorySplitLabel(value)
-        if (!slug || seen[slug]) {
-            return
-        }
-        seen[slug] = true
-        candidates.push(`./img/trainer_sprites/${slug}.png`)
-    }
-
-    pushCandidate(rawLabel)
-
-    if (rawLabel.includes("/")) {
-        pushCandidate(rawLabel.split("/")[0])
-    }
-
-    if (rawLabel.includes("&")) {
-        pushCandidate(rawLabel.split("&")[0])
-    }
-
-    return candidates
-}
-
 function renderFragHistorySplitSectionHeader(label, koCount) {
     if (isGen5FragsheetUi() && typeof window.g5SplitTitle === "function") {
         const kos = Number(koCount) || 0
@@ -846,54 +806,8 @@ function renderFragHistorySplitSectionHeader(label, koCount) {
     }
     const splitLabel = String(label || "").trim()
     const title = splitLabel ? `${splitLabel} Split` : "Split"
-    const lowerLabel = splitLabel.toLowerCase()
-    let spriteHtml = ""
-
-    if (lowerLabel.includes("tate") && lowerLabel.includes("liza")) {
-        spriteHtml = `
-            <div class="battle-log-split-section-img-pair">
-                <div class="battle-log-split-section-img-wrap">
-                    <img
-                        class="battle-log-split-section-img"
-                        src="./img/trainer_sprites/tate.png"
-                        alt=""
-                        data-fallback-sources=""
-                        onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                    >
-                </div>
-                <div class="battle-log-split-section-img-wrap">
-                    <img
-                        class="battle-log-split-section-img"
-                        src="./img/trainer_sprites/liza.png"
-                        alt=""
-                        data-fallback-sources=""
-                        onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                    >
-                </div>
-            </div>
-        `
-    } else {
-        const spriteCandidates = getFragHistorySplitHeaderSpriteCandidates(splitLabel)
-        const primarySprite = spriteCandidates[0] || ""
-        const fallbackSprites = spriteCandidates.slice(1).join("|")
-        spriteHtml = primarySprite
-            ? `
-                <div class="battle-log-split-section-img-wrap">
-                    <img
-                        class="battle-log-split-section-img"
-                        src="${escapeFragHistoryHtml(primarySprite)}"
-                        alt=""
-                        data-fallback-sources="${escapeFragHistoryHtml(fallbackSprites)}"
-                        onerror="window.handleBattleLogSplitHeaderImageError(this)"
-                    >
-                </div>
-            `
-            : ""
-    }
-
     return `
         <div class="battle-log-split-section-header">
-            ${spriteHtml}
             <div class="battle-log-split-section-title">${escapeFragHistoryHtml(title)}</div>
         </div>
     `

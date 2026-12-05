@@ -9,7 +9,6 @@
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-	const spriteName = (name) => (typeof getLeftPokeSpriteName === 'function' ? getLeftPokeSpriteName(name) : String(name).toLowerCase().replace(/[ .’]/g, ''));
 	// Type icons from Evergreen's ROM art (img/evergreen_types/<type>.png; "???" uses unknown.png).
 	const TYPE_ICONS = new Set(['bug', 'dark', 'dragon', 'electric', 'fighting', 'fire', 'flying', 'ghost', 'grass', 'ground', 'ice', 'normal',
 		'poison', 'psychic', 'rock', 'steel', 'water']);
@@ -81,14 +80,13 @@
 	}
 
 	// Gen 3 sprites and menu icons extracted from Evergreen's ROM (img/evergreen_sprites/{front,icons}/<norm name>.png).
-	// Species without one fall back to the calc's other sprite sets.
+	// Every species in the dex has an Evergreen ROM sprite (img/evergreen_sprites).
 	function spriteImg(name, cls) {
-		const s = spriteName(name);
-		return `<img class="${cls}" alt="" loading="lazy" src="./img/evergreen_sprites/front/${norm(name)}.png" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./img/newhd/${s}.png'}else{this.onerror=null;this.src='./img/pokesprite/${s}.png'}">`;
+		return `<img class="${cls}" alt="" loading="lazy" src="./img/evergreen_sprites/front/${norm(name)}.png">`;
 	}
 
 	function iconImg(name, cls) {
-		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="./img/evergreen_sprites/icons/${norm(name)}.png" onerror="this.onerror=null;this.src='./img/pokesprite/${spriteName(name)}.png'">`;
+		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="./img/evergreen_sprites/icons/${norm(name)}.png">`;
 	}
 
 	// ---------- rendering ----------
