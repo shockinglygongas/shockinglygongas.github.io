@@ -18,7 +18,7 @@
         })();
     </script>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?eg23" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg29" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
     <link type="text/css" rel="stylesheet" href="./css/frags.css?eg4" />
     <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg3" />
@@ -60,7 +60,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg13" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg4" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg37" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg40" />
 
 
 </head>
@@ -77,8 +77,6 @@
 
 <!-- <div id="encounter-container">
     <h1 id="enc-header">Burned Tower</h1>
-
-
 
 
     
@@ -602,23 +600,6 @@
         <button type="button" class="mobile-calc-side-tab" data-mobile-calc-side="p2" role="tab" aria-controls="p2" aria-selected="false">AI</button>
     </div>
     <div aria-label="Pok&eacute;mon 1" class="panel third mobile-side-panel mobile-side-panel-p1" role="region">
-        <div id="player-tags">
-            <div id="tags-left">
-              <div id="learnset-show">Dex</div>
-              <div id="dex-show">Dex</div>
-              <div id="save-pok">Save</div>
-              <div id="add-party-pok">+ Party</div>
-              <div id="box-remove">Remove</div>
-            </div>
-
-            <div id="tags-right">
-              <div id="met-loc">Met:</div>
-              <div id="frag-count">Frags:</div>
-            </div>
-
-            
-
-        </div>
         <div id="learnset-container">
             <!-- <img src="./img/close.svg" class="close-modal"> -->
             <h2>Evo</h2>   
@@ -639,7 +620,23 @@
             <img class="poke-sprite-weather" src="https://media2.giphy.com/media/Wmp1EOzVybWd13s5DB/200w.gif?cid=6c09b952rai5r3vmm3x48g9vu0yk62venn3mmwf8t1aqy9tx&ep=v1_gifs_search&rid=200w.gif&ct=s">
             <legend align="center">Pok&eacute;mon 1</legend>
             <div class="player-panel-content">
-            <input type="text" class="set-selector calc-trigger player" />
+            <div class="set-row">
+                <input type="text" class="set-selector calc-trigger player" />
+                <div id="player-tags">
+                    <div id="tags-left">
+                      <div id="learnset-show">Dex</div>
+                      <div id="dex-show">Dex</div>
+                      <div id="save-pok">Save</div>
+                      <div id="add-party-pok">+ Party</div>
+                      <div id="box-remove">Remove</div>
+                    </div>
+
+                    <div id="tags-right">
+                      <div id="met-loc">Met:</div>
+                      <div id="frag-count">Frags:</div>
+                    </div>
+                </div>
+            </div>
             
             <div class="info-group top">
                 <div>
@@ -1021,27 +1018,6 @@
             <div hidden id="zMoveInstruction">Make this attack a Z-move?</div>
 
 
-
-            <div class="trainer-poks ">
-
-                <div class="trainer-pok-list player-party">
-
-                </div>
-                <div id="clear-party">Clear</div>
-            </div>
-            <div class="tag-partner-preview-wrapper">
-                <div class="trainer-preview-separator tag-partner-header">
-                    <span class="tag-partner-label">Tag Partner</span>
-                    <span class="tag-partner-actions">
-                        <button type="button" class="tag-partner-change">Change</button>
-                        <button type="button" class="tag-partner-clear">Clear</button>
-                    </span>
-                </div>
-                <div class="trainer-pok-list tag-partner-preview"></div>
-            </div>
-
-
-
              <div class="move1">
 
                 <select class="move-selector calc-trigger small-select"></select>
@@ -1201,6 +1177,23 @@
             </div>
 
 
+            <div class="trainer-poks ">
+
+                <div class="trainer-pok-list player-party">
+
+                </div>
+                <div id="clear-party">Clear</div>
+            </div>
+            <div class="tag-partner-preview-wrapper">
+                <div class="trainer-preview-separator tag-partner-header">
+                    <span class="tag-partner-label">Tag Partner</span>
+                    <span class="tag-partner-actions">
+                        <button type="button" class="tag-partner-change">Change</button>
+                        <button type="button" class="tag-partner-clear">Clear</button>
+                    </span>
+                </div>
+                <div class="trainer-pok-list tag-partner-preview"></div>
+            </div>
 
             <div id="search-row">
               <input type="text" id="search-box" placeholder="Search name, learnset, ability, etc."></input>
@@ -1759,7 +1752,6 @@
                 <span class="importedSetsOptions" style="width:auto;">
                     <button id="clearSets">Clear Imported Sets</button>
                     <a id="fragsheet-link" href="" target="_blank"><button id="fragsheet-howto">View Fragsheet</button></a>
-
 
 
                 </span>
@@ -2548,7 +2540,6 @@
     <script type="text/javascript" src="./js/showdown_hooks.js?eg7"></script>
 
 
-
     <!-- Uncomment to create orders file -->
     <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?eg2"></script> -->
 
@@ -2594,14 +2585,13 @@
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
     <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?eg15"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg16"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?eg3"></script>
     <script type="text/javascript" src="./js/moveset_import.js?eg5"></script>
     <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>
     <script type="text/javascript" src="./js/analytics/index.js?eg2"></script>
 
 </div>
-
 
 
 <div id="footer">
@@ -2632,9 +2622,6 @@
   
 
 </script>
-
-
-
 
 
 </body>

@@ -5188,7 +5188,7 @@ table.field {
 
     .info-group.info-selectors select, .info-group.info-selectors label {
         height: 40px;
-        font-size: 18px;
+        font-size: 15px;
         line-height: 40px;
     }
 
@@ -5530,16 +5530,16 @@ table.field {
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table table,
     .panel-wrapper.mobile-dual-panel-layout .info-group.right-table table {
-        width: 180px;
-        table-layout: fixed;
+        width: auto;
+        table-layout: auto;
         border-collapse: separate;
-        border-spacing: 0 1px;
+        border-spacing: 2px 2px;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table th,
     .panel-wrapper.mobile-dual-panel-layout .info-group.right-table th {
-        width: 28px;
-        padding: 0;
+        width: 30px;
+        padding: 0 2px 0 0;
         font-size: 11px;
         line-height: 16px;
         white-space: nowrap;
@@ -5589,14 +5589,14 @@ table.field {
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table td,
     .panel-wrapper.mobile-dual-panel-layout .info-group.right-table td {
-        padding: 0 1px;
+        padding: 0;
         vertical-align: middle;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table input,
     .panel-wrapper.mobile-dual-panel-layout .info-group.right-table input {
         box-sizing: border-box;
-        width: 38px;
+        width: 36px;
         height: 26px;
         margin: 0;
         padding: 0 3px;
@@ -5608,9 +5608,13 @@ table.field {
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table .total,
     .panel-wrapper.mobile-dual-panel-layout .info-group.right-table .total {
         display: inline-block;
-        min-width: 26px;
-        font-size: 12px;
+        min-width: 3ch;
+        margin-left: 0;
+        padding: 0 4px 0 2px;
+        font-size: 13px;
         line-height: 20px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.left-table .boost,
@@ -5618,7 +5622,7 @@ table.field {
         width: 32px;
         height: 22px;
         margin-left: 2px;
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .info-group.info-selectors {
@@ -5716,7 +5720,7 @@ table.field {
     .panel-wrapper.mobile-dual-panel-layout .move3,
     .panel-wrapper.mobile-dual-panel-layout .move4 {
         display: grid;
-        grid-template-columns: minmax(84px, 1fr) 34px minmax(58px, 72px);
+        grid-template-columns: minmax(84px, 1fr) 40px minmax(58px, 72px);
         gap: 4px;
         align-items: center;
         margin: 5px 0;
@@ -5749,13 +5753,18 @@ table.field {
         height: 28px;
         margin: 0;
         padding: 0 4px;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 26px;
+    }
+
+    .panel-wrapper.mobile-dual-panel-layout .poke-info input.move-bp {
+        padding: 0 3px;
+        text-align: center;
     }
 
     .panel-wrapper.mobile-dual-panel-layout .move-selector .select2-choice > .select2-chosen {
         padding-left: 6px;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 26px;
     }
 

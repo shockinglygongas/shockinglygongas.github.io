@@ -94,12 +94,18 @@ select:not([multiple]) {
     background-color: var(--eg-field);
     color: var(--eg-text);
 }
-.select2-container.move-selector .select2-choice > .select2-chosen { border: 0; }
-.select2-container.move-selector { border-color: var(--eg-control-line); border-radius: 4px; background-color: var(--eg-field); }
+/* Move boxes: HZLA put the border on the outer container, fixed at 24px tall while the box inside is taller, so the
+   inner background covered the bottom edge. The border goes on the inner box instead (like the set picker). */
+.select2-container.move-selector { border: 0; height: auto; background: none; }
+.small-select.select2-container .select2-choice {
+    box-sizing: border-box; margin: 0;
+    border: 1px solid var(--eg-control-line); border-radius: 4px; background: var(--eg-field);
+}
+.select2-container.move-selector .select2-choice > .select2-chosen { border: 0; background: none; }
 .select2-container-active .select2-choice > .select2-chosen,
 .select2-dropdown-open .select2-choice > .select2-chosen,
-.select2-container-active.move-selector,
-.select2-dropdown-open.move-selector { border-color: var(--eg-accent); }
+.select2-container-active.move-selector .select2-choice,
+.select2-dropdown-open.move-selector .select2-choice { border-color: var(--eg-accent); }
 .select2-container .select2-choice .select2-arrow,
 .select2-dropdown-open .select2-choice .select2-arrow { background: none; border: 0; }
 .select2-container .select2-choice .select2-arrow b {
@@ -130,15 +136,17 @@ select:not([multiple]) {
 /* ---------- One control spec: text, padding, height ----------
    14px text everywhere; 8px side padding (4px in the narrow stat-table number boxes; dropdowns keep 22px on the right
    for the chevron). Desktop rows are 26px tall, the Pokémon set picker 34px; mobile keeps its own touch heights. */
-.poke-info input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden),
-.poke-info select, .field-info select, .field-info input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden),
-#search-row input, #search-row select, .poke-import .import-name-text {
+/* :where() keeps this at default strength (one class): any rule aimed at a particular box (stat table, level, the
+   mobile layouts) overrides it instead of fighting it. */
+.poke-info :where(input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden), select),
+.field-info :where(select, input:not([type="checkbox"]):not([type="radio"]):not(.visually-hidden)),
+#search-row :where(input, select), .poke-import :where(.import-name-text) {
     box-sizing: border-box;
     font-size: 14px;
     font-family: inherit;
     padding: 0 8px;
 }
-.poke-info select:not([multiple]), .field-info select:not([multiple]), #search-row select { padding: 0 22px 0 8px; }
+.poke-info :where(select:not([multiple])), .field-info :where(select:not([multiple])), #search-row :where(select) { padding: 0 22px 0 8px; }
 .poke-info .info-group table input:not([type="checkbox"]),
 .poke-info input.move-bp, .poke-info input.move-info, .poke-info input.current-hp, .poke-info input.percent-hp { padding: 0 4px; text-align: center; }
 /* Number boxes: no spinner arrows (typing and arrow keys still work), and widths sized to their digits. */
@@ -157,6 +165,43 @@ select:not([multiple]) {
 .select2-container .select2-choice > .select2-chosen { box-sizing: border-box; padding: 0 22px 0 8px; font-size: 14px; }
 .select2-results .select2-result-label { padding: 5px 8px; font-size: 14px; }
 .select2-search { padding: 6px 6px 2px; }
+
+/* Move dropdown lists: a full border whichever way they open, and no offset when opening upward (the -16px nudge in
+   main.css only makes sense for lists that open below). */
+.move-selector-drop.select2-drop { border: 1px solid var(--eg-accent-line); }
+.move-selector-drop.select2-drop.select2-drop-above { transform: none; margin-top: -2px; border-bottom: 1px solid var(--eg-accent-line); }
+.move-selector-drop .select2-results { margin: 4px 4px 6px 0; }
+
+/* ---------- Set row: the Pokémon set picker with Save / + Party / Remove to its right ---------- */
+.set-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.set-row > .select2-container.set-selector { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+#p1 .set-row #player-tags {
+    position: static; display: flex; flex: 0 0 auto; width: auto; top: auto; left: auto; right: auto;
+    margin: 0; gap: 6px; align-items: center; justify-content: flex-end;
+}
+/* The wrappers around the buttons: main.css's mobile "#player-tags div" rules size every div in the row like a button
+   (height, padding, overflow: hidden); undo that for the wrappers themselves. */
+#p1 .set-row #player-tags > :is(#tags-left, #tags-right) {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    height: auto; max-width: none; margin: 0; padding: 0; border: 0; background: none;
+    line-height: normal; font-size: inherit; overflow: visible;
+}
+#p1 .set-row #player-tags :is(#save-pok, #box-remove, #add-party-pok) {
+    box-sizing: border-box; height: 34px; line-height: 32px; margin: 0; padding: 0 12px; white-space: nowrap;
+}
+#clear-party { box-sizing: border-box; width: auto; height: 28px; line-height: 26px; padding: 0 12px; }
+@media (max-width: 960px) {
+    /* Phones: the buttons wrap onto their own line under the picker. */
+    .set-row { flex-wrap: wrap; row-gap: 6px; }
+    .set-row > .select2-container.set-selector { flex: 1 1 100%; }
+    #p1 .set-row #player-tags { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; }
+    #p1 .set-row #player-tags :is(#save-pok, #box-remove, #add-party-pok) { height: 32px; line-height: 30px; font-size: 13px; }
+    /* The buttons are in the flow now, so the room main.css reserved above the Type row for them goes. */
+    #p1 .info-group.top { margin-top: 8px; min-height: 0; }
+}
+
+/* ---------- Text size in the stat table and HP row: same as the controls ---------- */
+.poke-info .info-group:is(.left-table, .right-table) td, .poke-info .info-group.hp-cntrl { font-size: 14px; }
 
 /* Pokémon set picker: the border goes on the whole box (as in the mobile two-up layout), not on the inner text, so
    the box, its chevron and the open list share one edge. Its list sits directly under it (no -16px offset hack). */
@@ -233,7 +278,7 @@ select:not([multiple]) {
 
 /* ---------- Action buttons: one outlined purple style everywhere ---------- */
 #save-pok, #box-remove, #exportAllL, #exportL, #exportR, #read-save, #import, #import-right, #clearSets,
-#add-player-partner, #add-opposing-partner, #add-opposing-team {
+#add-player-partner, #add-opposing-partner, #add-opposing-team, #clear-party, #add-party-pok {
     border: 1px solid var(--eg-accent-line);
     border-radius: 6px;
     background: rgba(179, 140, 255, 0.07);
@@ -243,7 +288,8 @@ select:not([multiple]) {
     cursor: pointer;
 }
 #save-pok:hover, #box-remove:hover, #exportAllL:hover, #exportL:hover, #exportR:hover, #read-save:hover, #import:hover,
-#import-right:hover, #clearSets:hover, #add-player-partner:hover, #add-opposing-partner:hover, #add-opposing-team:hover {
+#import-right:hover, #clearSets:hover, #add-player-partner:hover, #add-opposing-partner:hover, #add-opposing-team:hover,
+#clear-party:hover, #add-party-pok:hover {
     background: var(--eg-accent-soft) !important;
     border-color: var(--eg-accent);
 }
@@ -256,15 +302,12 @@ select:not([multiple]) {
 
 /* ---------- Spacing in the Pokémon panels (desktop): give the controls room to breathe ---------- */
 /* Save / Remove: keep a comfortable size, with space between them and below them. */
-#save-pok, #box-remove { font-size: 12px; line-height: 20px; padding: 0 12px; margin-right: 8px; }
 
 @media (min-width: 961px) {
     .poke-info .info-group { padding-left: 20px; padding-right: 20px; }
     .poke-info .move1, .poke-info .move2, .poke-info .move3, .poke-info .move4 { padding-left: 20px; padding-right: 20px; }
     /* Info rows: a fixed-width label column so every control starts at the same x. Not flex: Form and Gender are
        revealed by script with an inline display style, so the layout must not depend on the row's display. */
-    /* Save / Remove are absolutely positioned above the Type row (main.css #player-tags); leave a little room under them. */
-    #p1 .info-group.top { margin-top: 26px; }
     .poke-info .info-group.top > div { margin-bottom: 8px; }
     .poke-info .info-group.top > div > label {
         display: inline-block; width: 72px; margin-right: 8px; vertical-align: middle;
@@ -408,8 +451,7 @@ select:not([multiple]) {
 
     /* One touch size for every action button (Read .sav, Import, Export, Save, Clear ...). */
     #save-pok, #box-remove, #exportAllL, #exportL, #exportR, #read-save, #import, #import-right, #clearSets,
-    #add-player-partner, #add-opposing-partner, #add-opposing-team {
-        display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-        height: 40px; padding: 0 16px; font-size: 14px; line-height: 1;
+    #add-player-partner, #add-opposing-partner, #add-opposing-team, #clear-party, #add-party-pok {
+        box-sizing: border-box; height: 40px; padding: 0 16px; font-size: 14px; line-height: 38px; text-align: center;
     }
 }
