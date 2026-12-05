@@ -104,19 +104,11 @@
             help: "Optional exact window.TITLE value for title-keyed mechanics."
         },
         {
-            name: "platinumReduxTypeChart",
-            label: "Redux Type Chart",
-            type: "checkbox",
-            help: "Use Platinum Redux type chart changes when TITLE matches Platinum Redux."
-        },
-        {
             name: "mechanics",
             label: "Mechanics",
             type: "select",
             options: [
-                { value: "vanilla", label: "vanilla" },
-                { value: "hge", label: "hge" },
-                { value: "tarnished-platinum", label: "Tarnished Platinum" }
+                { value: "vanilla", label: "vanilla" }
             ],
             help: "Advanced mechanics mode used by some save readers."
         },
@@ -167,18 +159,6 @@
             label: "Challenge Mode",
             type: "checkbox",
             help: "Enable challenge-mode adjustments where supported."
-        },
-        {
-            name: "customCascadeSwitchAI",
-            label: "Cascade Switch AI",
-            type: "checkbox",
-            help: "Use Cascade-specific switch preview BP adjustments."
-        },
-        {
-            name: "customCascadeSwitchAIG4",
-            label: "Cascade Switch AI G4",
-            type: "checkbox",
-            help: "Use the Cascade G4-hybrid switch preview ordering."
         },
         {
             name: "readIncludes",
@@ -444,12 +424,7 @@
                 throw new Error("No calc data payload was provided.");
             }
 
-            const resolver = globalThis.PokewebAbilitySync;
-            if (!resolver && parsed.pokewebBattleRules?.abilityTemplates) {
-                throw new Error("This calculator cannot resolve the ability catalog. Reopen Calc and sync again.");
-            }
-            const expanded = resolver?.expand(parsed) ?? parsed;
-            const scriptText = uploadedScript && expanded === parsed ? uploadedScript : buildBackupDataScriptText(expanded);
+            const scriptText = uploadedScript || buildBackupDataScriptText(parsed);
 
             if (data.config && typeof data.config === "object") {
                 saveStoredDevConfig(data.config);
@@ -807,7 +782,6 @@
     postBridgeMessage({
         type: DDEX_CALC_READY_MESSAGE_TYPE,
         href: window.location.href,
-        pokewebAbilityCatalog: globalThis.PokewebAbilitySync?.capability,
     });
 
     document.addEventListener("DOMContentLoaded", initializeControls);

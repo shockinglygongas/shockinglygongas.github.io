@@ -44,10 +44,6 @@ function startsWith(string, target) {
 	return (string || '').slice(0, target.length) === target;
 }
 
-function titleIncludesEmeraldImperium() {
-	return false;
-}
-
 function isLeftPlayerPoke(pokeObj) {
 	return $(pokeObj).attr('id') === 'p1';
 }
@@ -93,7 +89,7 @@ function getDefaultMoveHitsForPoke(pokeObj, move) {
 		return 4;
 	}
 
-	if (!titleIncludesEmeraldImperium() && isLeftPlayerPoke(pokemon) && move.multihit[1] <= 5) {
+	if (isLeftPlayerPoke(pokemon) && move.multihit[1] <= 5) {
 		return move.multihit[0];
 	}
 
@@ -107,9 +103,7 @@ function hasMoveTypeChangeAbility(ability) {
 function syncMoveTypeToggleState(pokeObj, resetChecked) {
 	var $pokeObj = $(pokeObj);
 	const selectedAbility = $pokeObj.find(".ability").val();
-	var hasMoveTypeAbility = hasMoveTypeChangeAbility(selectedAbility) &&
-		!globalThis.PokewebCalcRules?.abilityControls(currentPokewebAbilities(), selectedAbility,
-			readPokewebAbilityState($pokeObj).pokewebAbilityId);
+	var hasMoveTypeAbility = hasMoveTypeChangeAbility(selectedAbility);
 	var $toggles = $pokeObj.find(".move-type-toggle");
 	var $labels = $pokeObj.find(".move-type-toggle-btn");
 
@@ -273,124 +267,6 @@ var STATUS_ALIAS_MAP = {
 };
 
 var lastOpposingTrainerIdentity = null;
-
-var pokewebOpening = {
-	global: {trickroom: "Trick Room", watersport: "Water Sport", mudsport: "Mud Sport"},
-	side: {safeguard: "Safeguard", mist: "Mist", luckychant: "Lucky Chant", rainbow: "Rainbow",
-		seaoffire: "Sea of Fire", swamp: "Swamp", toxicspikes: "Toxic Spikes"}
-};
-var pokewebOpeningSource;
-var pokewebOpeningTrainer;
-var pokewebOpeningHasWeather;
-
-function pokewebOpeningInput(name, suffix) {
-	return $("#pokeweb-" + name + suffix);
-}
-
-function buildPokewebOpeningInputs() {
-	if ($("#pokeweb-opening-global").children().length) return;
-	for (const [suffix, fields, container] of [
-		["", pokewebOpening.global, "#pokeweb-opening-global"],
-		["L", pokewebOpening.side, "#pokeweb-opening-side-l"],
-		["R", pokewebOpening.side, "#pokeweb-opening-side-r"]
-	]) {
-		if (suffix) $(container).append($("<div>").text(suffix === "L" ? "Player's side" : "Opponent's side"));
-		for (const [field, label] of Object.entries(fields)) {
-			const controlId = "pokeweb-" + field + suffix;
-			const control = field === "toxicspikes" ?
-				$("<select>").append([0, 1, 2].map(n => $("<option>", {value: n, text: n}))) :
-				$("<input>", {type: "checkbox"});
-			control.attr("id", controlId).addClass("calc-trigger").on("change", function () {
-				setTimeout(performCalculations, 0);
-			});
-			$(container).append($("<label>").attr("for", controlId).append(control, " " + label + " "));
-		}
-	}
-}
-
-function applyPokewebOpening(set) {
-	const data = typeof backup_data === "undefined" ? undefined : backup_data;
-	const enabled = data?.pokewebBattleRules?.version === 1;
-	$("#pokeweb-opening-fields").prop("hidden", !enabled);
-	if (!enabled) {
-		pokewebOpeningSource = undefined;
-		pokewebOpeningTrainer = undefined;
-		pokewebOpeningHasWeather = false;
-		return false;
-	}
-	buildPokewebOpeningInputs();
-	const trainer = Number.isInteger(set?.tr_id) ? set.tr_id : null;
-	if (pokewebOpeningSource === data && pokewebOpeningTrainer === trainer) return true;
-	const values = PokewebCalcRules.openingValues(trainer === null ? undefined : set);
-	pokewebOpeningSource = data;
-	pokewebOpeningTrainer = trainer;
-	for (const field of ["gravity", "magicroom", "wonderroom"]) {
-		$("#" + field).prop("checked", Boolean(values.global[field]));
-	}
-	for (const [suffix, side] of [["L", values.left], ["R", values.right]]) {
-		for (const [field, control] of Object.entries({reflect: "reflect", lightscreen: "lightScreen", tailwind: "tailwind", stealthrock: "sr"})) {
-			$("#" + control + suffix).prop("checked", Boolean(side[field]));
-		}
-		$("#spikes" + suffix + (side.spikes || 0)).prop("checked", true);
-		pokewebOpeningInput("toxicspikes", suffix).val(side.toxicspikes || 0);
-		for (const field of Object.keys(pokewebOpening.side)) {
-			pokewebOpeningInput(field, suffix).prop("checked", Boolean(side[field]));
-		}
-	}
-	for (const field of Object.keys(pokewebOpening.global)) {
-		pokewebOpeningInput(field, "").prop("checked", Boolean(values.global[field]));
-	}
-	pokewebOpeningHasWeather = trainer !== null && ["Clear", "Sun", "Rain", "Hail", "Sand", "Snow"].includes(set.weather);
-	if (pokewebOpeningHasWeather) $("#" + set.weather.toLowerCase()).prop("checked", true);
-	return pokewebOpeningHasWeather;
-}
-
-function readPokewebOpening(fields, suffix) {
-	const values = {};
-	if ($("#pokeweb-opening-fields").prop("hidden") !== false) return values;
-	for (const field of Object.keys(fields)) {
-		const control = pokewebOpeningInput(field, suffix);
-		values[field] = field === "toxicspikes" ? Number(control.val()) || 0 : Number(control.prop("checked"));
-	}
-	return values;
-}
-
-var hardloveOpeningTrainer = null;
-var hardloveOpening = {};
-
-function applyHardloveOpening(set) {
-	const openings = typeof backup_data === "undefined" ? null : backup_data?.hardloveOpenings;
-	const trainer = openings ? set?.tr_id ?? null : null;
-	if (trainer === hardloveOpeningTrainer) return Boolean(hardloveOpening.weather);
-	const previous = hardloveOpening;
-	hardloveOpening = openings?.[trainer] || {};
-	hardloveOpeningTrainer = trainer;
-
-	if (hardloveOpening.weather || previous.weather) {
-		$("#" + (hardloveOpening.weather || "clear")).prop("checked", true);
-		lastManualWeather = $("input[name='weather']:checked").val();
-		lastAutoWeather = ["", ""];
-	}
-	if (hardloveOpening.electricTerrain || previous.electricTerrain) {
-		$("input[name='terrain']").prop("checked", false);
-		$("#electric").prop("checked", Boolean(hardloveOpening.electricTerrain));
-		lastManualTerrain = "No terrain";
-		lastAutoTerrain = ["", ""];
-		getTerrainEffects.call($("#p2 .ability")[0]);
-	}
-	if (hardloveOpening.enemyTailwind || previous.enemyTailwind) {
-		$("#tailwindR").prop("checked", Boolean(hardloveOpening.enemyTailwind));
-	}
-	if (hardloveOpening.playerSpikes || previous.playerSpikes) {
-		$("#spikesL" + (hardloveOpening.playerSpikes || 0)).prop("checked", true);
-	}
-	$("#hardlove-opening-fields").prop("hidden", !hardloveOpening.trickRoom && !hardloveOpening.playerToxicSpikes);
-	$("#hardlove-trick-room-field").prop("hidden", !hardloveOpening.trickRoom);
-	$("#hardlove-trick-room").prop("checked", Boolean(hardloveOpening.trickRoom));
-	$("#hardlove-toxic-spikes-field").prop("hidden", !hardloveOpening.playerToxicSpikes);
-	$("#hardlove-toxic-spikes").val(hardloveOpening.playerToxicSpikes || 0);
-	return Boolean(hardloveOpening.weather);
-}
 
 function normalizeStoredStatus(statusValue) {
 	var normalizedKey = String(statusValue == null ? '' : statusValue).trim().toLowerCase();
@@ -814,10 +690,6 @@ function getStatusChipDamage(poke, maxHp) {
 		}
 
 		return createChipDamageEntry("burn", "Burn damage", Math.floor(maxHp / divisor));
-	}
-
-	if (status === "Frozen" && titleIncludesEmeraldImperium()) {
-		return createChipDamageEntry("frostbite", "Frostbite damage", Math.floor(maxHp / 16));
 	}
 
 	return null;
@@ -1286,67 +1158,8 @@ $(".current-hp, .percent-hp").on("input keyup change blur", function () {
 	syncHpInputsAndPersist(this);
 });
 
-function currentPokewebAbilities() {
-	const data = typeof backup_data === "undefined" ? undefined : backup_data;
-	return globalThis.PokewebCalcRules?.active(data);
-}
-
-function readPokewebAbilityState(pokeObj) {
-	const select = pokeObj.find(".ability")[0];
-	const active = {};
-	pokeObj.find(".ability-toggles [data-effect-index]:checked").each(function () {
-		active[this.dataset.effectIndex] = true;
-	});
-	return {
-		pokewebAbilityId: Number(select?.selectedOptions[0]?.dataset.romAbilityId) || undefined,
-		pokewebAbilityActive: active
-	};
-}
-
-function syncPokewebAbilityControls(pokeObj, data, recipe, abilityToggle) {
-	const controls = abilityToggle.parent();
-	const previous = controls.data("recipeContext");
-	if (!previous && !recipe) return;
-	const set = pokeObj.find("input.set-selector").val();
-	if (recipe && previous?.data === data && previous.slot === recipe.slot && previous.set === set) return;
-
-	controls.find(".ability-effect-toggle").remove();
-	abilityToggle.removeAttr("data-effect-index data-ability").prop("checked", false);
-	if (!recipe) {
-		controls.removeData("recipeContext");
-		return;
-	}
-	controls.data("recipeContext", {data, slot: recipe.slot, set});
-	controls.prop("hidden", !recipe.toggles.length);
-	pokeObj.find(".alliesFainted").val("0");
-
-	recipe.toggles.forEach(({index, label, title}, position) => {
-		const repeated = recipe.toggles.some(other => other.index !== index && other.label === label);
-		const description = repeated ? label + " · " + title + " #" + (index + 1) : label;
-		const input = position === 0 ? abilityToggle : $("<input>", {type: "checkbox", class: "ability-effect-toggle"})
-			.on("change", function () {
-				if (typeof queueRefreshNextIn === "function") queueRefreshNextIn();
-				performCalculations();
-			}).appendTo(controls);
-		input.attr({"data-effect-index": index, "aria-label": description, title: description});
-	});
-}
-
 function selectSetAbility(select, set, fallback, allowCustomValue) {
 	setSelectValueIfValid(select, set?.ability, fallback, {allowCustomValue});
-	const data = currentPokewebAbilities();
-	if (!data || !set?.ability || !select[0]) return;
-	const matches = Array.from(select[0].options).filter(option => option.value === set.ability);
-	if (set.abilityId && data.abilityIds.get(set.abilityId) === set.ability) {
-		addPokewebAbilityOptions(select[0], [[set.abilityId, set.ability]]);
-		const option = Array.from(select[0].options).find(option => Number(option.dataset.romAbilityId) === set.abilityId);
-		if (option) select[0].selectedIndex = option.index;
-	} else if (matches.length > 1) {
-		const placeholder = matches.find(option => !option.dataset.romAbilityId) ||
-			new Option(set.ability + " (choose ROM slot)", set.ability);
-		if (!placeholder.parentNode) select[0].add(placeholder);
-		select[0].selectedIndex = placeholder.index;
-	}
 }
 
 function showAbilityExtras(abilityObj, resetMoveTypeToggle) {
@@ -1365,26 +1178,17 @@ function showAbilityExtras(abilityObj, resetMoveTypeToggle) {
 	
 
 	const abilityToggle = pokeObj.find(".abilityToggle");
-	const data = currentPokewebAbilities();
-	const slot = Number(pokeObj.find(".ability")[0]?.selectedOptions[0]?.dataset.romAbilityId);
-	const recipe = globalThis.PokewebCalcRules?.abilityControls(data, ability, slot);
-	syncPokewebAbilityControls(pokeObj, data, recipe, abilityToggle);
-	if (!recipe) {
-		const previousToggleAbility = abilityToggle.attr("data-ability");
-		const blitzToggle = false;
-		const showToggle = TOGGLE_ABILITIES.includes(ability);
-		if ((["Imposter", "Electromorphosis"].includes(ability)) && (resetMoveTypeToggle || previousToggleAbility !== ability)) {
-			abilityToggle.prop("checked", ability === "Imposter");
-		}
-		const blitzLabel = "";
-		abilityToggle.attr({
-			"data-ability": ability,
-			"title": blitzLabel || (ability === "Electromorphosis" ? "Charged: boost the next Electric move" : "Is this ability active?"),
-			"aria-label": blitzLabel || (ability === "Electromorphosis" ? "Electromorphosis charged" : "Ability active")
-		});
-		abilityToggle.siblings(".blitz-ability-state").text(blitzToggle || "").prop("hidden", true);
-		abilityToggle.parent().prop("hidden", !showToggle);
+	const previousToggleAbility = abilityToggle.attr("data-ability");
+	const showToggle = TOGGLE_ABILITIES.includes(ability);
+	if ((["Imposter", "Electromorphosis"].includes(ability)) && (resetMoveTypeToggle || previousToggleAbility !== ability)) {
+		abilityToggle.prop("checked", ability === "Imposter");
 	}
+	abilityToggle.attr({
+		"data-ability": ability,
+		"title": ability === "Electromorphosis" ? "Charged: boost the next Electric move" : "Is this ability active?",
+		"aria-label": ability === "Electromorphosis" ? "Electromorphosis charged" : "Ability active"
+	});
+	abilityToggle.parent().prop("hidden", !showToggle);
 	var boostedStat = $(abilityObj).closest(".poke-info").find(".boostedStat");
 
 	if (ability === "Protosynthesis" || ability === "Quark Drive") {
@@ -1395,7 +1199,7 @@ function showAbilityExtras(abilityObj, resetMoveTypeToggle) {
 	}
 
 	const fainted = pokeObj.find(".alliesFainted");
-	const usesFaintedCount = recipe ? recipe.fainted : ability === "Supreme Overlord";
+	const usesFaintedCount = ability === "Supreme Overlord";
 	fainted.toggle(usesFaintedCount);
 	if (!usesFaintedCount) fainted.val("0");
 	syncMoveTypeToggleState(pokeObj, !!resetMoveTypeToggle);
@@ -1407,15 +1211,8 @@ $(".ability").bind("keyup change", function () {
 });
 
 function detectAutoWeather(event) {
-	if (event?.type === "recalc" && pokewebOpeningHasWeather) {
-		autosetTerrain($(this).val(), 0);
-		refreshChipDamageDisplays();
-		return;
-	}
 	var is_p1 = $(this).parents("#p1").length > 0
 	var ability = $(this).val()
-	if (globalThis.PokewebCalcRules?.abilityControls(currentPokewebAbilities(), ability,
-		Number(this.selectedOptions?.[0]?.dataset.romAbilityId))) return;
 	var weather_abilities = ["Drought", "Drizzle", "Sand Stream", "Snow Warning", "Desolate Land", "Primordial Sea", "Delta Stream", "Orichalcum Pulse"]
 
 	if (is_p1 && !weather_abilities.includes(createPokemon($("#p1")).ability)) {
@@ -1447,7 +1244,6 @@ $("#p1 .ability, #p2 .ability").bind("keyup change recalc", detectAutoWeather);
 var lastManualWeather = "";
 var lastAutoWeather = ["", ""];
 function autosetWeather(ability, i) {
-	if (hardloveOpening.weather) return;
 	var currentWeather = $("input:radio[name='weather']:checked").val();
 	if (lastAutoWeather.indexOf(currentWeather) === -1) {
 		lastManualWeather = currentWeather;
@@ -1502,7 +1298,6 @@ function autosetWeather(ability, i) {
 var lastManualTerrain = "";
 var lastAutoTerrain = ["", ""];
 function autosetTerrain(ability, i) {
-	if (hardloveOpening.electricTerrain) return;
 	var currentTerrain = $("input:checkbox[name='terrain']:checked").val() || "No terrain";
 	if (lastAutoTerrain.indexOf(currentTerrain) === -1) {
 		lastManualTerrain = currentTerrain;
@@ -1785,19 +1580,8 @@ function showMoveExtras(moveObj, ppObj=null, fullSetName="", index=null) {
 	syncItemEffectToggle($(moveObj).closest('.poke-info'));
 }
 
-function syncEmeraldBlitzMoveControls(poke) {
-	return;
-	const hasRageFist = poke.find("select.move-selector").toArray().some(select => select.value === "Rage Fist");
-	poke.find(".blitz-rage-fist").prop("hidden", !hasRageFist);
-	if (!hasRageFist) poke.find(".blitz-rage-hit").prop("checked", false);
-	const hasLastRespects = $("#p1 select.move-selector, #p2 select.move-selector").toArray()
-		.some(select => select.value === "Last Respects");
-	$("#blitz-run-faints-field").prop("hidden", !hasLastRespects);
-}
-
 $(".move-selector").change(function () {
 	showMoveExtras(this);
-	syncEmeraldBlitzMoveControls($(this).closest(".poke-info"));
 });
 
 $(".move-type-toggle").change(function () {
@@ -1809,78 +1593,6 @@ $(".move-type-toggle").change(function () {
 });
 
 var lastItem = {p1: "(none)", p2: "(none)"};
-var UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES = {
-	"Charcadet": {
-		"Malicious Armor": "Charcadet-Ghost",
-		"Auspicious Armor": "Charcadet-Psychic",
-		"Auspiciuse Armor": "Charcadet-Psychic"
-	},
-	"Snorunt": {
-		"Dusk Stone": "Snorunt-Ghost"
-	},
-	"Ralts": {
-		"Dawn Stone": "Ralts-Fighting"
-	},
-	"Wurmple": {
-		"Toxic Plate": "Wurmple-Poison"
-	},
-	"Nincada": {
-		"Spooky Plate": "Nincada-Ghost"
-	},
-	"Exeggcute": {
-		"Draco Plate": "Exeggcute-Alola"
-	},
-	"Koffing": {
-		"Pixie Plate": "Koffing-Galar"
-	},
-	"Petilil": {
-		"Fist Plate": "Petilil-Hisui"
-	},
-	"Rufflet": {
-		"Mind Plate": "Rufflet-Hisui"
-	},
-	"Bergmite": {
-		"Stone Plate": "Bergmite-Hisui"
-	},
-	"Goomy": {
-		"Iron Plate": "Goomy-Hisui"
-	},
-	"Feebas": {
-		"Prism Scale": "Feebas-Fairy"
-	},
-	"Eevee": {
-		"Fire Stone": "Eevee-Fire",
-		"Water Stone": "Eevee-Water",
-		"Thunder Stone": "Eevee-Electric",
-		"Sun Stone": "Eevee-Psychic",
-		"Moon Stone": "Eevee-Dark",
-		"Ice Stone": "Eevee-Ice",
-		"Leaf Stone": "Eevee-Grass",
-		"Shiny Stone": "Eevee-Fairy"
-	}
-};
-
-function getControlsLittleEmeraldSpeciesName(pokeObj) {
-	var setName = pokeObj.find("input.set-selector").val() || "";
-	var baseName = setName.indexOf(" (") === -1 ? setName : setName.substring(0, setName.indexOf(" ("));
-	var formeSelect = pokeObj.find(".forme");
-	if (formeSelect.length && formeSelect.is(":visible") && formeSelect.val()) {
-		return formeSelect.val();
-	}
-	return baseName;
-}
-
-function getControlsLittleEmeraldBaseSpeciesName(speciesName) {
-	if (UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES[speciesName]) {
-		return speciesName;
-	}
-	var dexEntry = pokedex && pokedex[speciesName];
-	if (dexEntry && dexEntry.baseSpecies && UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES[dexEntry.baseSpecies]) {
-		return dexEntry.baseSpecies;
-	}
-	return null;
-}
-
 function getUniqueSpeciesList(speciesNames) {
 	var uniqueSpeciesNames = [];
 	for (var i = 0; i < speciesNames.length; i++) {
@@ -2098,31 +1810,6 @@ function applyPspmTotemBoosts(pokeObj, pokemonName) {
 	});
 }
 
-function syncControlsLittleEmeraldItemForme(pokeObj) {
-	return;
-
-	var currentSpecies = getControlsLittleEmeraldSpeciesName(pokeObj);
-	var baseSpecies = getControlsLittleEmeraldBaseSpeciesName(currentSpecies);
-	if (!baseSpecies) {
-		return;
-	}
-
-	var formeSelect = pokeObj.find(".forme");
-	if (!formeSelect.length || !formeSelect.is(":visible")) {
-		return;
-	}
-
-	var itemName = pokeObj.find(".item").val();
-	var targetSpecies = UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES[baseSpecies][itemName] || baseSpecies;
-	if (!formeSelect.children('option[value="' + targetSpecies + '"]').length) {
-		return;
-	}
-
-	if (formeSelect.val() !== targetSpecies) {
-		formeSelect.val(targetSpecies).change();
-	}
-}
-
 var PINCH_BERRY_STAT = {
 	"Liechi Berry": "atk", "Ganlon Berry": "def", "Salac Berry": "spe", "Petaya Berry": "spa", "Apicot Berry": "spd"
 };
@@ -2180,8 +1867,6 @@ function syncItemState(itemObj) {
 		pokeObj.find(".status").val("Healthy");
 		pokeObj.find(".status").change();
 	}
-
-	syncControlsLittleEmeraldItemForme(pokeObj);
 
 	for (var i = 1; i <= 4; i++) {
 		var moveSelector = ".move" + i;
@@ -2396,7 +2081,6 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var showSwitchAiInfo = !inactiveTeam && settings.damageGen == 4 &&
 		typeof shouldShowSwitchAiInfo === "function" &&
 		shouldShowSwitchAiInfo()
-	var showInclementPreviewDamage = false
 	var hasSeMove = next_pok[2].trim().length > 0
 	var p2SourceMoveName = showSwitchAiInfo && !hasSeMove && next_pok[5] !== ""
 		? String(next_pok[6] || "")
@@ -2411,7 +2095,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 			getTrainerPreviewDisplayMoveName(moveName) == getTrainerPreviewDisplayMoveName(p2SourceMoveName)
 	}
 
-	function renderTrainerPreviewMove(moveIndex, extraClass, strongOnlyForPlatinumKaizo) {
+	function renderTrainerPreviewMove(moveIndex, extraClass) {
 		var moveName = next_pok[4][moveIndex]
 		var classes = ["bp-info"]
 		if (extraClass) {
@@ -2425,8 +2109,7 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 		}
 
 		var isStrong = moveName != "" &&
-			next_pok[2].includes(moveName) &&
-			(!strongOnlyForPlatinumKaizo || false)
+			next_pok[2].includes(moveName)
 		return `<div class="${classes.join(" ")}" data-strong="${isStrong}">${getTrainerPreviewDisplayMoveName(moveName)}</div>`
 	}
 
@@ -2815,10 +2498,6 @@ $(".set-selector").change(function () {
 	var isTemporaryOpponentSet = $(this).hasClass('opposing') && selectedSet && selectedSet.isTemporaryOpponentSet
 	if ($(this).hasClass('opposing')) {
 		$('#alt-team-bar').hide()
-		if (!Number.isInteger(selectedSet?.tr_id) || isTemporaryOpponentSet) {
-			applyPokewebOpening(null);
-			applyHardloveOpening(null);
-		}
 		syncConfiguredTrainerAi(isTemporaryOpponentSet || !selectedSet ? null : selectedSet.ai, settings.damageGen)
 	}
 
@@ -2978,10 +2657,9 @@ $(".set-selector").change(function () {
 				}
 				
 
-				var openingWeatherSeeded = applyHardloveOpening(selectedSet) || applyPokewebOpening(selectedSet);
-				if (weather && !openingWeatherSeeded) {
+				if (weather) {
 					$(`#${weather.toLowerCase()}`).prop("checked", true);
-				} else if (!openingWeatherSeeded && shouldAdjustWeather) {
+				} else if (shouldAdjustWeather) {
 					if (!["Drought", "Drizzle", "Sand Stream", "Snow Warning", "Desolate Land", "Primordial Sea", "Delta Stream", "Orichalcum Pulse"].includes(setdex[pokemonName][setName].ability)) {
 						$(`#clear`).prop("checked", true);
 					}
@@ -3149,7 +2827,6 @@ $(".set-selector").change(function () {
 			}
 		}
 
-		syncEmeraldBlitzMoveControls(pokeObj);
 		var formeObj = $(this).siblings().find(".forme").parent();
 		itemObj.prop("disabled", false);
 		var baseForme;
@@ -3612,7 +3289,6 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 		const opposingPokemon = new calc.Pokemon(gen, name, {
 				level: tmpLvl,
 				ability: set.ability,
-				pokewebAbilityId: set.abilityId,
 				abilityOn: set.ability !== 'Electromorphosis',
 				item: item,
 				gender: getGender(set.gender),
@@ -3685,8 +3361,7 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 		return new calc.Pokemon(gen, name, {
 			level: ~~pokeInfo.find(".level").val(),
 			ability: ability,
-			...readPokewebAbilityState(pokeInfo),
-			abilityOn: pokeInfo.find(".abilityToggle:not([data-effect-index])").is(":checked"),
+			abilityOn: pokeInfo.find(".abilityToggle").is(":checked"),
 			item: item,
 			itemOn: itemOn,
 			gender: gender,
@@ -3695,7 +3370,6 @@ function createPokemon(pokeInfo, customMoves=false, ignoreStatMods=false) {
 			evs: evs,
 			isDynamaxed: isDynamaxed,
 			alliesFainted: parseInt(pokeInfo.find(".alliesFainted").val()),
-			blitzRageFistHit: false,
 			boostedStat: boostedStat,
 			boosts: boosts,
 			curHP: curHP,
@@ -3879,11 +3553,7 @@ function createField() {
 	var isBadgeSpeed = [$("#SpeL").prop("checked"), $("#SpeR").prop("checked")];
 
 	var createSide = function (i) {
-		var opening = readPokewebOpening(pokewebOpening.side, i === 0 ? "L" : "R");
-		if (i === 0 && hardloveOpening.playerToxicSpikes) opening.toxicspikes = Number($("#hardlove-toxic-spikes").val());
 		return new calc.Side({
-			pokeweb: opening,
-			pokewebPosition: i,
 			spikes: spikes[i], isSR: isSR[i], steelsurge: steelsurge[i], isPowerTrick: isPowerTrick[i],
 			vinelash: vinelash[i], wildfire: wildfire[i], cannonade: cannonade[i], volcalith: volcalith[i],
 			isReflect: isReflect[i], isLightScreen: isLightScreen[i],
@@ -3894,11 +3564,7 @@ function createField() {
 			is10Buff: is10Buff[i], is15Buff: is15Buff[i], is20Buff: is20Buff[i], is25Buff: is25Buff[i], is30Buff: is30Buff[i], is50Buff: is50Buff[i] ? 'out' : undefined
 		});
 	};
-	var opening = readPokewebOpening(pokewebOpening.global, "");
-	if (hardloveOpening.trickRoom) opening.trickroom = $("#hardlove-trick-room").prop("checked");
 	return new calc.Field({
-		pokeweb: opening,
-		blitzRunFaints: undefined,
 		gameType: gameType, weather: weather, terrain: terrain, isMagicRoom: isMagicRoom, isWonderRoom: isWonderRoom, isGravity: isGravity,
 		isTabletsOfRuin: isTabletsOfRuin, isBeadsOfRuin: isBeadsOfRuin, isVesselOfRuin: isVesselOfRuin, isSwordOfRuin: isSwordOfRuin, isInverse: isInverse, isShadowyVeil: isShadowyVeil,
 		attackerSide: createSide(0), defenderSide: createSide(1)
@@ -4040,7 +3706,6 @@ $(".gen").change(function () {
 	
 	var itemOptions = getSelectOptions(items, true);
 	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
-	if (typeof backup_data !== "undefined") addPokewebEffectOptions(backup_data);
 });
 
 $(".notation").change(function () {
@@ -4049,17 +3714,12 @@ $(".notation").change(function () {
 
 function clearField(options) {
 	options = options || {};
-	$("#pokeweb-opening-fields input").prop("checked", false);
-	$("#pokeweb-opening-fields select").val(0);
-	$("#hardlove-trick-room").prop("checked", false);
-	$("#hardlove-toxic-spikes").val(0);
 	if (!options.preserveFormat) {
 		$("#singles-format").prop("checked", true);
 		$("#doubles-format").prop("checked", false);
 	}
 	if (!options.preserveWeather) {
 		$("#clear").prop("checked", true);
-		$("#clear-cascade").prop("checked", true);
 		$("#gscClear").prop("checked", true);
 	}
 	$("#magicroom").prop("checked", false);

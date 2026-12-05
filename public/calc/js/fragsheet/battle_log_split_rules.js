@@ -9,24 +9,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
     "use strict";
 
-    const CASCADE_WHITE_PROGRESSION = Object.freeze({
-        gymLeaderTrainerIds: Object.freeze([156, 157, 154, 153, 158, 155, 159, 160]),
-        splitTitles: Object.freeze([
-            "Cheren",
-            "Roxie",
-            "Burgh",
-            "Elesa",
-            "Clay",
-            "Skyla",
-            "Drayden",
-            "Marlon",
-            "Elite 4",
-        ]),
-    });
-    const PROGRESSION_BY_TITLE = Object.freeze({
-        "Cascade White": CASCADE_WHITE_PROGRESSION,
-        "Cascade White Dev": CASCADE_WHITE_PROGRESSION,
-    });
+    const PROGRESSION_BY_TITLE = Object.freeze({});
 
     function getProgressionForTitle(title) {
         return PROGRESSION_BY_TITLE[String(title || "")] || null;

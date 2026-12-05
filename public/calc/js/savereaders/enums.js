@@ -214,42 +214,10 @@ function get_level(table, exp) {
     return left < table.length ? left : -1;
 }
 
-var BB2_VW2_REDUX_SAV_GROWTH_OVERRIDES = Object.freeze({
-    220: 0,
-    221: 0,
-    314: 1,
-    473: 0,
-    511: 4,
-    512: 4,
-    513: 4,
-    514: 4,
-    515: 4,
-    516: 4,
-});
-
-function isBb2Vw2ReduxSaveGrowthTitle(title) {
-    var normalizedTitle = String(title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (normalizedTitle === "bb2redux" || normalizedTitle === "vw2qol") {
-        return true;
-    }
-
-    var namesReduxGame = normalizedTitle.indexOf("blazeblack2") !== -1
-        || normalizedTitle.indexOf("voltwhite2") !== -1;
-    return namesReduxGame && normalizedTitle.indexOf("redux") !== -1;
-}
-
 function resolveSavGrowthRateBySpeciesId(speciesId) {
     var normalizedSpeciesId = Number(speciesId);
     if (!Number.isInteger(normalizedSpeciesId) || normalizedSpeciesId < 0) {
         return null;
-    }
-
-    var currentTitle = TITLE;
-    if (
-        isBb2Vw2ReduxSaveGrowthTitle(currentTitle)
-        && Object.prototype.hasOwnProperty.call(BB2_VW2_REDUX_SAV_GROWTH_OVERRIDES, normalizedSpeciesId)
-    ) {
-        return BB2_VW2_REDUX_SAV_GROWTH_OVERRIDES[normalizedSpeciesId];
     }
 
     if (typeof sav_pok_growths === "undefined") {

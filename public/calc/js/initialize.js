@@ -36,8 +36,6 @@ const settings = {
     critGen: getNum('critGen', 5),
     physSpecSplit: getPhysSpecSplitUrlOverride() ?? false,
     invertTypes: false,
-    customCascadeSwitchAI: getBool('cascAI'),
-    customCascadeSwitchAIG4: params.has('cascAIG4') ? getBool('cascAIG4') : params.get('data') === 'casc2',
     showDex: false
 };
 
@@ -46,26 +44,12 @@ const isSharedCalc = params.has("share");
 const isBlankDevMode = settings.devMode && !params.get('data') && !isSharedCalc;
 settings.blankDevMode = isBlankDevMode;
 const forceBlankConfig = getBool('forceBlankConfig');
-const DEFAULT_MASTERSHEET_SOURCE = "cascadewhite";
 const SWITCH_PREVIEW_STORAGE_PREFIX = "calcSwitchPreview:";
 const SWITCH_AI_INFO_STORAGE_PREFIX = "calcSwitchAiInfo:";
 const PHYS_SPEC_SPLIT_STORAGE_PREFIX = "calcPhysSpecSplit:";
 const INVERT_TYPES_STORAGE_PREFIX = "calcInvertTypes:";
 const CHALLENGE_MODE_STORAGE_PREFIX = "calcChallengeMode:";
-const mastersheetSourcesByTitle = {
-  "Cascade White": "cascadewhite",
-  "Cascade White Dev": "cascadewhite2",
-  "Vintage White Plus": "vintagewhiteplus"
-};
-const PLATINUM_REDUX_TYPE_CHART = 9;
 const BACKUP_DATA_TYPE_CHART = 13;
-const PLATINUM_REDUX_TYPE_CHART_STORAGE_KEY = "platinumReduxTypeChart";
-const AETHER_WHITE_2_TITLE = "Aether White 2";
-const WISHY_WASHY_WHITE_2_TITLE = "Wishy Washy White 2";
-const WISHY_WASHY_WHITE_2_REDUX_TITLE = "Wishy Washy White 2 Redux";
-const EMERALD_BLITZ_TITLE = "Emerald Blitz";
-const POKEMON_COLORS_NORMAL_TITLE = "Pokemon Colors Normal";
-const POKEMON_COLORS_CLASSIC_TITLE = "Pokemon Colors Classic";
 const CHALLENGE_MODE_LEVEL_POPUP = "There is a bug in BW2 Challenge mode where the stats of a pokemon do not match it's displayed level. The calc will adjust the level to show it's true stats. However, the damage formula in this game uses Pokemon level as one of the inputs and this formula uses the incorrect displayed level. So the true power level of a pokemon is somewhere between the bugged displayed level, and the non challenge mode level. The challenge mode version of this calc takes into account this bug and adjusts the calculations accordingly.";
 const CHALLENGE_MODE_LEVEL_DIFF_KEYS = [
     "challengeLevelAdjustment",
@@ -156,41 +140,6 @@ function setupChallengeModeLevelBadge() {
     refreshChallengeModeLevelBadge(typeof get_current_in === "function" ? get_current_in(false) : null);
 }
 
-function setCascadeFieldEffectsEnabled(enabled) {
-    $('.cascade-effects')
-        .toggleClass('cascade-effects-enabled', Boolean(enabled))
-        .find('.btn-small')
-        .css('display', '')
-}
-
-function isPlatinumReduxTitle(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle("");
-    return resolvedTitle.includes("Platinum Redux");
-}
-
-function isPlatinumReduxTypeChartEnabled() {
-    
-    if (typeof localStorage === "undefined") {
-        return true;
-    }
-    return localStorage.getItem(PLATINUM_REDUX_TYPE_CHART_STORAGE_KEY) !== "0";
-}
-
-function applyPlatinumReduxTypeChartSetting(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle("");
-    if (!settings) {
-        return;
-    }
-
-    if (isPlatinumReduxTitle(resolvedTitle) && isPlatinumReduxTypeChartEnabled()) {
-        settings.typeChart = PLATINUM_REDUX_TYPE_CHART;
-    } else if (settings.typeChart === PLATINUM_REDUX_TYPE_CHART) {
-        settings.typeChart = settings.defaultTypeChart || requestedTypeChart;
-    }
-
-    settings.type_chart = settings.typeChart;
-}
-
 function getTitleScopedStorageKey(prefix, title) {
     var resolvedTitle = typeof title === "string" && title ? title : BLANK_DEV_TITLE;
     return `${prefix}${resolvedTitle}`;
@@ -216,26 +165,7 @@ function setTitleScopedStoredBool(prefix, title, enabled) {
 }
 
 function getDefaultSwitchPreviewEnabled(title) {
-return !isPlatinumKaizoTitle(title);
-}
-
-function isWhite2BaseRomTitle(title) {
-    return title === AETHER_WHITE_2_TITLE ||
-        title === WISHY_WASHY_WHITE_2_TITLE ||
-        title === WISHY_WASHY_WHITE_2_REDUX_TITLE;
-}
-
-function isBlazeBlack2ReduxTitle(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle("");
-    return resolvedTitle === "Blaze Black 2/Volt White 2 Redux" || resolvedTitle === "Blaze Black 2 Redux";
-}
-
-function isPokemonColorsTitle(title) {
-    return title === POKEMON_COLORS_NORMAL_TITLE || title === POKEMON_COLORS_CLASSIC_TITLE;
-}
-
-function requiresPhysSpecSplit(title) {
-    return title === "Renegade Platinum";
+    return true;
 }
 
 function getDefaultMoveCategoryForName(moveName) {
@@ -256,36 +186,16 @@ function getDefaultMoveCategoryForName(moveName) {
     return null;
 }
 
-function applyPokemonColorsDefaultMoveCategories(data) {
-    if (!isPokemonColorsTitle(getRuntimeTitle("")) || !data || !data.moves) {
-        return;
-    }
-
-    for (var moveName in data.moves) {
-        var importedMoveData = data.moves[moveName];
-        if (!importedMoveData || importedMoveData.category) {
-            continue;
-        }
-
-        var defaultCategory = getDefaultMoveCategoryForName(moveName);
-        if (defaultCategory) {
-            importedMoveData.category = defaultCategory;
-        }
-    }
-}
-
 function canUseSwitchAiInfoForTitle(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle();
-    return Boolean((settings && settings.damageGen === 4) || isWhite2BaseRomTitle(resolvedTitle));
+    return false;
 }
 
 function getDefaultSwitchAiInfoEnabled(title) {
-return isPlatinumKaizoTitle(title) || isWhite2BaseRomTitle(title);
+    return false;
 }
 
 function getDefaultPhysSpecSplitEnabled(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle("");
-    return Boolean(isPokemonColorsTitle(resolvedTitle) || (settings && settings.damageGen >= 4));
+    return false;
 }
 
 function canUseInvertTypesSetting() {
@@ -293,14 +203,13 @@ function canUseInvertTypesSetting() {
 }
 
 function canUseChallengeModeSetting(title) {
-    var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle();
-    return Boolean(settings && settings.damageGen === 5 && !isBlazeBlack2ReduxTitle(resolvedTitle));
+    return false;
 }
 
 function getSwitchPreviewEnabled(title, options) {
     var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle();
     var respectUrlNoSwitch = !options || options.respectUrlNoSwitch !== false;
-    if (resolvedTitle === EMERALD_BLITZ_TITLE || (respectUrlNoSwitch && params.get("noSwitch") === "1")) {
+    if (respectUrlNoSwitch && params.get("noSwitch") === "1") {
         return false;
     }
 
@@ -326,9 +235,6 @@ function getPhysSpecSplitEnabled(title) {
         return urlOverride;
     }
     var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle();
-    if (requiresPhysSpecSplit(resolvedTitle)) {
-        return true;
-    }
     return getTitleScopedStoredBool(
         PHYS_SPEC_SPLIT_STORAGE_PREFIX,
         resolvedTitle,
@@ -375,9 +281,6 @@ function syncGameScopedPhysSpecSplitSettings(title) {
 
     if (typeof localStorage !== "undefined") {
         localStorage.physSpecSplit = physSpecSplitEnabled ? "1" : "0";
-        if (requiresPhysSpecSplit(resolvedTitle) && getPhysSpecSplitUrlOverride() === null) {
-            localStorage.setItem(getTitleScopedStorageKey(PHYS_SPEC_SPLIT_STORAGE_PREFIX, resolvedTitle), "1");
-        }
     }
 
     settings.physSpecSplit = physSpecSplitEnabled;
@@ -492,7 +395,7 @@ function shouldShowSwitchAiInfo() {
 }
 
 function normalizeBlankDevMechanics(value) {
-    return value === "hge" || value === "tarnished-platinum" ? value : "vanilla";
+    return "vanilla";
 }
 
 function normalizeBlankDevColdWeather(value) {
@@ -515,8 +418,6 @@ function getBlankDevConfigDefaults() {
         noSwitch: settings.noSwitch,
         physSpecSplit: settings.physSpecSplit,
         invertTypes: settings.invertTypes,
-        customCascadeSwitchAI: settings.customCascadeSwitchAI,
-        customCascadeSwitchAIG4: settings.customCascadeSwitchAIG4,
         readIncludes: getBool('readIncludes'),
         hasMastersheet: false,
         showDex: false,
@@ -524,8 +425,7 @@ function getBlankDevConfigDefaults() {
         saveExpansion: getBool('saveExpansion'),
         mechanics: normalizeBlankDevMechanics(params.get('mechanics')),
         baseGame: String(params.get('baseGame') || ""),
-        titleOverride: "",
-        platinumReduxTypeChart: isPlatinumReduxTypeChartEnabled()
+        titleOverride: ""
     };
 }
 
@@ -534,7 +434,6 @@ let limitHits     = false;
 let securityKey = 0;
 gameGen = settings.damageGen
 
-let FIELD_EFFECTS = {};
 
 let movePPs = {};
 
@@ -807,11 +706,8 @@ function registerMoveAliasesForTable(table) {
 
 function updateHeaderShellState() {
   if (typeof window.updateMainPageHeaderState !== "function") {
-    updateMastersheetLink();
     return;
   }
-
-  updateMastersheetLink();
 
 const currentTitle = TITLE;
   const battleLogEnabled = typeof window.isBattleLogEnabledForTitle !== "function" || window.isBattleLogEnabledForTitle();
@@ -819,41 +715,13 @@ const currentTitle = TITLE;
   window.updateMainPageHeaderState({
     title: currentTitle,
     showDex,
-    showFragsheet: typeof window.isFragsheetEnabledForTitle !== "function" || window.isFragsheetEnabledForTitle(currentTitle),
+    showFragsheet: true,
     showBattleLog: battleLogEnabled,
     showMainNav: true
   })
 }
 
 window.refreshMainPageHeaderState = updateHeaderShellState
-
-function getMastersheetSourceForTitle(title) {
-  if (typeof title !== "string" || !title) {
-    return DEFAULT_MASTERSHEET_SOURCE;
-  }
-
-  const matchingTitle = Object.keys(mastersheetSourcesByTitle)
-    .sort(function (left, right) {
-      return right.length - left.length;
-    })
-    .find(function (knownTitle) {
-      return title.includes(knownTitle);
-    });
-
-  return matchingTitle ? mastersheetSourcesByTitle[matchingTitle] : DEFAULT_MASTERSHEET_SOURCE;
-}
-
-function updateMastersheetLink() {
-  const mastersheetLink = document.querySelector("#ms-link a");
-  if (!mastersheetLink) {
-    return;
-  }
-
-  const currentTitle = TITLE;
-  const targetUrl = new URL("./mastersheet", window.location.href);
-  targetUrl.searchParams.set("data", getMastersheetSourceForTitle(currentTitle));
-  mastersheetLink.href = targetUrl.toString();
-}
 
 function getBlankDevColdWeather() {
   if (settings.damageGen < 3) return "";
@@ -905,15 +773,12 @@ function prepareDynamicCalcData(data, options = {}) {
         if (typeof setSettingsTogglesFromLocalStorage === "function") {
             setSettingsTogglesFromLocalStorage()
         }
-    } else {
-        applyPlatinumReduxTypeChartSetting(TITLE)
     }
     applyBackupDataTypeChart(data)
 
     document.title = window.getCalcDisplayTitle(TITLE) + " Calculator"
     setBaseGame(TITLE)
     $('#rom-title').text(window.getCalcDisplayTitle(TITLE)).show()
-    setCascadeFieldEffectsEnabled(false)
 }
 
 function getCurrentBackupFileName() {
@@ -931,28 +796,8 @@ function getCurrentBackupFileName() {
     return null;
 }
 
-const backupFileCacheKeys = {
-    emeraldblitz: "mechanics1",
-    hardlove: "beta-4b577985-clean-trainer-names",
-    wishywashywhite2redux: "20261114",
-    vw: "original-20261101",
-    frd: "20261201",
-    frdnormal: "20261028",
-    null12: "forms-20261026",
-    null125: "nulldex-20261201",
-    badem: "1.0.8.3-full",
-    pkv5h: "pk-pumpkin-121-jak7",
-    ek: "cf296d42",
-    ek2: "508955ac"
-};
-
-const trainerOrderFileCacheKeys = {
-    hardlove: "beta-4b577985-grunt-33",
-    frd: "20261028",
-    frdnormal: "20261028",
-    pkv5h: "pk-pumpkin2",
-    ek2: "ff68841b"
-};
+const backupFileCacheKeys = {};
+const trainerOrderFileCacheKeys = {};
 
 function getBackupScriptSrc(backupFileName) {
     const cacheKey = backupFileCacheKeys[backupFileName];
@@ -1109,9 +954,8 @@ function setGameSettings(title) {
   showAI = false
   $('#ms-link').hide()
   $('#redux-lvl').hide()
-  $('#sync-lua, #desmume-icon').hide()
-  $('.unbound-effects').hide()
-  $('#terrain-bar').toggleClass('hide', title === EMERALD_BLITZ_TITLE)
+    $('.unbound-effects').hide()
+  $('#terrain-bar').toggleClass('hide', false)
   $('#maxL').next().remove()
   $('#maxR').next().remove() 
   gameGen = 3
@@ -1134,7 +978,6 @@ function setGameSettings(title) {
   updateHeaderShellState()
 
   toggleGen3SwitchGuide();
-  applyPlatinumReduxTypeChartSetting(title);
   syncGameScopedChallengeModeSettings(title);
   syncGameScopedPhysSpecSplitSettings(title);
   syncGameScopedInvertTypesSettings(title);
@@ -1158,9 +1001,7 @@ function setBaseGame(title) {
     window.baseGame = "g3"
     baseVersion = ""
     $('#rom-title').text(window.getCalcDisplayTitle(TITLE)).show()
-    setCascadeFieldEffectsEnabled(false)
-    $('#sync-lua, #desmume-icon').hide()
-
+    
     syncSaveReaderControls()
 
     if (typeof window.updateMainPageTitle === "function") {
@@ -1179,7 +1020,8 @@ function initCalc() {
 
   var head= document.getElementsByTagName('head')[0];
   var script= document.createElement('script');
-  script.src= './js/shared_controls.js?emeraldblitz-mechanics1';
+  var sharedControlsTag = document.querySelector('script[src*="shared_controls.js"]');
+  script.src= sharedControlsTag ? sharedControlsTag.getAttribute('src') : './js/shared_controls.js';
   head.appendChild(script);
 
   memoizedCalc = deepMemoize(calculateAllMoves);
@@ -1291,64 +1133,6 @@ function loadPoksData() {
         }
     }
 
-}
-
-var PLATINUM_KAIZO_RECOIL_BY_ID = {
-  blastburn: [1, 3],
-  bravebird: [1, 4],
-  closecombat: [1, 4],
-  doubleedge: [1, 3],
-  dracometeor: [1, 2],
-  eruption: [1, 3],
-  flareblitz: [1, 3],
-  frenzyplant: [1, 3],
-  gigaimpact: [1, 2],
-  headsmash: [1, 2],
-  hydrocannon: [1, 2],
-  hyperbeam: [1, 2],
-  outrage: [1, 2],
-  overheat: [1, 3],
-  roaroftime: [1, 3],
-  skyattack: [1, 3],
-  struggle: [1, 4],
-  superpower: [1, 2],
-  takedown: [1, 4],
-  thrash: [1, 3],
-  volttackle: [1, 3],
-  wildcharge: [1, 3],
-  woodhammer: [1, 3]
-}
-
-function normalizePlatinumKaizoRecoilMoveId(moveName) {
-  return String(moveName || "").toLowerCase().replace(/[^a-z0-9]+/g, "")
-}
-
-function syncPlatinumKaizoRecoilData(title, moveTable, moveTablesByGeneration) {
-  if (!isPlatinumKaizoTitle(title)) return
-
-  function syncMoveTable(table) {
-    if (!table) return
-
-    for (var moveKey in table) {
-      var moveData = table[moveKey]
-      if (!moveData || typeof moveData !== "object") continue
-
-      var moveId = normalizePlatinumKaizoRecoilMoveId(moveData.name || moveKey)
-      var recoil = PLATINUM_KAIZO_RECOIL_BY_ID[moveId]
-      if (recoil) {
-        moveData.recoil = recoil.slice()
-      } else {
-        delete moveData.recoil
-      }
-    }
-  }
-
-  syncMoveTable(moveTable)
-
-  if (!Array.isArray(moveTablesByGeneration)) return
-  for (var moveGen = 0; moveGen < moveTablesByGeneration.length; moveGen++) {
-    syncMoveTable(moveTablesByGeneration[moveGen])
-  }
 }
 
 function applyExportedMoveData(target, source, moveName, moveId) {
@@ -1467,10 +1251,6 @@ function loadMovesData() {
 
     }
 
-    if (!jsonMove['multihit'] && (settings.damageGen == 5)) {
-         delete moves[moveName].multihit
-         delete MOVES_BY_ID[g][moveId].multihit 
-    }
   }
 
   for (move in jsonMoves) {
@@ -1528,65 +1308,10 @@ function loadMovesData() {
     registerMoveAliasesForTable(jsonMoves)
     registerMoveAliasesForTable(backup_moves)
 
-    syncPlatinumKaizoRecoilData(TITLE, moves, MOVES_BY_ID)
-}
-
-function addPokewebAbilityOptions(select, rows) {
-    const totals = new Map();
-    for (const [, name] of rows) totals.set(name, (totals.get(name) || 0) + 1);
-    for (const [id, name] of rows) {
-        if (!name) continue;
-        const options = Array.from(select.options);
-        if (options.some(option => Number(option.dataset.romAbilityId) === id)) continue;
-        let option = options.find(option => option.value === name && !option.dataset.romAbilityId);
-        if (!option) {
-            option = new Option(name, name);
-            select.add(option);
-        }
-        option.dataset.romAbilityId = id;
-        option.text = totals.get(name) > 1 ? name + " (#" + id + ")" : name;
-    }
-}
-
-function addPokewebEffectOptions(data) {
-    const rules = data?.pokewebBattleRules;
-    if (rules?.version !== 1) return;
-    const runtimeItems = new Set((rules.items || []).map(row => row[0]));
-    $("select.ability").each(function () {
-        addPokewebAbilityOptions(this, rules.names?.abilities || []);
-    });
-    $("select.item").each(function () {
-        const available = new Set(Array.from(this.options, option => option.value));
-        for (const [id, name] of rules.names?.items || []) {
-            if (!runtimeItems.has(id) || !name || available.has(name)) continue;
-            this.add(new Option(name, name));
-            available.add(name);
-        }
-    });
 }
 
 function loadDataSource(data) {
-    const pokewebRules = data?.pokewebBattleRules;
-    if (pokewebRules?.version === 1) {
-        gameGen = settings.damageGen = settings.critGen = 5;
-        settings.sourceType = "full";
-        settings.readIncludes = false;
-        settings.gameSwitchIn = 5;
-        settings.type_chart = settings.typeChart = 5;
-        mechanics = "vanilla";
-        if (["BW", "BW2"].includes(pokewebRules.baseGame)) {
-            window.baseGame = "BW";
-            baseVersion = pokewebRules.baseGame;
-        }
-        $('label[for="hail"]').show();
-        $('label[for="snow"]').hide();
-        toggleGen3SwitchGuide();
-    }
     applyBackupDataTypeChart(data)
-    if (pokewebRules?.version === 1 && gen !== 5) {
-        g = settings.gen = 5;
-        $("#gen5").prop("checked", true).change();
-    }
     const isBlankSlateData = !!(data && data.__blankSlate)
     const blankTrainerData = isBlankSlateData ? (data.trainers || {}) : null
 
@@ -1632,7 +1357,6 @@ function loadDataSource(data) {
     } 
 
     
-    applyPokemonColorsDefaultMoveCategories(data)
     jsonMoves = data["moves"]
     customMoves = data["custom_moves"]
     var jsonMove
@@ -1647,33 +1371,15 @@ function loadDataSource(data) {
       if (!isBlankSlateData) loadMovesData()
     }
 
-    if (settings.readIncludes || mechanics == "hge") {
+    if (settings.readIncludes) {
       const embeddedIncludes = data && data["includes"]
       const requiredIncludeKeys = ["poks", "moves", "items", "growths", "abilities"]
       const hasCompleteEmbeddedIncludes = embeddedIncludes && requiredIncludeKeys.every(function(key) {
         return Array.isArray(embeddedIncludes[key]) && embeddedIncludes[key].length > 0
       })
-      const hgeDefaultIncludes = typeof window !== "undefined"
-        ? window.HGE_DEFAULT_INCLUDES
-        : typeof HGE_DEFAULT_INCLUDES !== "undefined"
-          ? HGE_DEFAULT_INCLUDES
-          : null
-      const includeSource = hasCompleteEmbeddedIncludes
-        ? embeddedIncludes
-        : mechanics == "hge" && hgeDefaultIncludes
-          ? hgeDefaultIncludes
-          : mechanics === "tarnished-platinum"
-            ? window.TARNISHED_PLATINUM_SAVE_INCLUDES
-            : null
-
-      
+      const includeSource = hasCompleteEmbeddedIncludes ? embeddedIncludes : null
 
       if (includeSource) {
-        if (mechanics == "hge") {
-          console.log(
-            "[HGE Save] Using " + (hasCompleteEmbeddedIncludes ? "backup" : "shared fallback") + " include tables."
-          )
-        }
         includes = {}
         requiredIncludeKeys.forEach(function(key) {
           includes[key] = includeSource[key].slice()
@@ -1683,9 +1389,7 @@ function loadDataSource(data) {
         sav_item_names = includes["items"]
         sav_pok_growths = includes["growths"]
         sav_abilities = includes["abilities"]
-        window.HGE_SAVE_INCLUDES_READY = mechanics == "hge"
-        window.HGE_SAVE_INCLUDE_SOURCE = hasCompleteEmbeddedIncludes ? "backup" : "shared-fallback"
-        if (mechanics !== "hge" && mechanics !== "tarnished-platinum" && typeof window.extendSavArraysToGen67 === "function") {
+        if (typeof window.extendSavArraysToGen67 === "function") {
           window.extendSavArraysToGen67()
         }
       } else {
@@ -1703,13 +1407,6 @@ function loadDataSource(data) {
     if (localStorage.customsets) {
         console.log("loading box")
         customSets = JSON.parse(localStorage.customsets);
-        if (
-            typeof pruneUnavailableHgeMegaCustomSets === "function" &&
-            pruneUnavailableHgeMegaCustomSets(customSets)
-        ) {
-            localStorage.customsets = JSON.stringify(customSets)
-            console.log("[HGE] Removed persisted Mega sets that are not present in the loaded ROM data.")
-        }
         updateDex(customSets)
     }
 
