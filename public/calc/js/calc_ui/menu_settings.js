@@ -132,8 +132,9 @@ function setSettingsDefaults() {
     localStorage.dexSpeciesModalMode = 0
   }
 
-  if (typeof localStorage.hideCurrentAiMon === 'undefined') {
-    localStorage.hideCurrentAiMon = 1
+  if (typeof localStorage.hideCurrentAiMon === 'undefined' || localStorage.egShowCurrentAiMon !== '1') {
+    localStorage.hideCurrentAiMon = 0
+    localStorage.egShowCurrentAiMon = '1'
   }
 
   if (typeof localStorage.showAbilitySlot === 'undefined') {
