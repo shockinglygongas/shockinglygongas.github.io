@@ -226,8 +226,8 @@ input[type="file"] {
         justify-content: flex-end;
     }
 
-    html:not(.gen5ui) #p2 > .poke-sprite {
-        top: calc(80px + var(--g5-tags-extra, 0px));
+    #p2 > .poke-sprite {
+        top: 80px;
     }
 }
 
@@ -2627,79 +2627,6 @@ input {
     font-style: italic;
 }
 
-#ai-container.gen5-ai-panel {
-    box-sizing: border-box;
-    width: min(780px, calc(100vw - 32px));
-    right: max(16px, calc((100vw - 780px) / 2));
-    top: 16px;
-    padding: 24px;
-    max-height: calc(100dvh - 32px);
-    overflow: auto;
-    line-height: 1.5;
-}
-
-.gen5-ai-panel .ai-close {
-    flex: none;
-    color: inherit;
-    background: transparent;
-    border: 1px solid #777;
-    border-radius: 5px;
-    font-size: 24px;
-    line-height: 1;
-    width: 36px;
-    height: 36px;
-    cursor: pointer;
-}
-
-.gen5-ai-panel .ai-header { margin-bottom: 16px; }
-
-.gen5-ai-panel .ai-move-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-    font-size: 24px;
-    font-weight: 600;
-}
-
-#gen5-ai-move {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    height: auto;
-    padding: 4px 8px;
-    font: inherit;
-    color: inherit;
-    background: #181818;
-    border: 1px solid #777;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-#gen5-ai-move option { font-size: 16px; }
-
-.gen5-ai-panel summary { cursor: pointer; }
-.gen5-ai-panel p { margin: 8px 0; }
-.gen5-ai-panel .ai-section-title { margin: 0 0 12px; font-size: 17px; }
-.gen5-ai-panel .ai-rule { margin: 12px 0; }
-.gen5-ai-panel .ai-branch { margin: 6px 0 10px 12px; padding-left: 12px; border-left: 2px solid #555; }
-.gen5-ai-panel .ai-conditions { margin: 4px 0; padding-left: 22px; }
-.gen5-ai-panel .ai-outcome { margin: 6px 0; }
-.gen5-ai-panel .ai-score { font-weight: 600; }
-.gen5-ai-panel .ai-score-up { color: #8cdea0; }
-.gen5-ai-panel .ai-score-down { color: #ffb0a8; }
-.gen5-ai-panel .ai-end, .gen5-ai-panel .ai-shared-roll { color: #bbb; font-size: 14px; }
-.gen5-ai-panel .ai-reading-notes { font-size: 14px; color: #ccc; }
-.gen5-ai-panel .ai-name-list { margin: 4px 0; }
-.gen5-ai-panel .ai-otherwise { margin-top: 8px; }
-
-@media (max-width: 600px) {
-    #ai-container.gen5-ai-panel { padding: 16px; border-radius: 12px; font-size: 14px; }
-    .gen5-ai-panel .ai-move-title { font-size: 20px; }
-    .gen5-ai-panel .ai-branch { margin-left: 4px; padding-left: 8px; }
-}
-
 .move-ai-preview {
     background: #181818;
     border: solid 1px rgba(255,255,255,0.22);
@@ -3509,26 +3436,6 @@ table td {
     line-height: 1.35;
 }
 
-.trainer-preview-double-ko {
-    grid-column: 1 / -1;
-}
-
-.trainer-preview-double-ko .trainer-preview-double-ko-toggle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: fit-content;
-    margin-top: 6px;
-    cursor: pointer;
-}
-
-.trainer-preview-double-ko-toggle .mini-switch {
-    flex-shrink: 0;
-    width: 32px;
-    height: 16px;
-    margin-right: 0;
-}
-
 .trainer-preview-exp-total {
     width: calc(100% - 20px);
     margin: 18px 10px 0 auto;
@@ -3892,22 +3799,6 @@ body.hide-party-data .player-party .bp-info {
     margin-top:  20px;
     border: 1px solid #bb86fc;
     margin-bottom: 20px;
-}
-
-#edge {
-    line-height: 20px;
-    margin-right: 10px;
-    background: none;
-    border-radius: 5px;
-    border: 1px solid #bb86fc;
-    padding: 0px 4px;
-    color: #bb86fc;
-    width: 60px;
-    text-align: center;
-    cursor: pointer;
-    margin-left: 13px;
-    margin-top:  20px;
-    display: none;
 }
 
 #player-poks-filter {
@@ -4870,7 +4761,7 @@ th {
 }
 
 .info-group.top.opp {
-    margin-top: calc(20px + var(--g5-tags-extra, 0px));
+    margin-top: 20px;
 }
 .set-selector {
     width: 100%;
@@ -5650,14 +5541,6 @@ table.field {
 
   #show-ai {
     display: none !important;
-  }
-
-  #show-ai.gen5-ai-button {
-    display: block !important;
-    position: static;
-    margin: 8px 0 12px auto;
-    height: 32px;
-    line-height: 32px;
   }
 
   .mobile-box-shortcut-dialog {
@@ -6745,7 +6628,7 @@ table.field {
     .panel-wrapper.mobile-dual-panel-layout #p2 .switch-infos,
     .panel-wrapper.mobile-dual-panel-layout #p2 .trainer-preview-label:not(.opposing-team-heading),
     .panel-wrapper.mobile-dual-panel-layout #p2 .trainer-preview-separator,
-    .panel-wrapper.mobile-dual-panel-layout #p2 .trainer-preview-warning:not(.trainer-preview-double-ko) {
+    .panel-wrapper.mobile-dual-panel-layout #p2 .trainer-preview-warning {
         display: none !important;
     }
 

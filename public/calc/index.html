@@ -18,7 +18,7 @@
         })();
     </script>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css?eg2" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?eg13" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?eg14" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/styles/ag-theme-alpine-dark.css">
     <link type="text/css" rel="stylesheet" href="./css/frags.css?eg2" />
     <link type="text/css" rel="stylesheet" href="./css/encounters.css?eg2" />
@@ -1028,7 +1028,6 @@
 
                 </div>
                 <div id="clear-party">Clear</div>
-                <div id="edge">Edge</div>
             </div>
             <div class="tag-partner-preview-wrapper">
                 <div class="trainer-preview-separator tag-partner-header">
@@ -2434,13 +2433,11 @@
                 <div id="battle-log-view">
                     <div id="battle-log-source-tabs" role="tablist" aria-label="Battle log source" style="display:none;">
                         <button type="button" class="battle-log-source-tab active" data-battle-log-source="emulator" role="tab" aria-selected="true">Emulator Battle Logs</button>
-                        <button type="button" class="battle-log-source-tab" data-battle-log-source="save-file" role="tab" aria-selected="false">Save File Battle Logs</button>
                     </div>
                     <div id="battle-log-toolbar">
                         <button type="button" id="sync-battle-log" class="battle-log-toolbar-btn">Sync</button>
-                        <button type="button" id="load-battle-log-file" class="battle-log-toolbar-btn">Load Battle Log (from Desmume Save Folder "Battery/Dumps")</button>
+                        <button type="button" id="load-battle-log-file" class="battle-log-toolbar-btn">Load Battle Log</button>
                         <button type="button" id="download-edited-battle-log-file" class="battle-log-toolbar-btn" style="display:none;">Download Edited Attempt</button>
-                        <button type="button" id="clear-save-file-battle-log" class="battle-log-toolbar-btn battle-log-danger-btn" style="display:none;">Clear Battle Log &amp; Download Save</button>
                         <label class="battle-log-edit-toggle battle-log-toolbar-toggle">
                             <span>Important Trainers Only</span>
                             <input type="checkbox" id="battle-log-important-trainers-toggle">
@@ -2525,12 +2522,12 @@
     <script type="text/javascript" src="./js/calc_ui/utility_functions.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/master_file_poller.js"></script>
     <script type="text/javascript" src="./js/calc_ui/menu_settings.js?eg4"></script>
-    <script type="text/javascript" src="./js/fragsheet/aggrid_options.js?eg3"></script>
+    <script type="text/javascript" src="./js/fragsheet/aggrid_options.js?eg4"></script>
     <script type="text/javascript" src="./js/fragsheet/controls.js?eg2"></script>
     <script type="text/javascript" src="./js/fragsheet/move_changes.js?eg3"></script>
     <script type="text/javascript" src="./js/fragsheet/battle_log_split_rules.js?eg3"></script>
-    <script type="text/javascript" src="./js/fragsheet/battle_log.js?eg4"></script>
-    <script type="text/javascript" src="./js/calc_ui/box_view.js?eg3"></script>
+    <script type="text/javascript" src="./js/fragsheet/battle_log.js?eg5"></script>
+    <script type="text/javascript" src="./js/calc_ui/box_view.js?eg4"></script>
     <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg3"></script>
@@ -2538,17 +2535,17 @@
     <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg13"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg5"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
-    <script type="text/javascript" src="./js/initialize.js?eg3"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg7"></script>
+    <script type="text/javascript" src="./js/initialize.js?eg4"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg8"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
     <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?eg3"></script>
     
-    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg3"></script>
+    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg4"></script>
 
     <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg2"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?eg6"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg7"></script>
 
 
 
@@ -2556,7 +2553,6 @@
     <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?eg2"></script> -->
 
     <script type="text/javascript" src="./js/savereaders/enums.js?eg3"></script>
-    <script type="text/javascript" src="./js/savereaders/savereader.js?eg2"></script>
     <script type="text/javascript" src="./js/savereaders/save_constants/evergreen.js?eg2"></script>
     <script type="text/javascript" src="./js/savereaders/savereader_g3.js?eg2"></script>
 
@@ -2598,9 +2594,9 @@
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
     <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?eg14"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg15"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?eg3"></script>
-    <script type="text/javascript" src="./js/moveset_import.js?eg4"></script>
+    <script type="text/javascript" src="./js/moveset_import.js?eg5"></script>
     <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>
     <script type="text/javascript" src="./js/analytics/index.js?eg2"></script>
 

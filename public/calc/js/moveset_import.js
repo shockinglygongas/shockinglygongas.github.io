@@ -337,18 +337,9 @@ $("#exportL").click(function () {
 });
 
 $('#save-pok').click(function () {
-	var updatedWritableSave = false;
-	if (typeof hasWritableDsSaveForCurrentSelection === "function" && hasWritableDsSaveForCurrentSelection()) {
-		updatedWritableSave = updatePartyPKMN() === true;
-	}
-
 	ExportPokemon($("#p1"), { includeStatus: typeof rememberHpStatusEnabled === "function" ? rememberHpStatusEnabled() : true });
 	$('#import').click()
 	$(this).text("Saved!")
-
-	if (updatedWritableSave && typeof addSaveBtn === "function") {
-		addSaveBtn()
-	}
 
 	$('.import-team-text').val("")
 	displayParty()

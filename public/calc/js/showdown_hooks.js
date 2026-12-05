@@ -468,17 +468,6 @@ $(document).ready(function() {
 
     $(document).on('click', '#opposing-ko-toggle', toggleMobileOpponentKo)
 
-    $(document).on('change', '#double-ko-preview-toggle', function() {
-        g5DoubleKoPreviewState.enabled = this.checked
-        refresh_next_in()
-    })
-
-    $(document).on('change', '#singles-format, #doubles-format', function() {
-        if (typeof g5DoubleKoPreviewState !== "undefined" &&
-            (g5DoubleKoPreviewState.available || (settings.gameSwitchIn >= 5 && settings.gameSwitchIn <= 7))) {
-            queueRefreshNextIn()
-        }
-    })
 
     $(document).on('click', '#mid-panel-layout-toggle', function() {
         if (!isMidPanelLayoutToggleViewport()) {
@@ -746,10 +735,6 @@ $(document).ready(function() {
             destination = $('.player-party')
             $('.player-party').css('display', 'flex')
             $('#clear-party').css('display', 'inline-block')
-
-            if (saveUploaded) {
-                $('#edge').css('display', 'inline-block')
-            }
             destination.append(pok)
 
             currentParty.push(species_name)
@@ -763,7 +748,6 @@ $(document).ready(function() {
             if ($('.player-party').children().length == 0) {
                 $('.player-party').hide()
                 $('#clear-party').hide()
-                $('#edge').hide()
             }
         }
         if (typeof clearPartyPreviewSlotOverrides === 'function') {
@@ -782,7 +766,6 @@ $(document).ready(function() {
         $('.player-party').html("")
         $('.player-party').hide()
         $('#clear-party').hide()
-        $('#edge').hide()
         currentParty = []
         localStorage.currentParty = ""
         if (typeof clearPartyPreviewSlotOverrides === 'function') {

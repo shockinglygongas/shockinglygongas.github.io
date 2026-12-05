@@ -43,13 +43,6 @@
             .replace(/'/g, "&#39;");
     }
 
-    function safeCleanString(value) {
-        if (typeof window.cleanString === "function") {
-            return window.cleanString(String(value ?? ""));
-        }
-        return String(value ?? "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-    }
-
     function toBattleSpriteSlug(value) {
         const raw = String(value ?? "").toLowerCase();
         return raw
@@ -124,17 +117,7 @@
         return `<span class="box-type-icon type-icon-${escHtml(toBattleSpriteSlug(typeName))}${classSuffix}" aria-hidden="true" title="${escHtml(typeName)}"></span>`;
     }
 
-    // The Gen 5 UI (css/gen5.css) draws battles as rows in a panel per split, the team with still sprites and the
-    // battle screen's move buttons, and words a few labels differently. The classic markup is unchanged.
-    function isGen5Ui() {
-        return document.documentElement.classList.contains("gen5ui");
-    }
-
     function renderBattleLogMoveChip(moveName) {
-        if (isGen5Ui()) {
-            const typeSlug = moveName ? toBattleSpriteSlug(getBattleLogMoveType(moveName)) : "none";
-            return `<span class="g5-log-move" data-g5-type="${escHtml(typeSlug)}"><span>${escHtml(moveName ? getBattleLogMoveDisplayName(moveName) : "-")}</span></span>`;
-        }
         if (!moveName) {
             return '<div class="box-move box-move-empty">-</div>';
         }
@@ -220,24 +203,6 @@
             return backupData.order;
         }
         return null;
-    }
-
-    function assignSaveFileBattleLogSplitIndexes(sessions) {
-        const rules = window.battleLogSplitRules;
-        const progression = getBattleLogProgressionConfig();
-        if (!rules || typeof rules.assignSplitIndexes !== "function" || !progression) {
-            return;
-        }
-
-        const normalizedSessions = Array.isArray(sessions) ? sessions : [];
-        const splitIndexes = rules.assignSplitIndexes(
-            normalizedSessions.map(getSessionTrainerId),
-            getCurrentTrainerOrder(),
-            progression
-        );
-        normalizedSessions.forEach((session, index) => {
-            session.saveFileSplitIndex = splitIndexes[index];
-        });
     }
 
     function getManualFragTrainerSplitIndex(trainerId) {
@@ -455,71 +420,11 @@
         const syncBtn = document.getElementById("sync-battle-log");
         const loadBtn = document.getElementById("load-battle-log-file");
         const downloadBtn = document.getElementById("download-edited-battle-log-file");
-        const clearSaveBtn = document.getElementById("clear-save-file-battle-log");
         const uploadStatus = document.getElementById("battle-log-upload-status");
         if (syncBtn) syncBtn.style.display = usingSaveFile ? "none" : "inline-flex";
         if (loadBtn) loadBtn.style.display = usingSaveFile ? "none" : "inline-flex";
         if (downloadBtn) downloadBtn.style.display = !usingSaveFile && hasEditableAttemptFileState() ? "inline-flex" : "none";
-        if (clearSaveBtn) {
-            const canClearLoadedSave = usingSaveFile
-                && window.Gen5SaveBattleLog
-                && typeof window.Gen5SaveBattleLog.clearSaveBattleLogData === "function"
-                && window.view instanceof Uint8Array
-                && window.view.length >= 0x80000;
-            clearSaveBtn.style.display = canClearLoadedSave ? "inline-flex" : "none";
-        }
         if (uploadStatus && usingSaveFile) uploadStatus.style.display = "none";
-    }
-
-    function clearedBattleLogSaveFileName() {
-        const meta = readLocalStorageJson(SAVE_FILE_BATTLE_LOG_SOURCE_META_KEY);
-        const sourceName = String(
-            meta && meta.fileName
-                ? meta.fileName
-                : (window.saveFileName || "pokemon-save.sav")
-        );
-        const dotIndex = sourceName.lastIndexOf(".");
-        return dotIndex > 0
-            ? `${sourceName.slice(0, dotIndex)}-battle-log-cleared${sourceName.slice(dotIndex)}`
-            : `${sourceName}-battle-log-cleared.sav`;
-    }
-
-    function downloadClearedSaveFileBattleLog() {
-        if (normalizeActiveBattleLogSource() !== "save-file"
-            || !window.Gen5SaveBattleLog
-            || typeof window.Gen5SaveBattleLog.clearSaveBattleLogData !== "function"
-            || !(window.view instanceof Uint8Array)) {
-            window.alert("Load a Generation 5 save with battle logs before clearing it.");
-            return;
-        }
-
-        const confirmed = window.confirm(
-            "Download a copy with all battle history and every Pokémon's KO, battles brought, and battles used counters cleared? The currently loaded save will not be changed."
-        );
-        if (!confirmed) return;
-
-        try {
-            const result = window.Gen5SaveBattleLog.clearSaveBattleLogData(window.view, {
-                baseVersion: String(window.baseVersion || "BW2"),
-            });
-            const blob = new Blob([result.bytes], { type: "application/octet-stream" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = clearedBattleLogSaveFileName();
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            if (result.skippedInvalidPokemon > 0) {
-                window.alert(
-                    `The battle history was cleared, but ${result.skippedInvalidPokemon} invalid Pokémon instance(s) had unreadable checksums and were left unchanged.`
-                );
-            }
-        } catch (error) {
-            console.error("Failed to clear save-file battle log", error);
-            window.alert(`Could not clear this save: ${error && error.message ? error.message : error}`);
-        }
     }
 
     function renderBattleLogEditModeToggle() {
@@ -617,34 +522,6 @@
         return !!(adapter && adapter.enabled) || hasSaveFileBattleLogData();
     }
 
-    function resolveGen5SaveLogSpeciesName(speciesId) {
-        const numericId = Number(speciesId);
-        if (!Number.isInteger(numericId) || numericId <= 0) {
-            return "Unknown";
-        }
-
-        const saveSpeciesNames = typeof sav_pok_names !== "undefined" && Array.isArray(sav_pok_names)
-            ? sav_pok_names
-            : (Array.isArray(window.sav_pok_names) ? window.sav_pok_names : []);
-        let speciesName = saveSpeciesNames[numericId];
-        if (typeof speciesName !== "string" || !speciesName.trim()) {
-            return "Unknown";
-        }
-
-        try {
-            const activeGen = typeof gen === "number" ? gen : window.gen;
-            const speciesById = typeof SPECIES_BY_ID !== "undefined" ? SPECIES_BY_ID : window.SPECIES_BY_ID;
-            const normalized = typeof cleanString === "function"
-                ? cleanString(speciesName)
-                : cleanSpeciesKey(speciesName);
-            if (speciesById && speciesById[activeGen] && speciesById[activeGen][normalized]) {
-                speciesName = speciesById[activeGen][normalized].name || speciesName;
-            }
-        } catch (_err) {
-        }
-        return String(speciesName).trim() || "Unknown";
-    }
-
     function getSaveLogSpeciesFamilyKeys(speciesName) {
         let family = [];
         if (typeof window.getSpeciesFamilyMembers === "function") {
@@ -657,323 +534,6 @@
             family = [speciesName];
         }
         return family.map(cleanSpeciesKey).filter(Boolean);
-    }
-
-    function createCurrentSaveMonResolver(saveMons) {
-        const candidates = (Array.isArray(saveMons) ? saveMons : [])
-            .filter((mon) => mon && mon.species)
-            .sort((left, right) => (left.storage === "party" ? -1 : 0) - (right.storage === "party" ? -1 : 0));
-        const bySpeciesId = new Map();
-        const bySpeciesName = new Map();
-        const byFamilyKey = new Map();
-
-        candidates.forEach((mon) => {
-            const speciesId = Number(mon.rawSpeciesId);
-            const speciesNameKey = cleanSpeciesKey(mon.species);
-            if (Number.isInteger(speciesId) && !bySpeciesId.has(speciesId)) {
-                bySpeciesId.set(speciesId, mon);
-            }
-            if (speciesNameKey && !bySpeciesName.has(speciesNameKey)) {
-                bySpeciesName.set(speciesNameKey, mon);
-            }
-            getSaveLogSpeciesFamilyKeys(mon.species).forEach((familyKey) => {
-                if (!byFamilyKey.has(familyKey)) {
-                    byFamilyKey.set(familyKey, mon);
-                }
-            });
-        });
-
-        return function resolveCurrentSaveMon(speciesId, loggedSpecies) {
-            const numericSpeciesId = Number(speciesId);
-            const exactNameKey = cleanSpeciesKey(loggedSpecies);
-            const exact = bySpeciesId.get(numericSpeciesId) || bySpeciesName.get(exactNameKey);
-            if (exact) return exact;
-
-            const familyKeys = getSaveLogSpeciesFamilyKeys(loggedSpecies);
-            for (let index = 0; index < familyKeys.length; index += 1) {
-                const familyMatch = byFamilyKey.get(familyKeys[index]);
-                if (familyMatch) return familyMatch;
-            }
-            return null;
-        };
-    }
-
-    function createImportedSaveSetAbilityResolver() {
-        let importedSets = null;
-        try {
-            importedSets = JSON.parse(localStorage.getItem("customsets") || "{}");
-        } catch (_err) {
-            importedSets = null;
-        }
-        const abilityBySpeciesKey = new Map();
-        const importedSpeciesKeys = new Set();
-        if (importedSets && typeof importedSets === "object") {
-            for (const importedSpecies in importedSets) {
-                if (!Object.prototype.hasOwnProperty.call(importedSets, importedSpecies)) continue;
-                const speciesKey = cleanSpeciesKey(importedSpecies);
-                const importedSet = importedSets[importedSpecies] && importedSets[importedSpecies]["My Box"];
-                if (!speciesKey || !importedSet) continue;
-                importedSpeciesKeys.add(speciesKey);
-                if (abilityBySpeciesKey.has(speciesKey)) continue;
-                const ability = importedSet && typeof importedSet.ability === "string"
-                    ? importedSet.ability.trim()
-                    : "";
-                if (ability && ability !== "Unknown") {
-                    abilityBySpeciesKey.set(speciesKey, ability);
-                }
-            }
-        }
-
-        const resolveImportedSaveSetAbility = function (speciesName) {
-            const speciesKey = cleanSpeciesKey(speciesName);
-            if (!speciesKey) return "";
-            return abilityBySpeciesKey.get(speciesKey) || "";
-        };
-        resolveImportedSaveSetAbility.hasSpecies = function (speciesName) {
-            return importedSpeciesKeys.has(cleanSpeciesKey(speciesName));
-        };
-        return resolveImportedSaveSetAbility;
-    }
-
-    function resolveSaveLogDisplaySpecies(speciesId, loggedSpecies, savedMon, resolveImportedSaveSetAbility) {
-        if (!savedMon || !savedMon.species) {
-            return loggedSpecies;
-        }
-
-        const savedSpecies = String(savedMon.species).trim();
-        const isExactSpeciesIdMatch = Number(savedMon.rawSpeciesId) === Number(speciesId);
-        const isDifferentSpeciesName = cleanSpeciesKey(savedSpecies) !== cleanSpeciesKey(loggedSpecies);
-        const hasImportedForm = resolveImportedSaveSetAbility
-            && typeof resolveImportedSaveSetAbility.hasSpecies === "function"
-            && resolveImportedSaveSetAbility.hasSpecies(savedSpecies);
-
-        return isExactSpeciesIdMatch && isDifferentSpeciesName && hasImportedForm
-            ? savedSpecies
-            : loggedSpecies;
-    }
-
-    function resolveGen5SaveLogSpeciesId(speciesName) {
-        const targetKey = cleanSpeciesKey(speciesName);
-        if (!targetKey) return null;
-
-        const saveSpeciesNames = typeof sav_pok_names !== "undefined" && Array.isArray(sav_pok_names)
-            ? sav_pok_names
-            : (Array.isArray(window.sav_pok_names) ? window.sav_pok_names : []);
-        for (let speciesId = 1; speciesId < saveSpeciesNames.length; speciesId += 1) {
-            if (cleanSpeciesKey(saveSpeciesNames[speciesId]) === targetKey) {
-                return speciesId;
-            }
-        }
-        return null;
-    }
-
-    function resolveStoredSaveLogDisplaySpecies(mon, resolveImportedSaveSetAbility) {
-        const loggedSpecies = String(mon && mon.loggedSpecies || "").trim();
-        if (!loggedSpecies) {
-            return mon && mon.species;
-        }
-
-        const storedRecordedSpeciesId = Number(mon.recordedSpeciesId);
-        const recordedSpeciesId = Number.isInteger(storedRecordedSpeciesId) && storedRecordedSpeciesId > 0
-            ? storedRecordedSpeciesId
-            : resolveGen5SaveLogSpeciesId(loggedSpecies);
-        if (!Number.isInteger(recordedSpeciesId)) {
-            return loggedSpecies;
-        }
-
-        const currentSpecies = String(mon.currentSpecies || mon.species || loggedSpecies).trim();
-        const storedCurrentSpeciesId = Number(mon.currentSpeciesId);
-        const currentSpeciesId = Number.isInteger(storedCurrentSpeciesId) && storedCurrentSpeciesId > 0
-            ? storedCurrentSpeciesId
-            : Number(mon.rawSpeciesId);
-        return resolveSaveLogDisplaySpecies(
-            recordedSpeciesId,
-            loggedSpecies,
-            { species: currentSpecies, rawSpeciesId: currentSpeciesId },
-            resolveImportedSaveSetAbility
-        );
-    }
-
-    function buildSaveLogPartyMon(speciesId, resolveCurrentSaveMon, resolveImportedSaveSetAbility) {
-        const loggedSpecies = resolveGen5SaveLogSpeciesName(speciesId);
-        const savedMon = resolveCurrentSaveMon(speciesId, loggedSpecies);
-        if (!savedMon) {
-            return {
-                species: loggedSpecies,
-                loggedSpecies,
-                recordedSpeciesId: speciesId,
-                rawSpeciesId: speciesId,
-                heldItem: "None",
-                ability: "Unknown",
-                nature: "Unknown",
-                battleCounters: { koCount: 0, battlesBrought: 0, battlesUsed: 0 },
-                moves: [],
-            };
-        }
-
-        const importedAbility = resolveImportedSaveSetAbility(savedMon.species);
-        const displaySpecies = resolveSaveLogDisplaySpecies(
-            speciesId,
-            loggedSpecies,
-            savedMon,
-            resolveImportedSaveSetAbility
-        );
-
-        return {
-            species: displaySpecies,
-            loggedSpecies,
-            currentSpecies: savedMon.species || loggedSpecies,
-            currentSpeciesId: Number(savedMon.rawSpeciesId) || speciesId,
-            recordedSpeciesId: speciesId,
-            rawSpeciesId: speciesId,
-            nickname: savedMon.nickname || "",
-            gender: savedMon.gender || "",
-            heldItem: "None",
-            ability: importedAbility || savedMon.ability || "Unknown",
-            nature: savedMon.nature || "Unknown",
-            level: savedMon.level,
-            evs: savedMon.evs || null,
-            ivs: savedMon.ivs || null,
-            met: savedMon.met || "",
-            storage: savedMon.storage || "",
-            partySlot: savedMon.partySlot,
-            box: savedMon.box,
-            boxSlot: savedMon.boxSlot,
-            battleCounters: savedMon.battleCounters || {
-                koCount: Number(savedMon.koCount) || 0,
-                battlesBrought: Number(savedMon.battlesBrought) || 0,
-                battlesUsed: Number(savedMon.battlesUsed) || 0,
-            },
-            moves: [],
-        };
-    }
-
-    function createTrainerSpeciesResolver() {
-        // Use the same loaded trainer sets as the calculator, including all six slots.
-        const activeSetdex = typeof setdex !== "undefined" && setdex && typeof setdex === "object"
-            ? setdex
-            : window.setdex;
-        const speciesByTrainerId = new Map();
-        if (!activeSetdex || typeof activeSetdex !== "object") {
-            return function () { return []; };
-        }
-
-        Object.keys(activeSetdex).forEach((speciesName) => {
-            const speciesSets = activeSetdex[speciesName];
-            if (!speciesSets || typeof speciesSets !== "object") return;
-            Object.keys(speciesSets).forEach((setName) => {
-                const setData = speciesSets[setName];
-                if (!setData) return;
-                const trainerId = Number(setData.tr_id);
-                const subIndex = Number(setData.sub_index);
-                if (!Number.isInteger(trainerId) || trainerId <= 0
-                    || !Number.isInteger(subIndex) || subIndex < 0 || subIndex >= 6) return;
-                if (!speciesByTrainerId.has(trainerId)) {
-                    speciesByTrainerId.set(trainerId, []);
-                }
-                const speciesBySubIndex = speciesByTrainerId.get(trainerId);
-                if (!speciesBySubIndex[subIndex]) {
-                    speciesBySubIndex[subIndex] = speciesName;
-                }
-            });
-        });
-        return function resolveTrainerSpecies(trainerId) {
-            return speciesByTrainerId.get(Number(trainerId)) || [];
-        };
-    }
-
-    function buildSaveFileBattleLogPayload(parsedLog, saveMons) {
-        const records = parsedLog && Array.isArray(parsedLog.records) ? parsedLog.records : [];
-        const events = [];
-        const resolveCurrentSaveMon = createCurrentSaveMonResolver(saveMons);
-        const resolveImportedSaveSetAbility = createImportedSaveSetAbilityResolver();
-        const resolveTrainerSpecies = createTrainerSpeciesResolver();
-
-        records.forEach((record, recordIndex) => {
-            const playerCount = Math.min(6, Math.max(0, Number(record.playerCount) || 0));
-            if (!playerCount) return;
-            const party = record.playerSpeciesIds.slice(0, playerCount)
-                .map((speciesId) => buildSaveLogPartyMon(
-                    speciesId,
-                    resolveCurrentSaveMon,
-                    resolveImportedSaveSetAbility
-                ));
-            const enemySpecies = resolveTrainerSpecies(record.trainerId);
-
-            events.push({
-                type: "session_start",
-                enemyTrainerIdA: record.trainerId,
-                pParty: party,
-                hideMoves: true,
-                hideHeldItems: true,
-                saveFileRecordIndex: recordIndex,
-            });
-
-            record.playerKoCreditsByEnemy.forEach((playerCredit, enemyIndex) => {
-                if (Number(playerCredit) === GEN5_SAVE_PARTNER_KO_CREDIT) {
-                    events.push({
-                        type: "partnerKo",
-                        turn: enemyIndex,
-                        aiSpecies: enemySpecies[enemyIndex] || "Unknown",
-                        aiPartySlot: enemyIndex,
-                    });
-                    return;
-                }
-                const playerIndex = Number(playerCredit) - 1;
-                if (playerIndex < 0 || playerIndex >= party.length) return;
-                events.push({
-                    type: "pKo",
-                    turn: enemyIndex,
-                    pSlot: playerIndex,
-                    pSpecies: party[playerIndex].species,
-                    aiSpecies: enemySpecies[enemyIndex] || "Unknown",
-                    aiPartySlot: enemyIndex,
-                });
-            });
-
-            record.aiKoCreditsByPlayer.slice(0, playerCount).forEach((enemyCredit, playerIndex) => {
-                const enemyIndex = Number(enemyCredit) - 1;
-                if (enemyIndex < 0 || enemyIndex >= 6) return;
-                events.push({
-                    type: "aiKo",
-                    turn: playerIndex,
-                    pSlot: playerIndex,
-                    pSpecies: party[playerIndex].species,
-                    aiSpecies: enemySpecies[enemyIndex] || "Unknown",
-                    aiPartySlot: enemyIndex,
-                });
-            });
-
-            events.push({ type: "session_end" });
-        });
-
-        return {
-            version: "gen5-save-v2",
-            sourceType: "save-file",
-            preserveDuplicateTrainers: true,
-            overflow: !!(parsedLog && parsedLog.overflow),
-            omittedCorruptRecordCount: Math.max(
-                0,
-                Number(parsedLog && parsedLog.omittedCorruptRecordCount) || 0
-            ),
-            corruptRecordReason: String(parsedLog && parsedLog.corruptRecordReason || ""),
-            recordCount: records.length,
-            pokemonBattleCounters: (Array.isArray(saveMons) ? saveMons : [])
-                .filter((mon) => mon && mon.species)
-                .map((mon) => {
-                    const counters = mon.battleCounters && typeof mon.battleCounters === "object"
-                        ? mon.battleCounters
-                        : mon;
-                    return {
-                        species: String(mon.species),
-                        rawSpeciesId: Number(mon.rawSpeciesId) || 0,
-                        koCount: Math.max(0, Number(counters.koCount) || 0),
-                        battlesBrought: Math.max(0, Number(counters.battlesBrought) || 0),
-                        battlesUsed: Math.max(0, Number(counters.battlesUsed) || 0),
-                    };
-                }),
-            events,
-        };
     }
 
     function isSaveFileBattleLogActive() {
@@ -1033,48 +593,6 @@
         refreshSaveFileBattleCounterCache();
         if (!isSaveFileBattleLogActive()) return null;
         return saveFileBattlesBroughtBySpecies[cleanSpeciesKey(speciesName)] || 0;
-    }
-
-    function updateSaveFileBattleLog(parsedLog, saveMons, fileName, options) {
-        const settings = options && typeof options === "object" ? options : {};
-        const hasLogs = !!(parsedLog && parsedLog.valid && parsedLog.hasLogs && Array.isArray(parsedLog.records));
-        try {
-            if (!hasLogs) {
-                localStorage.removeItem(SAVE_FILE_BATTLE_LOG_STORAGE_KEY);
-                localStorage.removeItem(SAVE_FILE_BATTLE_LOG_SOURCE_META_KEY);
-                if (activeBattleLogSource === "save-file") {
-                    activeBattleLogSource = "emulator";
-                    localStorage.setItem(BATTLE_LOG_ACTIVE_SOURCE_KEY, activeBattleLogSource);
-                }
-            } else {
-                const payload = buildSaveFileBattleLogPayload(parsedLog, saveMons);
-                localStorage.setItem(SAVE_FILE_BATTLE_LOG_STORAGE_KEY, JSON.stringify(payload));
-                localStorage.setItem(SAVE_FILE_BATTLE_LOG_SOURCE_META_KEY, JSON.stringify({
-                    type: "save_file",
-                    fileName: String(fileName || "save file"),
-                    label: `Source: ${String(fileName || "uploaded save")} (save file)`,
-                    loadedAt: Date.now(),
-                    recordCount: parsedLog.records.length,
-                    overflow: !!parsedLog.overflow,
-                }));
-                if (settings.activate !== false) {
-                    activeBattleLogSource = "save-file";
-                    localStorage.setItem(BATTLE_LOG_ACTIVE_SOURCE_KEY, activeBattleLogSource);
-                }
-            }
-        } catch (err) {
-            console.error("Failed to store save-file battle logs", err);
-        }
-
-        renderBattleLogSourceTabs();
-        applyBattleLogTabVisibility();
-        updateBattleLogToolbarState();
-        if (typeof window.refreshMainPageHeaderState === "function") {
-            window.refreshMainPageHeaderState();
-        }
-        if (document.getElementById("battle-log-container")) {
-            renderBattleLogView(true);
-        }
     }
 
     function decodePackedBattleLogPayload(payloadBytes) {
@@ -1434,15 +952,6 @@
                 nextMon.species = Number.isInteger(speciesId)
                     ? decodeEnumId(speciesId, "species")
                     : nextMon.species;
-                if (payloadVersion === "gen5-save-v2") {
-                    nextMon.species = resolveStoredSaveLogDisplaySpecies(
-                        nextMon,
-                        context && context.resolveImportedSaveSetAbility
-                    );
-                    if (Number.isInteger(Number(nextMon.recordedSpeciesId))) {
-                        nextMon.rawSpeciesId = Number(nextMon.recordedSpeciesId);
-                    }
-                }
                 nextMon.heldItem = decodeEnumId(nextMon.heldItem, "item");
                 if (Number.isInteger(nextMon.natureId)) {
                     nextMon.nature = decodeNatureId(nextMon.natureId, adapter);
@@ -1451,19 +960,7 @@
                     nextMon.nature = decodeNatureId(nextMon.nature, adapter);
                 }
 
-                if (payloadVersion === "gen5-save-v2") {
-                    const storedAbility = decodeEnumId(nextMon.ability, "ability");
-                    const hasStoredAbility = typeof storedAbility === "string"
-                        && storedAbility.trim()
-                        && storedAbility !== "Unknown";
-                    nextMon.ability = hasStoredAbility
-                        ? storedAbility
-                        : context && typeof context.resolveImportedSaveSetAbility === "function"
-                            ? context.resolveImportedSaveSetAbility(nextMon.species) || "Unknown"
-                            : "Unknown";
-                } else {
-                    nextMon.ability = decodeEnumId(nextMon.ability, "ability");
-                }
+                nextMon.ability = decodeEnumId(nextMon.ability, "ability");
 
                 if (Array.isArray(nextMon.moves)) {
                     nextMon.moves = nextMon.moves.map((moveId) => decodeMoveId(moveId));
@@ -1588,47 +1085,6 @@
         }
     }
 
-    function groupSessions(records) {
-        const sessions = [];
-        let current = null;
-
-        records.forEach((record) => {
-            const type = record && record.type;
-
-            if (type === "session_start") {
-                if (current) {
-                    current.incomplete = true;
-                    sessions.push(current);
-                }
-                current = {
-                    start: record,
-                    events: [],
-                    end: null,
-                    incomplete: false
-                };
-                return;
-            }
-
-            if (!current) return;
-
-            if (type === "session_end") {
-                current.end = record;
-                sessions.push(current);
-                current = null;
-                return;
-            }
-
-            current.events.push(record);
-        });
-
-        if (current) {
-            current.incomplete = true;
-            sessions.push(current);
-        }
-
-        return sessions;
-    }
-
     function groupRawSessions(records) {
         const sessions = [];
         let current = null;
@@ -1694,50 +1150,15 @@
         };
     }
 
-    function alignSaveFileEventSpecies(session, resolveTrainerSpecies) {
-        const party = Array.isArray(session && session.start && session.start.pParty)
-            ? session.start.pParty
-            : [];
-        const enemySpecies = resolveTrainerSpecies(getSessionTrainerId(session));
-        const events = Array.isArray(session && session.events) ? session.events : [];
-        events.forEach((event) => {
-            if (!event || !["pKo", "aiKo", "partnerKo"].includes(event.type)) return;
-            // Cached save imports may contain labels from an older trainer dataset.
-            // The saved trainer ID and enemy party slot remain authoritative.
-            if (enemySpecies.length && Number.isInteger(event.aiPartySlot)
-                && event.aiPartySlot >= 0 && event.aiPartySlot < 6) {
-                event.aiSpecies = enemySpecies[event.aiPartySlot] || "Unknown";
-            }
-            if (event.type === "partnerKo") return;
-            const partySlot = Number(event.pSlot);
-            const partyMon = Number.isInteger(partySlot) ? party[partySlot] : null;
-            if (partyMon && partyMon.species) {
-                event.pSpecies = partyMon.species;
-            }
-        });
-    }
-
     function buildBattleLogSessionsFromPayload(payload) {
         const records = getBattleLogRecordsArray(payload);
         const rawSessions = groupRawSessions(records);
         const payloadVersion = getBattleLogPayloadVersion(payload);
-        const context = {
-            payloadVersion,
-            resolveImportedSaveSetAbility: payloadVersion === "gen5-save-v2"
-                ? createImportedSaveSetAbilityResolver()
-                : null,
-        };
+        const context = { payloadVersion };
         const sessions = rawSessions.map((rawSession) => decodeRawSession(rawSession, context));
-        if (payloadVersion === "gen5-save-v2") {
-            const resolveTrainerSpecies = createTrainerSpeciesResolver();
-            sessions.forEach((session) => alignSaveFileEventSpecies(session, resolveTrainerSpecies));
-        }
         const normalizedSessions = payload && payload.preserveDuplicateTrainers
             ? sessions
             : dedupeSessionsByTrainerId(sessions);
-        if (payloadVersion === "gen5-save-v2") {
-            assignSaveFileBattleLogSplitIndexes(normalizedSessions);
-        }
         return normalizedSessions;
     }
 
@@ -2074,7 +1495,7 @@
             if (!exists) activeBattleLogSplitFilter = "all";
         }
 
-        let html = `<div class="battle-log-split-tab${activeBattleLogSplitFilter === "all" ? " active" : ""}" data-battle-log-split="all">${isGen5Ui() ? "All splits" : "All Splits"}</div>`;
+        let html = `<div class="battle-log-split-tab${activeBattleLogSplitFilter === "all" ? " active" : ""}" data-battle-log-split="all">All Splits</div>`;
         html += splitTabs.map((tab) => {
             const isActive = Number(activeBattleLogSplitFilter) === Number(tab.index);
             return `<div class="battle-log-split-tab${isActive ? " active" : ""}" data-battle-log-split="${escHtml(tab.index)}">${escHtml(tab.label)}</div>`;
@@ -2577,23 +1998,6 @@
                 `
                 : "";
 
-            if (isGen5Ui()) {
-                return `
-                <div class="battle-team-card${koLookup[idx] ? " ko" : ""}${hideMoves ? " no-moves" : ""}">
-                    ${editButton}
-                    <div class="battle-team-sprite-wrap g5-anim-host">
-                        <canvas class="g5-still" width="1" height="1" data-gif="${escHtml(animatedFrontSpritePath(mon.species))}" data-fallback="${escHtml(spritePath(mon.species))}" data-fallback-pixel data-max="190x100" role="img" aria-label="${escHtml(speciesName)}"></canvas>
-                        <img class="g5-anim" alt="">
-                        ${itemPath ? `<img class="battle-team-item" src="${itemPath}" alt="${escHtml(mon.heldItem || "")}" title="${escHtml(mon.heldItem || "")}" onerror="this.style.display='none'">` : ""}
-                    </div>
-                    <div class="g5-team-name">${escHtml(speciesName)}${isFainted ? ' <span class="g5-fainted">Fainted</span>' : ""}</div>
-                    <div class="g5-team-fact">${escHtml(mon.ability || "Unknown")}</div>
-                    <div class="g5-team-fact">${escHtml(mon.nature || "Unknown")}</div>
-                    ${hideMoves ? "" : `<div class="g5-team-moves">${moves.map(renderBattleLogMoveChip).join("")}</div>`}
-                </div>
-            `;
-            }
-
             return `
                 <div class="battle-team-card${koLookup[idx] ? " ko" : ""}${hideMoves ? " no-moves" : ""}">
                     ${editButton}
@@ -2733,9 +2137,8 @@
         }
 
         const pKos = getDisplayedPlayerKoEvents(session);
-        const gen5 = isGen5Ui();
-        const youLabel = gen5 ? "Your Pokémon" : "You";
-        const foeLabel = gen5 ? "Knocked out" : "Enemy KO'd";
+        const youLabel = "You";
+        const foeLabel = "Enemy KO'd";
 
         if (!pKos.length) {
             return `
@@ -2777,7 +2180,7 @@
         return `
             <div class="battle-events">
                 <div class="battle-events-header">
-                    <div>${hasPartnerKo ? (gen5 ? "Yours and your partner's" : "You / Partner") : youLabel}</div>
+                    <div>${hasPartnerKo ? "You / Partner" : youLabel}</div>
                     <div>${foeLabel}</div>
                 </div>
                 ${rows}
@@ -2949,10 +2352,7 @@
         const trainerName = parseTrainerName(trainerId);
         const deathCount = getPlayerDeathCount(session);
         const deathSummaryClass = deathCount > 0 ? "deaths" : "deathless";
-        let deathSummaryText = deathCount > 0 ? `${deathCount} Deaths` : "Deathless";
-        if (isGen5Ui()) {
-            deathSummaryText = deathCount === 0 ? "No deaths" : `${deathCount} ${deathCount === 1 ? "death" : "deaths"}`;
-        }
+        const deathSummaryText = deathCount > 0 ? `${deathCount} Deaths` : "Deathless";
         const trainerTitle = renderBattleLogTrainerTitle(session, trainerName);
         const sessionClasses = ["battle-session"];
 
@@ -2980,62 +2380,9 @@
         `;
     }
 
-    // Gen 5: one panel per split, its title bar naming the split and counting its battles.
-    function renderGen5BattleLogSplitPanel(label, sessionHtml, sessionCount) {
-        const title = label == null
-            ? "Battles"
-            : (typeof window.g5SplitTitle === "function" ? window.g5SplitTitle(label) : String(label));
-        return `
-            <section class="g5-log-split" aria-label="${escHtml(title)}">
-                <div class="g5-log-split-bar"><h3>${escHtml(title)}</h3><span>${escHtml(sessionCount)} ${sessionCount === 1 ? "battle" : "battles"}</span></div>
-                ${sessionHtml}
-            </section>
-        `;
-    }
-
-    function renderGen5BattleLogSessions(sessions, editable, splitTabs) {
-        const tabs = Array.isArray(splitTabs) ? splitTabs : [];
-        if (activeBattleLogSplitFilter !== "all" || !tabs.length) {
-            const activeTab = tabs.find((tab) => Number(tab.index) === Number(activeBattleLogSplitFilter));
-            const html = sessions.map((session, index) => renderSession(session, index, editable)).join("");
-            return renderGen5BattleLogSplitPanel(activeTab ? activeTab.label : null, html, sessions.length);
-        }
-
-        const bySplit = {};
-        const withoutSplit = [];
-        sessions.forEach((session) => {
-            const splitIndex = getBattleLogSessionSplitIndex(session);
-            if (splitIndex == null) {
-                withoutSplit.push(session);
-                return;
-            }
-            (bySplit[splitIndex] = bySplit[splitIndex] || []).push(session);
-        });
-
-        let html = "";
-        let renderedIndex = 0;
-        const renderGroup = (label, group) => {
-            const groupHtml = group.map((session) => renderSession(session, renderedIndex++, editable)).join("");
-            html += renderGen5BattleLogSplitPanel(label, groupHtml, group.length);
-        };
-        tabs.forEach((tab) => {
-            if (Array.isArray(bySplit[tab.index]) && bySplit[tab.index].length) {
-                renderGroup(tab.label, bySplit[tab.index]);
-            }
-        });
-        if (withoutSplit.length) {
-            renderGroup("", withoutSplit);
-        }
-        return html;
-    }
-
     function renderBattleLogSessions(sessions, editable) {
         const normalizedSessions = Array.isArray(sessions) ? sessions : [];
         const splitTabs = getBattleLogSplitTabsConfig();
-
-        if (isGen5Ui()) {
-            return renderGen5BattleLogSessions(normalizedSessions, editable, splitTabs);
-        }
 
         if (activeBattleLogSplitFilter !== "all" || !Array.isArray(splitTabs) || !splitTabs.length) {
             return normalizedSessions.map((session, index) => renderSession(session, index, editable)).join("");
@@ -3256,21 +2603,8 @@
         }
 
         let html = "";
-        const gen5 = isGen5Ui();
         html += renderBattleLogEditModeToggle();
-        if (gen5) {
-            // One line: how many battles, and where they came from, in words rather than a storage key.
-            const count = filteredSessions.length;
-            const source = String(resolved.source || "");
-            let from = "saved in this browser";
-            if (source === "Source: Live Sync") {
-                from = "from the last sync";
-            } else if (source && !source.startsWith("localStorage:")) {
-                from = `from ${source.replace(/^Source:\s*/, "").replace(/\s*\(save file\)$/, "")}`;
-            }
-            const scope = activeBattleLogSplitFilter === "all" ? "" : " in this split";
-            html += `<div class="battle-log-note g5-log-status">${escHtml(count)} ${count === 1 ? "battle" : "battles"}${scope} ${escHtml(from)}</div>`;
-        } else if (resolved.source) {
+        if (resolved.source) {
             html += `<div class="battle-log-note">${escHtml(resolved.source)}</div>`;
         }
         if (resolved.sourceType === "save-file" && resolved.data.overflow) {
@@ -3285,9 +2619,7 @@
         } else if (hasEditableAttempt) {
             html += '<div class="battle-log-note">Edit mode is off. Toggle it on to adjust faint markers and KO events for this uploaded attempt.</div>';
         }
-        if (!gen5) {
-            html += `<div class="battle-log-note">${escHtml(filteredSessions.length)} battle(s)${activeBattleLogSplitFilter === "all" ? "" : ` (filtered)`}</div>`;
-        }
+        html += `<div class="battle-log-note">${escHtml(filteredSessions.length)} battle(s)${activeBattleLogSplitFilter === "all" ? "" : ` (filtered)`}</div>`;
         if (parseErrors.length) {
             html += `<div class="battle-log-note">${escHtml(parseErrors.length)} parse error(s) encountered while parsing battle log JSON.</div>`;
         }
@@ -3298,9 +2630,6 @@
         }
         container.innerHTML = html;
         restoreBattleLogUiState(uiState);
-        if (gen5 && typeof window.g5HydrateStills === "function") {
-            window.g5HydrateStills(container);
-        }
         lastRenderedBattleLogRaw = currentBattleLogRaw;
         lastRenderedCustomLeadsRaw = currentCustomLeadsRaw;
         lastRenderedImportantTrainerOnly = currentImportantTrainerOnly;
@@ -3539,7 +2868,6 @@
         const battleLogFileInput = document.getElementById("battle-log-file-input");
         const loadBattleLogFileBtn = document.getElementById("load-battle-log-file");
         const downloadEditedBattleLogBtn = document.getElementById("download-edited-battle-log-file");
-        const clearSaveFileBattleLogBtn = document.getElementById("clear-save-file-battle-log");
         if (loadBattleLogFileBtn && battleLogFileInput) {
             loadBattleLogFileBtn.addEventListener("click", function () {
                 battleLogFileInput.click();
@@ -3555,11 +2883,6 @@
         if (downloadEditedBattleLogBtn) {
             downloadEditedBattleLogBtn.addEventListener("click", function () {
                 downloadEditedAttemptFile();
-            });
-        }
-        if (clearSaveFileBattleLogBtn) {
-            clearSaveFileBattleLogBtn.addEventListener("click", function () {
-                downloadClearedSaveFileBattleLog();
             });
         }
 
@@ -3651,7 +2974,6 @@
     window.hasSaveFileBattleLogData = hasSaveFileBattleLogData;
     window.isSaveFileBattleLogActive = isSaveFileBattleLogActive;
     window.getSaveFileBattlesBroughtForSpecies = getSaveFileBattlesBroughtForSpecies;
-    window.updateSaveFileBattleLog = updateSaveFileBattleLog;
     window.getManualFragTrainerSplitIndex = getManualFragTrainerSplitIndex;
     window.getBattleLogSpeciesBattleCounts = getBattleLogSpeciesBattleCounts;
     window.getBattleLogPlayerPartyReconstructionSets = getBattleLogPlayerPartyReconstructionSets;

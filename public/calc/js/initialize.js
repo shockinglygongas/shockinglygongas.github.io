@@ -652,50 +652,12 @@ function applyBackupDataTypeChart(data) {
     return true;
 }
 
-function isDsSaveReaderBaseGame(baseGameValue = window.baseGame) {
-    const normalizedBaseGame = normalizeBaseGameValue(baseGameValue);
-    return normalizedBaseGame == "Pt" || normalizedBaseGame == "HGSS" || normalizedBaseGame == "BW";
-}
-
 function syncSaveReaderControls() {
     const hasSaveReader = true;
-    const saveInputId = isDsSaveReaderBaseGame() ? "save-upload-g45" : "save-upload";
+    const saveInputId = "save-upload";
     $('#read-save')
         .toggle(hasSaveReader)
         .attr('for', saveInputId);
-}
-
-function normalizeBaseGameValue(baseGameValue) {
-    const normalizedValue = String(baseGameValue || "").trim();
-    const baseGameAliases = {
-        pt: "Pt",
-        platinum: "Pt",
-        hgss: "HGSS",
-        bw: "BW",
-        bw2: "BW",
-        black2white2: "BW",
-        blackwhite: "BW",
-        blackwhite2: "BW",
-        null: "null",
-        imp: "imp",
-        incem: "inc_em",
-        inc_em: "inc_em",
-        g3: "g3",
-        gen3: "g3",
-        leafgreen: "g3",
-        leaf_green: "g3",
-        lg: "g3",
-        g6: "g6",
-        gen6: "g6",
-        g7: "g7",
-        gen7: "g7",
-        radred: "rad_red",
-        rad_red: "rad_red",
-        unbound: "unbound",
-        heartandsoul: "heartandsoul"
-    };
-    const aliasKey = normalizedValue.toLowerCase().replace(/[^a-z0-9_]/g, "");
-    return baseGameAliases[aliasKey] || normalizedValue;
 }
 
 const MOVE_NAME_ALIASES = {
