@@ -415,11 +415,6 @@ $(document).ready(function() {
         }
    })
 
-   $('body').on('click', function(event) {
-        if (gameGen == 5 && $(event.target).closest('#ai-container, #show-ai').length) return
-        $("#ai-container").hide()
-   })
-
    $(document).on('click', '#img-toggle', function() {
         let url = window.location.href;    
         if (url.indexOf('?') > -1){

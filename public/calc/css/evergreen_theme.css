@@ -559,3 +559,32 @@ select:not([multiple]) {
 .badge-icon {
     width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; image-rendering: pixelated;
 }
+
+/* ---------- Opponent tag row: AI flag badges (left) and Bad Odds / Prev / Next (right), under Pokémon 2's set picker ----------
+   main.css floats this row over the panel at a fixed top: 71px; on desktop it sits in the flow instead. The picker's
+   20px bottom gap is split around it (8px above, 12px below), so an empty row leaves the same gap as Pokémon 1's. */
+#ai-tags { cursor: default; }
+#ai-tags .ai-flag { cursor: help; }
+@media (min-width: 961px) {
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row {
+        position: relative; inset: auto; z-index: 12;
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        margin: 8px 0 12px; padding: 0 20px; pointer-events: auto;   /* same 20px inset as the info rows below */
+    }
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #p2 .select2-container.set-selector { margin-bottom: 0; }
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row :is(#ai-tags, #nav-tags) {
+        position: static; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px;
+    }
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row #ai-tags[hidden] { display: none; }
+    #opponent-tags-row :is(#ai-tags, #nav-tags) > div {
+        box-sizing: border-box; height: 22px; line-height: 20px; max-height: none; margin: 0; padding: 0 7px;
+        font-size: 12px; border-radius: var(--eg-radius-card); white-space: nowrap;
+    }
+    #opponent-tags-row #ai-tags > div { display: block; }
+}
+@media (min-width: 1440px) {
+    /* Badges show at this width: the row always keeps its height (6 + 22 + 8px) and Pokémon 1's picker gets the same
+       gap below it, so the two panels' Type rows line up whether or not a trainer is selected. */
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row { min-height: 22px; margin: 6px 0 8px; }
+    #p1 .set-row { margin-bottom: 36px; }
+}

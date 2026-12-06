@@ -62,7 +62,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg15" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg11" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg60" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg64" />
 
 
 </head>
@@ -508,8 +508,6 @@
 
     <!-- <div id="show-mid">Import/Options</div> -->
     <div id="show-move-ai-preview">View %</div>
-    <div id="show-ai" role="button" tabindex="0" aria-controls="ai-container">View AI</div>
-    <div id="ai-container"></div>
     <div aria-label="Move selection" class="move-result-group" role="region" title="Click damage to toggle crit">
         <div  aria-labelledby="resultHeaderL" class="move-result-subgroup" role="radiogroup">
             <div id="resultHeaderL" class="result-move-header">
@@ -1751,30 +1749,6 @@
         </div>
     </div>
     <div aria-label="Pok&eacute;mon 2" role="region" class="panel third mobile-side-panel mobile-side-panel-p2">
-        <div id="opponent-tags-row">
-            <div class="opponent-tags-leading">
-                <a class="opponent-ai-link" href="https://github.com/iriv24/pokeemerald-expansion/blob/0449d67c3e376f1545e2630ebf19a825a7fc89cd/docs/tutorials/ai_flags.md" target="_blank" rel="noopener noreferrer">
-                    <div id="ai-tags" hidden>
-                        <div id="ai1" class="ai-tag">Basic</div>
-                        <div id="ai2" class="ai-tag" title="Evaluate Attacks AI">Eval</div>
-                        <div id="ai3" class="ai-tag">Expert</div>
-                        <div id="ai4" class="ai-tag" title="First Turn Setup AI">Setup</div>
-                        <div id="ai5" class="ai-tag">Risky</div>
-                        <div id="ai6" class="ai-tag" title="Prioritize Damage AI">Dmg Prio</div>
-                        <div id="ai7" class="ai-tag" title="Baton Pass AI">Baton</div>
-                        <div id="ai8" class="ai-tag" title="Doubles AI">Dbl</div>
-                        <div id="ai9" class="ai-tag" title="Check HP AI">HP</div>
-                        <div id="ai10" class="ai-tag">Weather</div>
-                        <div id="ai11" class="ai-tag">Harass</div>
-                    </div>
-                </a>
-            </div>
-            <div id="nav-tags">
-                <div class="nav-tag bad-odds">Bad Odds</div>
-                <div class="nav-tag prev">Prev</div>
-                <div class="nav-tag next">Next</div>
-            </div>
-        </div>
         <fieldset class="poke-info" id="p2">
             <img class="poke-sprite" src="./img/evergreen_sprites/front/bulbasaur.png">
             <div class="frag-text">+1 Frag!</div>
@@ -1782,6 +1756,16 @@
             <legend align="center">Pok&eacute;mon 2</legend>
             <div class="opposing-panel-content">
             <input type="text" class="set-selector calc-trigger opposing" />
+            <div id="opponent-tags-row">
+                <div class="opponent-tags-leading">
+                    <div id="ai-tags" hidden></div>
+                </div>
+                <div id="nav-tags">
+                    <div class="nav-tag bad-odds">Bad Odds</div>
+                    <div class="nav-tag prev">Prev</div>
+                    <div class="nav-tag next">Next</div>
+                </div>
+            </div>
             <div id="custom-opponent-teams-controls" hidden>
                 <button type="button" id="custom-opponent-remove" hidden>Remove</button>
                 <label id="custom-opponent-teams-filter" hidden>
@@ -2514,17 +2498,17 @@
     <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg23"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg14"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
-    <script type="text/javascript" src="./js/initialize.js?eg8"></script>
+    <script type="text/javascript" src="./js/initialize.js?eg9"></script>
     <script type="text/javascript" src="./js/calc_ui/player_box.js?eg14"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
     <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg3"></script>
     <script type="text/javascript" src="./js/calc_ui/switch_preview/g3.js?eg3"></script>
     
-    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg4"></script>
+    <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg6"></script>
 
     <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg4"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?eg9"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg10"></script>
 
 
     <!-- Uncomment to create orders file -->
@@ -2572,7 +2556,7 @@
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
     <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?eg21"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?eg22"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?eg3"></script>
     <script type="text/javascript" src="./js/moveset_import.js?eg5"></script>
     <script type="text/javascript" src="./js/fragsheet/frags.js?eg2"></script>
