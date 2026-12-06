@@ -438,8 +438,8 @@ select:not([multiple]) {
 /* Held item over the big front/back sprite (placed by placePanelItemIcon in shared_controls.js). */
 .poke-sprite-item {
     position: absolute;
-    width: 24px;
-    height: 24px;
+    width: 36px;
+    height: 36px;
     image-rendering: pixelated;
     z-index: 13;
     pointer-events: none;
@@ -565,6 +565,17 @@ select:not([multiple]) {
    20px bottom gap is split around it (8px above, 12px below), so an empty row leaves the same gap as Pokémon 1's. */
 #ai-tags { cursor: default; }
 #ai-tags .ai-flag { cursor: pointer; }
+#ai-tags .ai-flag.active { background: var(--eg-accent-soft); }
+/* Description of the clicked AI flag, under the badge row (only where the badges show). */
+#ai-flag-info {
+    margin: 0 20px 12px; padding: 8px 10px;
+    background: var(--eg-field); border: 1px solid var(--eg-line); border-radius: var(--eg-radius-card);
+    font-size: 12px; line-height: 1.45; white-space: pre-line; text-align: left;
+}
+#ai-flag-info[hidden] { display: none; }
+#ai-flag-info b { display: block; margin-bottom: 2px; color: var(--eg-accent-text); }
+@media (max-width: 1439px) { #ai-flag-info { display: none; } }
+@media (min-width: 1440px) { #p2 > .poke-sprite, #p2 .info-group.info-selectors { margin-top: var(--ai-info-h, 0px); } }
 @media (min-width: 961px) {
     .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row {
         position: relative; inset: auto; z-index: 12;

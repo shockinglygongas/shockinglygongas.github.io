@@ -1,12 +1,23 @@
 // Opposing trainer's AI flags (FireRed's AI script flags, read from the ROM by build_calc.py into each set's "ai" bitmask),
 // shown as badges above Pokémon 2. Bit order matches pokefirered's AI_SCRIPT_* flags.
-const GEN3_AI_FLAGS = ['Check Bad Move', 'Try To Faint', 'Check Viability', 'Setup First Turn', 'Risky',
-    'Prefer Strongest Move', 'Prefer Baton Pass', 'Double Battle', 'HP Aware']
-const AI_FLAGS_DOC = 'https://docs.google.com/spreadsheets/d/1uslBZd7GCl4I2BCYr3JrvngLNZPNI2YCL2T8ZCM7HBU/edit?gid=464494144#gid=464494144'
-
-$(document).on('click', '#ai-tags .ai-flag', function() {
-    window.open(AI_FLAGS_DOC, '_blank', 'noopener')
-})
+// Each flag is [name, tooltip]. Tooltips are from Gongas's AI flag sheet.
+const GEN3_AI_FLAGS = [
+    ['Check Bad Move', 'Gives the Type Chart knowledge to the AI.'],
+    ['Try To Faint', 'If the AI sees a kill with a move, it will go for it.'],
+    ['Check Viability', 'Has some sense of strategy with status moves.'],
+    ['Setup First Turn', 'On the very first turn of the fight, the AI will have a 90% chance to get a +10 incentive (over kills) to use status moves with the following effects:\n' +
+        '- Status moves that raise your own stats\n- Status moves that lower target\'s stats\n- Reflect & Light Screen\n- Conversion\n' +
+        '- Status moves that inflict a status condition\n- Yawn\n- Leech Seed\n- Substitute\n- Curse\n- Torment\n- Ingrain\n- Imprison\n- Spikes'],
+    ['Risky', '50% of the time, the AI will prioritize risky attacks, such as high-crit moves, Explosion, Self-Destruct, and omni-boost moves.'],
+    ['Prefer Strongest Move', 'The AI will have a 60% chance to get a +2 incentive to use moves with the following effects:\n' +
+        '- Moves that need recharging\n- Explosion\n- Selfdestruct\n- Dream Eater\n- Solarbeam\n- Focus Punch\n- Superpower\n- Overheat\n- Leaf Storm'],
+    ['Prefer Baton Pass', 'If the trainer has Baton Pass, it will have a 92% chance to get a +3 incentive to use any status move, period. ' +
+        'If the trainer does NOT have Baton Pass, it will have a 63% chance to get a +3 incentive to use any status move, period.'],
+    ['Double Battle', 'In FRLG, double battle opponents flip a coin when choosing who to target. After deciding who to look at between your two slots, ' +
+        'they will then calculate their damage and which attack to use as if it was a single battle. This way, you cannot "bait kills" into one slot, ' +
+        'as they can simply flip a coin and choose the other slot, meaning they\'ll completely ignore your "bait".'],
+    ['HP Aware', 'Picks moves based on its own and the target\'s remaining HP.'],
+]
 
 function syncTrainerAiTagAvailability() {
     let hasAiData = typeof setdex !== "undefined" && setdex && Object.keys(setdex).some(function(speciesName) {
@@ -17,8 +28,28 @@ function syncTrainerAiTagAvailability() {
     $('#ai-tags').prop('hidden', !hasAiData)
 }
 
+// Clicking a badge opens its description in a box under the row; clicking it again (or another trainer without it) closes it.
+let openAiFlag = null
+
+function showAiFlagInfo() {
+    let flag = GEN3_AI_FLAGS.find(([name]) => name === openAiFlag)
+    $('#ai-tags .ai-flag').each(function() { $(this).toggleClass('active', $(this).text() === openAiFlag) })
+    $('#ai-flag-info').prop('hidden', !flag).empty()
+    if (flag) $('#ai-flag-info').append($('<b>').text(flag[0] + ' AI'), $('<div>').text(flag[1]))
+    // The sprite and the nature/ability/item selectors are absolutely placed: push them down by the box's height too.
+    $('#p2').css('--ai-info-h', flag && $('#ai-flag-info').is(':visible') ? $('#ai-flag-info').outerHeight(true) + 'px' : '')
+    if (typeof placePanelItemIcon === 'function') placePanelItemIcon($('#p2'))
+}
+
+$(document).on('click', '#ai-tags .ai-flag', function() {
+    openAiFlag = openAiFlag === $(this).text() ? null : $(this).text()
+    showAiFlagInfo()
+})
+
 function syncConfiguredTrainerAi(ai) {
     let mask = Number.isInteger(ai) ? ai : 0
-    $('#ai-tags').html(GEN3_AI_FLAGS.filter((flag, bit) => mask & (1 << bit))
-        .map((name) => `<div class="ai-flag" title="${name} AI">${name}</div>`).join(''))
+    let flags = GEN3_AI_FLAGS.filter((flag, bit) => mask & (1 << bit))
+    $('#ai-tags').html(flags.map(([name, tip]) => `<div class="ai-flag" title="${tip.replace(/"/g, '&quot;')}">${name}</div>`).join(''))
+    if (!flags.some(([name]) => name === openAiFlag)) openAiFlag = null
+    showAiFlagInfo()
 }

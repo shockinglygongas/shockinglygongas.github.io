@@ -2,7 +2,7 @@
 
 const params = new URLSearchParams(window.location.search);
 // Trainer/species data, bundled with the site (built by Emulation/evergreen-tools/build_calc.py). Bump ?v= on change.
-const npoint = './data/evergreen_calc.json?v=2'
+const npoint = './data/evergreen_calc.json?v=3'
 
 // Helper for boolean flags
 const getBool = (key, truthy = "1") => params.get(key) === truthy;

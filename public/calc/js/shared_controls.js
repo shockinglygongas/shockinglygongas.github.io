@@ -1750,7 +1750,7 @@ function placePanelItemIcon(pokeInfo) {
 	var cs = getComputedStyle(sprite);
 	var padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
 	var contentBottom = sprite.offsetTop + sprite.clientTop + sprite.clientHeight - padB;
-	$icon.css({ left: sprite.offsetLeft + sprite.clientLeft + padL + 'px', top: contentBottom - 24 + 'px' })
+	$icon.css({ left: sprite.offsetLeft + sprite.clientLeft + padL + 'px', top: contentBottom - 36 + 'px' })
 		.toggleClass('item-inactive', !isPokeInfoItemActive($panel)).show();
 }
 function placePanelItemIcons() {

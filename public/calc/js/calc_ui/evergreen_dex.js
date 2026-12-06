@@ -23,8 +23,8 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=5').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=7').then((r) => r.json())
+				fetch('./data/evergreen_dex.json?v=6').then((r) => r.json()),
+				fetch('./data/evergreen_map.json?v=8').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -201,8 +201,9 @@
 		const tabs = loc.areas.length > 1
 			? `<div class="egdex-filter egdex-area-tabs">${loc.areas.map((a, i) => `<button type="button" class="egdex-filter-btn${i === idx ? ' active' : ''}" data-area="${i}">${esc(a.name)}</button>`).join('')}</div>`
 			: '';
-		// Gifts etc. of the whole location show on every tab; a tab of its own (Mt. Silver's Silver Sanctuary) has only its own.
+		// Gifts etc. of the whole location show on every tab; a section's tab (Silver Sanctuary, Silph Co.) has only its own.
 		const own = specialHtml(area.special);
+		const shared = area.section ? '' : special;
 		const tables = METHODS.filter(([m]) => area.encounters[m]).map(([m, label]) => `
 			<h4>${label}</h4>
 			<div class="egdex-enc">${area.encounters[m].map(([sp, min, max, rate]) => `
@@ -211,7 +212,7 @@
 					<span class="egdex-enc-lv">Lv. ${min === max ? min : `${min}–${max}`}</span>
 					<span class="egdex-enc-rate">${rate}%</span>
 				</button>`).join('')}</div>`).join('');
-		return head + tabs + tables + own + special;
+		return head + tabs + tables + own + shared;
 	}
 
 	// Starters, gifts, Game Corner prizes, static encounters and in-game trades (from the map scripts), below the wild tables.
