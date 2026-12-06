@@ -94,6 +94,9 @@
 			el.innerHTML = '<div class="egdex-loading">Loading Pokédex…</div>';
 			return;
 		}
+		const oldList = el.querySelector('.egdex-list');
+		const keepScroll = oldList && el.dataset.listTab === state.tab ? oldList.scrollTop : null;
+		el.dataset.listTab = state.tab;
 		el.innerHTML = `
 			<div class="egdex">
 				<aside class="egdex-side">
@@ -109,8 +112,13 @@
 				</aside>
 				<section class="egdex-main">${{ pokemon: speciesHtml, moves: moveHtml, locations: locationPageHtml }[state.tab]()}</section>
 			</div>`;
+		const list = el.querySelector('.egdex-list');
 		const active = el.querySelector('.egdex-row.active');
-		if (active) active.scrollIntoView({ block: 'nearest' });
+		if (list && keepScroll !== null) list.scrollTop = keepScroll;
+		if (list && active) {
+			const top = active.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop, view = list.clientHeight;
+			if (top < list.scrollTop || top + active.offsetHeight > list.scrollTop + view) list.scrollTop = top - (view - active.offsetHeight) / 2;
+		}
 	}
 
 	function speciesMatches(name, q) {
