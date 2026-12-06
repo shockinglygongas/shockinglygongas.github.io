@@ -24,7 +24,7 @@
 		if (!state.loading) {
 			state.loading = Promise.all([
 				fetch('./data/evergreen_dex.json?v=5').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=6').then((r) => r.json())
+				fetch('./data/evergreen_map.json?v=7').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -43,7 +43,11 @@
 									(d.foundAt[sp] = d.foundAt[sp] || []).push({ id, areaIdx, area: area.name, method, min, max, rate });
 								}
 							}
+							for (const x of area.special || []) (d.foundAt[x.sp] = d.foundAt[x.sp] || []).push({ id, areaIdx, area: area.name, special: x });
 						});
+						for (const x of d.locations[id].special || []) {
+							(d.foundAt[x.sp] = d.foundAt[x.sp] || []).push({ id, areaIdx: 0, special: x });
+						}
 					}
 					d.speciesList = Object.keys(d.species).sort((a, b) => d.species[a].num - d.species[b].num || a.localeCompare(b));
 					d.moveList = Object.keys(d.moves).sort((a, b) => a.localeCompare(b));
@@ -148,10 +152,11 @@
 			const loc = d.locations[id];
 			if (!q) return true;
 			// Match the location name or any Pokémon found there.
-			return norm(loc.name).includes(q) || loc.areas.some((a) => Object.values(a.encounters).some((rows) => rows.some(([sp]) => norm(sp).includes(q))));
+			return norm(loc.name).includes(q) || loc.areas.some((a) => Object.values(a.encounters).some((rows) => rows.some(([sp]) => norm(sp).includes(q))))
+				|| [loc, ...loc.areas].some((a) => (a.special || []).some((x) => norm(x.sp).includes(q)));
 		}).map((id) => {
 			const loc = d.locations[id];
-			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
+			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length || loc.special ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
 				<span class="egdex-row-name">${esc(loc.name)}</span>
 				<span class="egdex-row-meta">${esc(mapName[loc.map] || loc.region || '')}</span>
 			</button>`;
@@ -178,10 +183,13 @@
 				${opts.mapButton && loc.map ? `<button type="button" class="egdex-link-btn" data-show-on-map="${esc(id)}">View on map</button>` : ''}
 				${opts.dexButton ? `<button type="button" class="egdex-link-btn" data-open-dex-location="${esc(id)}">Open in Pokédex</button>` : ''}
 			</div>`;
-		if (!area) return head + '<p class="egdex-muted">No wild Pokémon here.</p>';
+		const special = specialHtml(loc.special);
+		if (!area) return head + (special || '<p class="egdex-muted">No wild Pokémon here.</p>');
 		const tabs = loc.areas.length > 1
 			? `<div class="egdex-filter egdex-area-tabs">${loc.areas.map((a, i) => `<button type="button" class="egdex-filter-btn${i === idx ? ' active' : ''}" data-area="${i}">${esc(a.name)}</button>`).join('')}</div>`
 			: '';
+		// Gifts etc. of the whole location show on every tab; a tab of its own (Mt. Silver's Silver Sanctuary) has only its own.
+		const own = specialHtml(area.special);
 		const tables = METHODS.filter(([m]) => area.encounters[m]).map(([m, label]) => `
 			<h4>${label}</h4>
 			<div class="egdex-enc">${area.encounters[m].map(([sp, min, max, rate]) => `
@@ -190,14 +198,30 @@
 					<span class="egdex-enc-lv">Lv. ${min === max ? min : `${min}–${max}`}</span>
 					<span class="egdex-enc-rate">${rate}%</span>
 				</button>`).join('')}</div>`).join('');
-		return head + tabs + tables;
+		return head + tabs + tables + own + special;
+	}
+
+	// Starters, gifts, Game Corner prizes, static encounters and in-game trades (from the map scripts), below the wild tables.
+	const SPECIAL_LABELS = { Starter: 'Starters', Gift: 'Gifts', 'Game Corner': 'Game Corner', Static: 'Static encounters', Trade: 'Trades' };
+	function specialHow(x) {
+		return x.give ? `for ${esc(x.give)}` : `${x.egg ? 'Egg · ' : ''}Lv. ${x.lv.join(' / ')}`;
+	}
+	function specialHtml(list) {
+		if (!list || !list.length) return '';
+		return Object.keys(SPECIAL_LABELS).filter((k) => list.some((x) => x.kind === k)).map((k) => `
+			<h4>${SPECIAL_LABELS[k]}</h4>
+			<div class="egdex-enc">${list.filter((x) => x.kind === k).map((x) => `
+				<button type="button" class="egdex-enc-row egdex-enc-special" data-species="${esc(x.sp)}">
+					${iconImg(x.sp)}<span class="egdex-enc-name">${esc(x.sp)}</span>
+					<span class="egdex-enc-lv">${specialHow(x)}</span>
+				</button>`).join('')}</div>`).join('');
 	}
 
 	// Species page: every place it can be found, grouped by location.
 	function foundAtHtml(name) {
 		const d = state.data;
 		const list = d.foundAt[name] || [];
-		if (!list.length) return '<h4>Location</h4><p class="egdex-muted">Not found in the wild.</p>';
+		if (!list.length) return '<h4>Location</h4><p class="egdex-muted">Not found in the wild, as a gift or in a trade.</p>';
 		const methodLabel = Object.fromEntries(METHODS);
 		const byLoc = new Map();
 		for (const e of list) {
@@ -207,7 +231,7 @@
 		return `<h4>Location</h4><div class="egdex-found">${[...byLoc].map(([id, rows]) => `
 			<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${rows[0].areaIdx}">
 				<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
-				<span class="egdex-found-how">${rows.map((e) => `${e.area ? esc(e.area) + ' · ' : ''}${methodLabel[e.method]} · Lv. ${e.min === e.max ? e.min : `${e.min}–${e.max}`} · ${e.rate}%`).join('<br>')}</span>
+				<span class="egdex-found-how">${rows.map((e) => e.special ? `${e.area ? esc(e.area) + ' · ' : ''}${e.special.kind} · ${specialHow(e.special)}` : `${e.area ? esc(e.area) + ' · ' : ''}${methodLabel[e.method]} · Lv. ${e.min === e.max ? e.min : `${e.min}–${e.max}`} · ${e.rate}%`).join('<br>')}</span>
 			</button>`).join('')}</div>`;
 	}
 

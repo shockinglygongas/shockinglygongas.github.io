@@ -249,6 +249,7 @@
 .egdex-enc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .egdex-enc-lv { flex: 0 0 80px; color: var(--egdex-muted); font-size: 9pt; }
 .egdex-enc-rate { flex: 0 0 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.egdex-enc-special .egdex-enc-lv { flex: 0 0 auto; text-align: right; }   /* "for Carvanha", "Lv. 50 / 60": no rate column */
 .egdex-found { display: flex; flex-direction: column; gap: 2px; }
 .egdex-found-row { align-items: flex-start; padding: 3px 6px; }
 .egdex-found-loc { flex: 0 0 38%; font-weight: bold; }
