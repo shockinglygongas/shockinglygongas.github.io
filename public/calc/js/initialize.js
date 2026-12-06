@@ -1,5 +1,5 @@
 const params = new URLSearchParams(window.location.search);
-const npoint = './data/evergreen_calc.json?v=1'
+const npoint = './data/evergreen_calc.json?v=2'
 
 const getBool = (key, truthy = "1") => params.get(key) === truthy;
 
@@ -934,7 +934,6 @@ function setGameSettings(title) {
   $('label[for="snow"]').hide()
   $('#open-dex, #main-nav-dex').toggle(showDex)
   $('#dex-show').hide()
-  $('#show-ai').hide()
 
   updateHeaderShellState()
 

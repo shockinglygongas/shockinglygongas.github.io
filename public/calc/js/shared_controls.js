@@ -2493,7 +2493,7 @@ $(".set-selector").change(function () {
 	var isTemporaryOpponentSet = $(this).hasClass('opposing') && selectedSet && selectedSet.isTemporaryOpponentSet
 	if ($(this).hasClass('opposing')) {
 		$('#alt-team-bar').hide()
-		syncConfiguredTrainerAi(isTemporaryOpponentSet || !selectedSet ? null : selectedSet.ai, settings.damageGen)
+		syncConfiguredTrainerAi(isTemporaryOpponentSet || !selectedSet ? null : selectedSet.ai)
 	}
 
 	if ($(this).hasClass('opposing') && typeof refreshChallengeModeLevelBadge === "function") {
@@ -2518,9 +2518,6 @@ $(".set-selector").change(function () {
 			$('#ai-tags').html("")
 			$('.opposing.trainer-pok-list').empty().removeClass('dual-trainer-preview')
 			$('#trainer-sprite').hide()
-			for (var tempAiIndex = 1; tempAiIndex <= 12; tempAiIndex++) {
-				$(`#ai${tempAiIndex}`).hide()
-			}
 		} else {
 			CURRENT_TRAINER_POKS = syncOpposingPreviewState(fullSetName)
 			localStorage["right"] = fullSetName
@@ -2573,9 +2570,6 @@ $(".set-selector").change(function () {
 			$('#ai-tags').html("")
 			$('.opposing.trainer-pok-list').empty().removeClass('dual-trainer-preview')
 			$('#trainer-sprite').hide()
-			for (var tempHiddenAiIndex = 1; tempHiddenAiIndex <= 12; tempHiddenAiIndex++) {
-				$(`#ai${tempHiddenAiIndex}`).hide()
-			}
 			$('#filter-move').html(`<option value="All Moves">All Moves</option>`)
 			if (selectedSet && Array.isArray(selectedSet.moves)) {
 				for (move of selectedSet.moves) {
@@ -2586,7 +2580,6 @@ $(".set-selector").change(function () {
 			if (setName != "Blank Set") {
 				battle_type = setdex[pokemonName][setName]["battle_type"]
 				weather = setdex[pokemonName][setName]["weather"]
-				var ai = setdex[pokemonName][setName]["ai_tags"] 
 				
 
 				
@@ -2628,17 +2621,6 @@ $(".set-selector").change(function () {
 					$(".nav-tag.partner").hide()
 				}
 
-				if (settings.damageGen == 4 || settings.damageGen == 5) {
-				} else {
-					$('#ai-tags').html("")
-					if (typeof ai != "undefined") {
-						for (tag of ai) {
-							if (tag == "Ace Pokemon" || tag == "Powerful Status" || tag == "Force Setup First Turn") {
-								$('#ai-tags').append(`<div>${tag}</div>`)
-							}	
-						}
-					}
-				}
 
 				
 				if (opposingPreviewReady && (opposingPreviewState.mode || opposingPreviewState.suppressedPartner)) {
