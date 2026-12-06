@@ -564,7 +564,7 @@ select:not([multiple]) {
    main.css floats this row over the panel at a fixed top: 71px; on desktop it sits in the flow instead. The picker's
    20px bottom gap is split around it (8px above, 12px below), so an empty row leaves the same gap as Pokémon 1's. */
 #ai-tags { cursor: default; }
-#ai-tags .ai-flag { cursor: help; }
+#ai-tags .ai-flag { cursor: pointer; }
 @media (min-width: 961px) {
     .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row {
         position: relative; inset: auto; z-index: 12;
