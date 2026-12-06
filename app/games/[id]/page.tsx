@@ -54,7 +54,8 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 							<a
 								key={link.label}
 								href={link.url}
-								target="_blank"
+								download={link.download || undefined}
+								target={link.download ? undefined : '_blank'}
 								rel="noreferrer"
 							>
 								{link.label}

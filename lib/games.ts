@@ -20,6 +20,7 @@ export interface Patch {
 export interface GameLink {
 	label: string;
 	url: string;
+	download?: boolean;
 }
 
 export interface Feature {
@@ -417,6 +418,7 @@ export const GAMES: Game[] = [
 				label: 'Calc',
 				url: '/calc/index.html',
 			},
+			{ label: 'Lua Script', url: '/scripts/Evergreen.lua', download: true },
 		],
 		screenshots: [
 			{ src: '/img/evergreen/screenshot-01.png' },
