@@ -19,7 +19,7 @@
 		if (!state.loading) {
 			state.loading = Promise.all([
 				fetch('./data/evergreen_dex.json?v=6').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=8').then((r) => r.json())
+				fetch('./data/evergreen_map.json?v=9').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -152,10 +152,10 @@
 			const loc = d.locations[id];
 			if (!q) return true;
 			return norm(loc.name).includes(q) || loc.areas.some((a) => Object.values(a.encounters).some((rows) => rows.some(([sp]) => norm(sp).includes(q))))
-				|| [loc, ...loc.areas].some((a) => (a.special || []).some((x) => norm(x.sp).includes(q)));
+				|| [loc, ...loc.areas].some((a) => (a.special || []).some((x) => norm(x.sp).includes(q)) || (a.items || []).some((x) => norm(x.item).includes(q)));
 		}).map((id) => {
 			const loc = d.locations[id];
-			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length || loc.special ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
+			return `<button type="button" class="egdex-row${id === state.location ? ' active' : ''}${loc.areas.length || loc.special || loc.items ? '' : ' egdex-row-dim'}" data-location="${esc(id)}">
 				<span class="egdex-row-name">${esc(loc.name)}</span>
 				<span class="egdex-row-meta">${esc(mapName[loc.map] || loc.region || '')}</span>
 			</button>`;
@@ -181,12 +181,12 @@
 				${opts.mapButton && loc.map ? `<button type="button" class="egdex-link-btn" data-show-on-map="${esc(id)}">View on map</button>` : ''}
 				${opts.dexButton ? `<button type="button" class="egdex-link-btn" data-open-dex-location="${esc(id)}">Open in Pokédex</button>` : ''}
 			</div>`;
-		const special = specialHtml(loc.special);
+		const special = specialHtml(loc.special) + itemsHtml(loc.items);
 		if (!area) return head + (special || '<p class="egdex-muted">No wild Pokémon here.</p>');
 		const tabs = loc.areas.length > 1
 			? `<div class="egdex-filter egdex-area-tabs">${loc.areas.map((a, i) => `<button type="button" class="egdex-filter-btn${i === idx ? ' active' : ''}" data-area="${i}">${esc(a.name)}</button>`).join('')}</div>`
 			: '';
-		const own = specialHtml(area.special);
+		const own = specialHtml(area.special) + itemsHtml(area.items);
 		const shared = area.section ? '' : special;
 		const tables = METHODS.filter(([m]) => area.encounters[m]).map(([m, label]) => `
 			<h4>${label}</h4>
@@ -212,6 +212,20 @@
 					${iconImg(x.sp)}<span class="egdex-enc-name">${esc(x.sp)}</span>
 					<span class="egdex-enc-lv">${specialHow(x)}</span>
 				</button>`).join('')}</div>`).join('');
+	}
+
+	const ITEM_HOW = { ball: '', hidden: 'Hidden', npc: 'NPC' };
+	function itemIcon(name) {
+		const file = (/^[TH]M\d/.test(name) ? name.split(' ')[0] : name).toLowerCase().replace(/[^a-z0-9]/g, '');
+		return `<img src="./img/evergreen_items/${file}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+	}
+	function itemsHtml(list) {
+		if (!list || !list.length) return '';
+		return `<h4>Items</h4><div class="egdex-enc">${list.map((x) => `
+			<div class="egdex-enc-row egdex-enc-special egdex-enc-item">
+				${itemIcon(x.item)}<span class="egdex-enc-name">${esc(x.item)}${x.x > 1 ? ` ×${x.x}` : ''}</span>
+				<span class="egdex-enc-lv">${ITEM_HOW[x.how]}</span>
+			</div>`).join('')}</div>`;
 	}
 
 	function foundAtHtml(name) {
