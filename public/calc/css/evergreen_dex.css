@@ -193,7 +193,7 @@
 
 /* main.css sets ".wrapper * { box-sizing: content-box }", which made width:100% rows overflow the list and get clipped on the right. */
 #evergreen-dex-root, #evergreen-dex-root * { box-sizing: border-box; }
-.egdex { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
+@media (min-width: 961px) { .egdex { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); } }   /* phones: one column (above) */
 .egdex-side, .egdex-main { min-width: 0; }
 
 /* Gen 3 ROM sprites: 64x64 fronts at exactly 2x, 32x32 icons at 1x, pixels kept sharp. */
@@ -254,3 +254,40 @@
 .egdex-found-row { align-items: flex-start; padding: 3px 6px; }
 .egdex-found-loc { flex: 0 0 38%; font-weight: bold; }
 .egdex-found-how { flex: 1; color: var(--egdex-muted); font-size: 9pt; line-height: 1.5; }
+
+/* ---------- Panel heights (desktop): the right panel is always one screen tall (at least 560px), whatever is picked, so
+   the page doesn't jump between Pokémon; it scrolls inside. The search list on the left takes exactly that height
+   (height 0 + min-height 100%: it doesn't make the row taller) and scrolls its own rows. ---------- */
+@media (min-width: 961px) {
+    .egdex { align-items: stretch; }
+    .egdex-main { height: max(560px, calc(100vh - 40px)); min-height: 0; overflow-y: auto; }
+    .egdex-side { position: static; height: 0; min-height: 100%; max-height: none; }
+    .egdex-learn-list { max-height: none; overflow: visible; padding-right: 0; }   /* the panel scrolls, not a box inside it */
+}
+
+/* ---------- Phones: one column; the search panel is a bar (tabs + search) whose results drop down over the page while
+   it's open (.open, set by evergreen_dex.js on focus / tab change, cleared on pick, outside tap or Escape) ---------- */
+@media (max-width: 960px) {
+    #evergreen-dex-root { padding: 4px 0 16px; }
+    .egdex-side, .egdex-main { padding: 12px; }
+    .egdex-side { gap: 10px; }
+    .egdex-side .egdex-tabs { justify-content: stretch; }
+    .egdex-side .egdex-tab, .egdex-side .egdex-tab + .egdex-tab { flex: 1 1 0; padding: 6px 4px; font-size: 10pt; }
+    .egdex-side { position: relative; z-index: 20; }
+    .egdex-side .egdex-list { display: none; }
+    .egdex-side.open .egdex-list {
+        display: flex; position: absolute; top: calc(100% - 1px); left: -1px; right: -1px; max-height: 60vh; padding: 6px;
+        background: var(--egdex-surface); border: 1px solid var(--egdex-border); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+    .egdex-head h2, .egdex-move-detail h2 { font-size: 16pt; }
+    .egdex-loc-head { flex-wrap: wrap; }
+    .egdex-loc-head h2 { font-size: 14pt; }
+    .egdex-subtabs .egdex-tab, .egdex-subtabs .egdex-tab + .egdex-tab { padding: 6px 10px; font-size: 13px; }
+    .egdex-move-row { font-size: 9pt; gap: 4px; padding: 4px 6px; }
+    .egdex-cmp { font-size: 9pt; }
+    .egdex-cmp th, .egdex-cmp td { padding: 5px 6px; }
+    .egdex-cmp tbody th { width: auto; }
+    .egdex-learners { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .egdex-enc-lv { flex-basis: 64px; }
+    .egdex-found-loc { flex-basis: 40%; }
+}

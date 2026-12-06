@@ -79,6 +79,9 @@
 			el.addEventListener('click', onClick);
 			el.addEventListener('input', onInput);
 			el.addEventListener('change', onInput);
+			el.addEventListener('focusin', (e) => { if (e.target.matches('.egdex-search') && isPhone()) setListOpen(true); });
+			document.addEventListener('click', (e) => { if (!e.target.closest('.egdex-side')) setListOpen(false); });
+			document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setListOpen(false); });
 		}
 		return el;
 	}
@@ -444,6 +447,15 @@
 		render();
 		const main = root().querySelector('.egdex-main');
 		if (main) main.scrollTop = 0;
+		// Phones: switching section (or the moves filter) opens the search dropdown; picking something leaves it closed (render() rebuilt it).
+		if ((t.dataset.tab || t.dataset.moveFilter) && isPhone()) setListOpen(true);
+	}
+
+	// Phones: the search results are a dropdown under the search bar (CSS: .egdex-side.open).
+	const isPhone = () => window.matchMedia('(max-width: 960px)').matches;
+	function setListOpen(open) {
+		const side = root().querySelector('.egdex-side');
+		if (side) side.classList.toggle('open', open);
 	}
 
 	function onInput(e) {
