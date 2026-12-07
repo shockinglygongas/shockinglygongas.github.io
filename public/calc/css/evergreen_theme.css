@@ -497,3 +497,19 @@ select:not([multiple]) {
     .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) #opponent-tags-row { min-height: 22px; margin: 6px 0 8px; }
     #p1 .set-row { margin-bottom: 36px; }
 }
+
+.set-nav-row { display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+.set-nav-row > .select2-container.set-selector { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.set-nav-slot { flex: 0 0 32px; height: 32px; }
+.set-nav-btn { padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; }
+.set-nav-btn img { image-rendering: pixelated; }
+.set-nav-btn:hover img, .set-nav-btn:focus-visible img { filter: brightness(1.3); }
+.set-nav-btn.prev:hover img, .set-nav-btn.prev:focus-visible img { transform: translateX(-2px); }
+.set-nav-btn.next:hover img, .set-nav-btn.next:focus-visible img { transform: translateX(2px); }
+@media (min-width: 961px) {
+    .mobile-side-panel-p2:is(:not(.custom-opponent-teams-enabled), .ddex-synced-calc) .set-nav-row { margin-bottom: 0; }
+    .trainer-preview-mobile-actions .nav-tag { display: none !important; }
+}
+@media (max-width: 960px) {
+    .set-nav-slot { display: none; }
+}
