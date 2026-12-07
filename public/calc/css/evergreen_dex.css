@@ -237,6 +237,9 @@
     color: #cdb6ff; font: inherit; font-size: 9pt; cursor: pointer;
 }
 .egdex-link-btn:hover { background: rgba(179, 140, 255, 0.18); }
+.egdex h4.egdex-h4-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.egdex-preevo-btn { padding: 1px 8px; font-size: 9pt; font-weight: normal; }
+.egdex-preevo-btn.active { background: rgba(179, 140, 255, 0.18); }
 .egdex-area-tabs { flex-wrap: wrap; margin: 4px 0 6px; }
 .egdex-area-tabs .egdex-filter-btn { flex: 0 0 auto; }
 .egdex-enc { display: flex; flex-direction: column; gap: 1px; }

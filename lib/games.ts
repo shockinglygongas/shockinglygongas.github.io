@@ -415,6 +415,10 @@ export const GAMES: Game[] = [
 		effect: 'shooting-star',
 		links: [
 			{
+				label: 'Documentation',
+				url: 'https://docs.google.com/spreadsheets/d/1uslBZd7GCl4I2BCYr3JrvngLNZPNI2YCL2T8ZCM7HBU/edit?gid=1903853855#gid=1903853855',
+			},
+			{
 				label: 'Calc',
 				url: '/calc/index.html',
 			},

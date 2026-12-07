@@ -4187,7 +4187,20 @@ $(document).ready(async function () {
       if ($('.info-group.opp > * > .forme').is(':visible')) {
           $('.info-group.opp > * > .forme').change()
       }
-    }         
+    }
+
+    // Evergreen: with nothing cached, start on a blank Pikachu (left) and a blank Chikorita (right).
+    // (This file runs once before the game data has loaded; only do it on the run after.)
+    if (typeof TR_NAMES !== "undefined" && TR_NAMES.length && typeof pokedex !== "undefined") {
+      [['.player', !getCalcSpeciesFromSetId(savedLeftSet), 'Pikachu'],
+       ['.opposing', !restoredOpposingSet, 'Chikorita']].forEach(function ([sel, empty, species]) {
+        if (!empty || !pokedex[species]) return
+        var blank = species + ' (Blank Set)'
+        $(sel).val(blank)
+        $(sel).change()
+        $(sel + ' .select2-chosen').text(blank)
+      })
+    }
 
 	$(".terrain-trigger").bind("change keyup", getTerrainEffects);
 	performCalculations();

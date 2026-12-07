@@ -4,7 +4,7 @@
 (function () {
 	const ROOT_ID = 'evergreen-dex-root';
 	const STAT_KEYS = [['hp', 'HP'], ['at', 'Attack'], ['df', 'Defense'], ['sa', 'Sp. Atk'], ['sd', 'Sp. Def'], ['sp', 'Speed']];
-	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', learnTab: 'learnset', location: null, areaIdx: 0 };
+	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', learnTab: 'learnset', preEvo: false, location: null, areaIdx: 0 };
 	const METHODS = [['grass', 'Grass / Cave'], ['surf', 'Surfing'], ['rock', 'Rock Smash'], ['fish', 'Fishing']];
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -331,6 +331,32 @@
 		</button>`;
 	}
 
+	// Level-up moves, plus (toggle) moves only its pre-evolutions learn, or learn earlier
+	// (Raichu: Volt Tackle if Pikachu reaches Lv. 60 before evolving).
+	function levelupHtml(name, none) {
+		const d = state.data;
+		const s = d.species[name];
+		const prevos = [];
+		for (let p = d.prevo[name]; p && !prevos.includes(p.from); p = d.prevo[p.from]) prevos.push(p.from);
+		const toggle = prevos.length
+			? `<button type="button" class="egdex-link-btn egdex-preevo-btn${state.preEvo ? ' active' : ''}" data-pre-evo="1">Pre-evo moves: ${state.preEvo ? 'On' : 'Off'}</button>`
+			: '';
+		const own = s.levelup.map(([l, m]) => moveRowHtml('Lv. ' + l, m)).join('') || none;
+		const sections = [];      // [title, rows], earliest pre-evolution first, this species last
+		if (state.preEvo) {
+			const known = {};     // lowest level each move is learned at by this species or a later pre-evo
+			for (const [l, m] of s.levelup) known[m] = Math.min(known[m] ?? Infinity, l);
+			for (const p of prevos) {
+				const rows = d.species[p].levelup.filter(([l, m]) => !(known[m] <= l));
+				for (const [l, m] of d.species[p].levelup) known[m] = Math.min(known[m] ?? Infinity, l);
+				sections.unshift([`As ${esc(p)}`, rows.map(([l, m]) => moveRowHtml('Lv. ' + l, m)).join('') || '<p class="egdex-muted">Nothing extra.</p>']);
+			}
+		}
+		sections.push([state.preEvo ? `As ${esc(name)}` : 'Level-up', own]);
+		// The toggle stays on the first heading.
+		return sections.map(([title, rows], i) => `<h4${i ? '' : ' class="egdex-h4-btn"'}>${title}${i ? '' : toggle}</h4>${rows}`).join('');
+	}
+
 	function speciesHtml() {
 		const d = state.data;
 		const name = d.species[state.species] ? state.species : d.speciesList[0];
@@ -348,7 +374,7 @@
 		const none = '<p class="egdex-muted">None</p>';
 		// Egg moves are stored on the base form only, as in the games.
 		const learn = {
-			learnset: `<h4>Level-up</h4>${s.levelup.map(([l, m]) => moveRowHtml('Lv. ' + l, m)).join('') || none}`,
+			learnset: levelupHtml(name, none),
 			tms: `<h4>TM / HM</h4>${s.tms.map(([t, m]) => moveRowHtml(t, m)).join('') || none}`,
 			tutor: `<h4>Move Tutor</h4>${(s.tutor || []).map((m) => moveRowHtml('Tutor', m)).join('') || none}`,
 			egg: `<h4>Egg Moves</h4>${(s.egg || []).map((m) => moveRowHtml('Egg', m)).join('') || none}`
@@ -446,6 +472,8 @@
 			state.query = '';
 		} else if (t.dataset.learn) {
 			state.learnTab = t.dataset.learn;
+		} else if (t.dataset.preEvo) {
+			state.preEvo = !state.preEvo;
 		} else if (t.dataset.species) {
 			state.tab = 'pokemon';
 			state.species = t.dataset.species;
