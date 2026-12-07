@@ -1,5 +1,5 @@
 const params = new URLSearchParams(window.location.search);
-const npoint = './data/evergreen_calc.json?v=3'
+const npoint = './data/evergreen_calc.json?v=4'
 
 const getBool = (key, truthy = "1") => params.get(key) === truthy;
 
