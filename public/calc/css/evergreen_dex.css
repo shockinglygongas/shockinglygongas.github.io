@@ -157,7 +157,7 @@
 /* Search tabs: Showdown tab bar (grey edges, rounded outer corners, active tab bold and underlined) */
 .egdex-side .egdex-tabs { border: 0; border-radius: 0; overflow: visible; justify-content: center; }
 .egdex-side .egdex-tab, .egdex-side .egdex-tab + .egdex-tab {
-    flex: 0 1 auto; border: 1px solid #aaaaaa; margin-right: -1px; padding: 5px 12px; font-size: 11pt; background: none; color: var(--egdex-text);
+    flex: 1 1 auto; min-width: 0; white-space: nowrap; border: 1px solid #aaaaaa; margin-right: -1px; padding: 5px 4px; font-size: 10pt; background: none; color: var(--egdex-text);
 }
 .egdex-side .egdex-tab:first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 .egdex-side .egdex-tab:last-child { border-top-right-radius: 5px; border-bottom-right-radius: 5px; margin-right: 0; }
@@ -253,8 +253,11 @@
 .egdex-enc-lv { flex: 0 0 80px; color: var(--egdex-muted); font-size: 9pt; }
 .egdex-enc-rate { flex: 0 0 40px; text-align: right; font-variant-numeric: tabular-nums; }
 .egdex-enc-special .egdex-enc-lv { flex: 0 0 auto; text-align: right; }   /* "for Carvanha", "Lv. 50 / 60": no rate column */
-.egdex-enc-item, .egdex-enc-item:hover { cursor: default; background: none; border-color: transparent; }   /* not a link */
 .egdex-enc-item img { width: 24px; height: 24px; margin: 2px 4px; }
+/* Items tab: bag icons (24x24) in the list, 2x on the item page */
+.egdex-item-row img { width: 24px; height: 24px; image-rendering: pixelated; flex: 0 0 auto; margin: 0 8px 0 4px; }
+.egdex-item-detail h2 { display: flex; align-items: center; gap: 10px; }
+.egdex-item-detail h2 img { width: 48px; height: 48px; image-rendering: pixelated; }
 .egdex-found { display: flex; flex-direction: column; gap: 2px; }
 .egdex-found-row { align-items: flex-start; padding: 3px 6px; }
 .egdex-found-loc { flex: 0 0 38%; font-weight: bold; }

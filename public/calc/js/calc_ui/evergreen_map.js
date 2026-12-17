@@ -242,6 +242,8 @@
 			renderPanel();
 		} else if (t.dataset.species) {
 			if (typeof window.openEvergreenDex === 'function') window.openEvergreenDex(t.dataset.species);
+		} else if (t.dataset.gotoItem) {
+			api().openItem(t.dataset.gotoItem);
 		} else if (t.dataset.openDexLocation) {
 			api().openLocation(t.dataset.openDexLocation, state.areaIdx);
 		}
