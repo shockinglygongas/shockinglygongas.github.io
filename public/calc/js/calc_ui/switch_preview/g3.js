@@ -313,7 +313,7 @@ function vanillaDamageCalcGen3(attacker, defender, move, field, skipTypeCalc) {
             else damage = Math.floor(damage / 2);
         }
 
-        if (field.gameType == "Doubles" && move.target == "allAdjacentFoes") damage = Math.floor(damage / 2);
+        if (field.gameType == "Doubles" && move.target == "allAdjacentFoes") damage = Math.floor(damage * 3 / 4);
 
         if (damage == 0) damage = 1;
     } else {
@@ -331,7 +331,7 @@ function vanillaDamageCalcGen3(attacker, defender, move, field, skipTypeCalc) {
             else damage = Math.floor(damage / 2);
         }
 
-        if (field.gameType == "Doubles" && move.target == "allAdjacentFoes") damage = Math.floor(damage / 2);
+        if (field.gameType == "Doubles" && move.target == "allAdjacentFoes") damage = Math.floor(damage * 3 / 4);
 
         if (field.weather && ![attacker.ability, defender.ability].includes("Air Lock")) {
             if (field.weather == "Rain") {
