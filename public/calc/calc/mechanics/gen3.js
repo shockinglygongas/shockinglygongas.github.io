@@ -390,7 +390,7 @@ function calculateFinalModsADV(baseDamage, attacker, move, field, desc, isCritic
         }
     }
     if (field.gameType !== 'Singles' && move.target === 'allAdjacentFoes') {
-        baseDamage = Math.floor(baseDamage / 2);
+        baseDamage = Math.floor(baseDamage * 3 / 4);   // in evgrn, spread is 75% not 50 like vanilla
     }
     if ((field.hasWeather('Sun') && move.hasType('Fire')) ||
         (field.hasWeather('Rain') && move.hasType('Water'))) {
