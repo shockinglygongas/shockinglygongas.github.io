@@ -1,7 +1,7 @@
 (function () {
 	const ROOT_ID = 'evergreen-dex-root';
 	const STAT_KEYS = [['hp', 'HP'], ['at', 'Attack'], ['df', 'Defense'], ['sa', 'Sp. Atk'], ['sd', 'Sp. Def'], ['sp', 'Speed']];
-	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', learnTab: 'learnset', preEvo: false, location: null, areaIdx: 0 };
+	const state = { data: null, loading: null, tab: 'pokemon', query: '', species: 'Bulbasaur', move: null, moveFilter: 'all', item: null, itemFilter: 'all', learnTab: 'learnset', preEvo: false, location: null, areaIdx: 0 };
 	const METHODS = [['grass', 'Grass / Cave'], ['surf', 'Surfing'], ['rock', 'Rock Smash'], ['fish', 'Fishing']];
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,8 +18,8 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=8').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=10').then((r) => r.json())
+				fetch('./data/evergreen_dex.json?v=10').then((r) => r.json()),
+				fetch('./data/evergreen_map.json?v=12').then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -42,6 +42,17 @@
 							(d.foundAt[x.sp] = d.foundAt[x.sp] || []).push({ id, areaIdx: 0, special: x });
 						}
 					}
+					d.itemList = Object.keys(d.items).sort((a, b) => a.localeCompare(b));
+					d.itemFoundAt = {};
+					d.heldBy = {};
+					for (const id of d.locationList) {
+						const loc = d.locations[id];
+						for (const x of loc.items || []) (d.itemFoundAt[x.item] = d.itemFoundAt[x.item] || []).push({ id, areaIdx: 0, how: x.how, x: x.x });
+						loc.areas.forEach((area, areaIdx) => {
+							for (const x of area.items || []) (d.itemFoundAt[x.item] = d.itemFoundAt[x.item] || []).push({ id, areaIdx, area: area.name, how: x.how, x: x.x });
+						});
+					}
+					for (const [sp, s] of Object.entries(d.species)) for (const [item, pct] of s.items) (d.heldBy[item] = d.heldBy[item] || []).push([sp, pct]);
 					d.speciesList = Object.keys(d.species).sort((a, b) => d.species[a].num - d.species[b].num || a.localeCompare(b));
 					d.moveList = Object.keys(d.moves).sort((a, b) => a.localeCompare(b));
 					d.prevo = {};
@@ -103,14 +114,14 @@
 					<div class="egdex-tabs" role="tablist">
 						<button type="button" class="egdex-tab${state.tab === 'pokemon' ? ' active' : ''}" data-tab="pokemon">Pokémon</button>
 						<button type="button" class="egdex-tab${state.tab === 'moves' ? ' active' : ''}" data-tab="moves">Moves</button>
+						<button type="button" class="egdex-tab${state.tab === 'items' ? ' active' : ''}" data-tab="items">Items</button>
 						<button type="button" class="egdex-tab${state.tab === 'locations' ? ' active' : ''}" data-tab="locations">Locations</button>
 					</div>
-					<input type="search" class="egdex-search" placeholder="${{ pokemon: 'Search Pokémon, type or ability', moves: 'Search moves or type', locations: 'Search locations or Pokémon' }[state.tab]}" value="${esc(state.query)}" autocomplete="off">
-					${state.tab === 'moves' ? `<div class="egdex-filter" role="group" aria-label="Filter moves">${[['all', 'All'], ['changed', 'Changed'], ['new', 'New']].map(([k, label]) =>
-						`<button type="button" class="egdex-filter-btn${state.moveFilter === k ? ' active' : ''}" data-move-filter="${k}" aria-pressed="${state.moveFilter === k}">${label}</button>`).join('')}</div>` : ''}
+					<input type="search" class="egdex-search" placeholder="${{ pokemon: 'Search Pokémon, type or ability', moves: 'Search moves or type', items: 'Search items', locations: 'Search locations or Pokémon' }[state.tab]}" value="${esc(state.query)}" autocomplete="off">
+					${state.tab === 'moves' || state.tab === 'items' ? filterHtml(state.tab === 'moves' ? 'move' : 'item') : ''}
 					<div class="egdex-list">${listHtml()}</div>
 				</aside>
-				<section class="egdex-main">${{ pokemon: speciesHtml, moves: moveHtml, locations: locationPageHtml }[state.tab]()}</section>
+				<section class="egdex-main">${{ pokemon: speciesHtml, moves: moveHtml, items: itemHtml, locations: locationPageHtml }[state.tab]()}</section>
 			</div>`;
 		const list = el.querySelector('.egdex-list');
 		const active = el.querySelector('.egdex-row.active');
@@ -120,6 +131,13 @@
 			if (top < list.scrollTop || top + active.offsetHeight > list.scrollTop + view) list.scrollTop = top - (view - active.offsetHeight) / 2;
 		}
 	}
+
+	function filterHtml(kind) {
+		const cur = state[kind + 'Filter'];
+		return `<div class="egdex-filter" role="group" aria-label="Filter ${kind}s">${[['all', 'All'], ['changed', 'Changed'], ['new', 'New']].map(([k, label]) =>
+			`<button type="button" class="egdex-filter-btn${cur === k ? ' active' : ''}" data-${kind}-filter="${k}" aria-pressed="${cur === k}">${label}</button>`).join('')}</div>`;
+	}
+	const statusTag = (status) => status === 'new' ? '<span class="egdex-tag egdex-tag-new">New</span>' : status === 'changed' ? '<span class="egdex-tag egdex-tag-changed">Changed</span>' : '';
 
 	function speciesMatches(name, q) {
 		if (!q) return true;
@@ -141,7 +159,7 @@
 	}
 
 	function listHtml() {
-		return { pokemon: speciesListHtml, moves: moveListHtml, locations: locationListHtml }[state.tab]();
+		return { pokemon: speciesListHtml, moves: moveListHtml, items: itemListHtml, locations: locationListHtml }[state.tab]();
 	}
 
 	function locationListHtml() {
@@ -186,8 +204,14 @@
 		const tabs = loc.areas.length > 1
 			? `<div class="egdex-filter egdex-area-tabs">${loc.areas.map((a, i) => `<button type="button" class="egdex-filter-btn${i === idx ? ' active' : ''}" data-area="${i}">${esc(a.name)}</button>`).join('')}</div>`
 			: '';
-		const own = specialHtml(area.special) + itemsHtml(area.items);
-		const shared = area.section ? '' : special;
+		const items = [];
+		for (const x of [...(area.items || []), ...(area.section ? [] : loc.items || [])]) {
+			const row = items.find((y) => y.item === x.item && y.how === x.how);
+			if (!row) items.push({ ...x });
+			else if (x.how !== 'shop') row.x += x.x;
+		}
+		const own = specialHtml(area.special) + (area.section ? '' : specialHtml(loc.special)) + itemsHtml(items);
+		const shared = '';
 		const tables = METHODS.filter(([m]) => area.encounters[m]).map(([m, label]) => `
 			<h4>${label}</h4>
 			<div class="egdex-enc">${area.encounters[m].map(([sp, min, max, rate]) => `
@@ -214,18 +238,20 @@
 				</button>`).join('')}</div>`).join('');
 	}
 
-	const ITEM_HOW = { ball: '', hidden: 'Hidden', npc: 'NPC' };
+	const ITEM_HOW = { ball: '', hidden: 'Hidden', npc: 'NPC', shop: '' };
 	function itemIcon(name) {
 		const file = (/^[TH]M\d/.test(name) ? name.split(' ')[0] : name).toLowerCase().replace(/[^a-z0-9]/g, '');
 		return `<img src="./img/evergreen_items/${file}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 	}
 	function itemsHtml(list) {
 		if (!list || !list.length) return '';
-		return `<h4>Items</h4><div class="egdex-enc">${list.map((x) => `
-			<div class="egdex-enc-row egdex-enc-special egdex-enc-item">
+		const rows = (xs) => `<div class="egdex-enc">${xs.map((x) => `
+			<button type="button" class="egdex-enc-row egdex-enc-special egdex-enc-item" data-goto-item="${esc(x.item)}">
 				${itemIcon(x.item)}<span class="egdex-enc-name">${esc(x.item)}${x.x > 1 ? ` ×${x.x}` : ''}</span>
 				<span class="egdex-enc-lv">${ITEM_HOW[x.how]}</span>
-			</div>`).join('')}</div>`;
+			</button>`).join('')}</div>`;
+		const found = list.filter((x) => x.how !== 'shop'), shop = list.filter((x) => x.how === 'shop');
+		return (found.length ? `<h4>Items</h4>${rows(found)}` : '') + (shop.length ? `<h4>Shop</h4>${rows(shop)}` : '');
 	}
 
 	function foundAtHtml(name) {
@@ -261,9 +287,8 @@
 		}).map((n) => {
 			const m = state.data.moves[n];
 			const status = moveStatus(m);
-			const tag = status === 'new' ? '<span class="egdex-tag egdex-tag-new">New</span>' : status === 'changed' ? '<span class="egdex-tag egdex-tag-changed">Changed</span>' : '';
 			return `<button type="button" class="egdex-row${n === state.move ? ' active' : ''}" data-move="${esc(n)}">
-				<span class="egdex-row-name">${esc(n)} ${tag}</span>
+				<span class="egdex-row-name">${esc(n)} ${statusTag(status)}</span>
 				<span class="egdex-row-types">${typePill(m.type)}</span>
 			</button>`;
 		});
@@ -346,7 +371,7 @@
 			['Catch Rate', s.catchRate],
 			['Base Exp.', s.expYield],
 			['Egg Groups', s.eggGroups.join(', ')],
-			s.items.length ? ['Held Items', s.items.join(', ')] : null
+			s.items.length ? ['Held Items (wild)', s.items.map(([item, pct]) => `${item} (${pct}%)`).join(', ')] : null
 		].filter(Boolean);
 		const none = '<p class="egdex-muted">None</p>';
 		const learn = {
@@ -437,6 +462,70 @@
 		return sections.join('') || '<h4>Learned by</h4><p class="egdex-muted">No Pokémon learn this move.</p>';
 	}
 
+	function itemStatus(it) {
+		const o = it.old;
+		if (!o) return '';
+		return o.new || o.name ? 'new' : 'changed';
+	}
+
+	function itemListHtml() {
+		const q = norm(state.query);
+		const rows = state.data.itemList.filter((n) => {
+			const it = state.data.items[n];
+			if (state.itemFilter !== 'all' && itemStatus(it) !== state.itemFilter) return false;
+			return !q || norm(n).includes(q) || (it.old && it.old.name && norm(it.old.name).includes(q));
+		}).map((n) => `<button type="button" class="egdex-row egdex-item-row${n === state.item ? ' active' : ''}" data-item="${esc(n)}">
+				${itemIcon(n)}<span class="egdex-row-name">${esc(n)} ${statusTag(itemStatus(state.data.items[n]))}</span>
+			</button>`);
+		return rows.join('') || '<div class="egdex-empty">No items found.</div>';
+	}
+
+	function itemHtml() {
+		const d = state.data;
+		const name = state.item && d.items[state.item] ? state.item : null;
+		if (!name) return '<div class="egdex-placeholder">Pick an item on the left to see what changed and where to find it.</div>';
+		const it = d.items[name];
+		const o = it.old || {};
+		const rows = [
+			['Description', esc(it.desc || '—'), esc(o.desc || ''), o.desc !== undefined]
+		];
+		if (it.move) rows.unshift(['Move', esc(it.move), esc(o.move || ''), o.move !== undefined]);
+		if (o.hold) rows.push(['Hold effect value', dash(it.hold[1]), dash(o.hold[1]), true]);
+		for (const r of rows) if (!r[3]) r[2] = r[1];
+		const single = itemStatus(it) !== 'changed';
+		const note = o.name ? `<p class="egdex-note">Replaces <strong>${esc(o.name)}</strong> from vanilla.</p>` : '';
+		const byLoc = new Map();
+		for (const e of d.itemFoundAt[name] || []) {
+			if (!byLoc.has(e.id)) byLoc.set(e.id, []);
+			byLoc.get(e.id).push(e);
+		}
+		const how = (e) => [e.area, { ball: 'Item ball', hidden: 'Hidden', npc: 'NPC', shop: 'Shop' }[e.how] + (e.x > 1 ? ` ×${e.x}` : '')].filter(Boolean).map(esc).join(' · ');
+		const foundHtml = byLoc.size
+			? `<div class="egdex-found">${[...byLoc].map(([id, list]) => `
+				<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${list[0].areaIdx}">
+					<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
+					<span class="egdex-found-how">${list.map(how).join('<br>')}</span>
+				</button>`).join('')}</div>`
+			: '<p class="egdex-muted">Not found on the map or in a shop.</p>';
+		const held = d.heldBy[name] || [];
+		const heldHtml = held.length
+			? `<h4>Held by wild Pokémon <span class="egdex-count">${held.length}</span></h4>
+				<div class="egdex-learners">${held.map(([sp, pct]) => `<button type="button" class="egdex-learner" data-species="${esc(sp)}">${iconImg(sp)}<span class="egdex-learner-name">${esc(sp)}</span><span class="egdex-learner-note">${pct}%</span></button>`).join('')}</div>`
+			: '';
+		return `
+			<div class="egdex-move-detail egdex-item-detail">
+				<h2>${itemIcon(name)}${esc(name)}</h2>
+				${note}
+				<table class="egdex-cmp">
+					${single ? '' : '<thead><tr><th></th><th>Evergreen</th><th>Vanilla</th></tr></thead>'}
+					<tbody>${rows.map(([k, now, was, changed]) => `<tr class="${changed && !single ? 'changed' : ''}"><th>${k}</th><td>${now}</td>${single ? '' : `<td>${was}</td>`}</tr>`).join('')}</tbody>
+				</table>
+				<h4>Found at</h4>
+				${foundHtml}
+				${heldHtml}
+			</div>`;
+	}
+
 	function onClick(e) {
 		const t = e.target.closest('button');
 		if (!t) return;
@@ -461,6 +550,16 @@
 			return;
 		} else if (t.dataset.moveFilter) {
 			state.moveFilter = t.dataset.moveFilter;
+		} else if (t.dataset.itemFilter) {
+			state.itemFilter = t.dataset.itemFilter;
+		} else if (t.dataset.item) {
+			state.item = t.dataset.item;
+		} else if (t.dataset.gotoItem) {
+			if (!state.data.items[t.dataset.gotoItem]) return;
+			state.tab = 'items';
+			state.query = '';
+			state.item = t.dataset.gotoItem;
+			if (state.itemFilter !== 'all' && itemStatus(state.data.items[state.item]) !== state.itemFilter) state.itemFilter = 'all';
 		} else if (t.dataset.move) {
 			state.move = t.dataset.move;
 		} else if (t.dataset.gotoMove) {
@@ -474,7 +573,7 @@
 		render();
 		const main = root().querySelector('.egdex-main');
 		if (main) main.scrollTop = 0;
-		if ((t.dataset.tab || t.dataset.moveFilter) && isPhone()) setListOpen(true);
+		if ((t.dataset.tab || t.dataset.moveFilter || t.dataset.itemFilter) && isPhone()) setListOpen(true);
 	}
 
 	const isPhone = () => window.matchMedia('(max-width: 960px)').matches;
@@ -520,6 +619,13 @@
 			state.tab = 'locations';
 			state.location = id;
 			state.areaIdx = areaIdx || 0;
+			state.query = '';
+			openEvergreenDex(null);
+		},
+		openItem(name) {
+			state.tab = 'items';
+			state.item = name;
+			state.itemFilter = 'all';
 			state.query = '';
 			openEvergreenDex(null);
 		}
