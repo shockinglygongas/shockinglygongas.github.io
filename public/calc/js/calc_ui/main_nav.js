@@ -291,7 +291,6 @@
             setMainPageView(requestedView, { skipHistory: true });
         });
 
-        ensureDashboardLink();
         updateMainPageTitle(window.TITLE);
         setMainPageView(getInitialMainPageView(), { replaceHistory: true });
     }
