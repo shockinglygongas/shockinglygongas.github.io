@@ -726,17 +726,20 @@ $(document).ready(function() {
 
         let pok = generatePartyHTML(set_data, species_name)
 
-        if (!parentBox.hasClass('trainer-pok-container')) {
+        // A party card's sprite sits in .trainer-pok-art inside the card: right-click there removes it from the party.
+        var partyCard = $(this).closest('.player-party > .trainer-pok-container')
+        if (!partyCard.length) {
+            if (currentParty.includes(species_name)) return     // already on the team
             destination = $('.player-party')
             $('.player-party').css('display', 'grid')
             $('#clear-party').css('display', 'inline-block')
-            destination.append(pok)
+            destination.append($(pok).attr('draggable', 'true'))
 
             currentParty.push(species_name)
             currentParty = [...new Set(currentParty)]
             
         } else {
-            $(this).parent().remove()
+            partyCard.remove()
 
             currentParty = currentParty.filter(item => item !== species_name);
 

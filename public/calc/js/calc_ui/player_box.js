@@ -15,8 +15,10 @@ var BOX_SORT_ALLOWED_KEYS = {
     spd: true,
     spe: true,
     damage_dealt: true,
-    damage_taken: true
+    damage_taken: true,
+    custom: true
 }
+var BOX_CUSTOM_ORDER_STORAGE_KEY = "boxCustomOrder"   // set ids in the order the box was dragged into
 var BOX_SORT_STATE = {
     key: BOX_SORT_DEFAULT_KEY,
     direction: BOX_SORT_DEFAULT_DIRECTION
@@ -257,7 +259,7 @@ function getBoxSearchRowShouldDisplay() {
 }
 
 function isFeaturedBoxSortKey(sortKey) {
-    return !["species_name", "species_id"].includes(sortKey)
+    return !["species_name", "species_id", "custom"].includes(sortKey)
 }
 
 function syncBoxSortControls() {
@@ -593,6 +595,12 @@ function getBoxSortMetricValue(sortKey, setId) {
 
     if (sortKey == "species_id") {
         return getBoxSpeciesId(speciesName)
+    }
+
+    if (sortKey == "custom") {     // position in the dragged order; Pokémon added since go last
+        var order = getBoxCustomOrder()
+        var position = order.indexOf(setId)
+        return position === -1 ? null : position
     }
 
     if (sortKey == "bst") {
@@ -1308,7 +1316,7 @@ function toggleMegaBoxVisibility(hasMegas) {
 function buildBoxSpriteHTML(setId, highlights) {
     var speciesName = setId.split(" (")[0]
     var highlightClasses = highlights ? ` ${highlights.trim()}` : ""
-    return `<div class="box-sort-card${highlightClasses}" data-set-id="${setId}">
+    return `<div class="box-sort-card${highlightClasses}" data-set-id="${setId}" draggable="true">
         <div class="box-sort-metric"></div>
         <img class="trainer-pok left-side box-mon ${highlights}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${setId}">
     </div>`
@@ -1328,7 +1336,8 @@ function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveC
         var moves = setData['moves'] || []
         for (var i = 0; i < 4; i++) {
             if (moves[i]) {
-                pok += `<div class="bp-info">${abv(moves[i].replace("Hidden Power", "HP"), containerSelector)}</div>`
+                // Full name on both sides; CSS cuts it off with "…" if it doesn't fit (hover shows it all).
+                pok += `<div class="bp-info" title="${moves[i]}">${moves[i].replace("Hidden Power", "HP")}</div>`
             } else {
                 pok += `<div class="bp-info"> - </div>`
             }
@@ -1417,30 +1426,6 @@ function refreshTagPartnerPreview() {
     wrapper.show()
 }
 
-// The party row shows the Pokémon open in the left panel first (display only; currentParty keeps its order).
-function selectedPartySetId() {
-    var setId = String($('#p1 input.set-selector').val() || '')
-    return /\(My Box\)$/.test(setId) ? setId : ''
-}
-
-function partyDisplayOrder() {
-    var order = currentParty.map(function(_, i) { return i })
-    var setId = selectedPartySetId()
-    var first = setId ? currentParty.indexOf(setId.replace(/ \(My Box\)$/, '')) : -1
-    if (first > 0) order.unshift(order.splice(first, 1)[0])
-    return order
-}
-
-function moveSelectedPartyPokFirst() {
-    var setId = selectedPartySetId()
-    if (!setId) return
-    var card = $('.player-party > .trainer-pok-container').filter(function() {
-        return $(this).find('.trainer-pok').attr('data-id') === setId
-    }).first()
-    if (card.length && card.index() > 0) card.parent().prepend(card)   // moved, not re-rendered: keeps the box highlights
-}
-
-$(document).on('change', '#p1 .set-selector', moveSelectedPartyPokFirst)
 
 function displayParty() {
     var destination = $('.player-party')
@@ -1454,7 +1439,7 @@ function displayParty() {
         $('.player-party').css('display', 'grid')
         $('#clear-party').css('display', 'inline-block')
 
-        for (const i of partyDisplayOrder()) {
+        for (const i of currentParty.keys()) {
 
             let pok = ""
             try {
@@ -1481,6 +1466,7 @@ function displayParty() {
         }
     }
 
+    destination.children('.party-card').attr('draggable', 'true')
     refreshTagPartnerPreview()
     if (typeof queuePokemonNullWanderingSpiritRefresh === 'function') queuePokemonNullWanderingSpiritRefresh()
 }
@@ -1961,3 +1947,81 @@ function normalize_damage(damages) {
     return summed
 }
 
+
+// ---------- Drag to rearrange: party cards (saved as currentParty's order) and box Pokémon ("Sort by: Custom") ----------
+function getBoxCustomOrder() {
+    try {
+        var order = JSON.parse(localStorage.getItem(BOX_CUSTOM_ORDER_STORAGE_KEY) || "[]")
+        return Array.isArray(order) ? order : []
+    } catch (e) {
+        return []
+    }
+}
+
+var REORDER_DRAG_CARD = null
+var REORDER_CARD_SELECTOR = '.player-party > .party-card, .player-poks > .box-sort-card, .player-megas > .box-sort-card'
+
+$(document).on('dragstart', REORDER_CARD_SELECTOR, function(e) {
+    REORDER_DRAG_CARD = this
+    var transfer = e.originalEvent.dataTransfer
+    if (transfer) {
+        transfer.effectAllowed = 'move'
+        transfer.setData('text/plain', '')
+    }
+    $(this).addClass('is-reordering')
+})
+
+// Over another card in the same list: move the dragged card to its place (before it if coming from later, else after).
+$(document).on('dragover', REORDER_CARD_SELECTOR, function(e) {
+    var dragged = REORDER_DRAG_CARD
+    if (!dragged || dragged === this || dragged.parentNode !== this.parentNode) return
+    e.preventDefault()
+    if (e.originalEvent.dataTransfer) e.originalEvent.dataTransfer.dropEffect = 'move'
+    var cards = $(this.parentNode).children().get()
+    if (cards.indexOf(dragged) < cards.indexOf(this)) this.after(dragged)
+    else this.before(dragged)
+})
+
+$(document).on('drop', REORDER_CARD_SELECTOR, function(e) {
+    if (REORDER_DRAG_CARD) e.preventDefault()
+})
+
+$(document).on('dragend', REORDER_CARD_SELECTOR, function() {
+    var card = REORDER_DRAG_CARD
+    REORDER_DRAG_CARD = null
+    if (!card) return
+    $(card).removeClass('is-reordering')
+    if ($(card).hasClass('party-card')) {
+        var order = $('.player-party > .party-card .trainer-pok').map(function() {
+            return String($(this).attr('data-id') || '').replace(/ \(My Box\)$/, '')
+        }).get()
+        if (order.join(',') === currentParty.join(',')) return
+        currentParty = order
+        localStorage.currentParty = currentParty
+        clearPartyPreviewSlotOverrides()
+        refreshTagPartnerPreview()
+    } else {
+        var setIds = $('.player-poks > .box-sort-card, .player-megas > .box-sort-card').map(function() {
+            return $(this).attr('data-set-id')
+        }).get()
+        localStorage.setItem(BOX_CUSTOM_ORDER_STORAGE_KEY, JSON.stringify(setIds))
+        setBoxSortState('custom', 'asc')
+        updateFeaturedBoxResults('.player-poks', null)
+        updateFeaturedBoxResults('.player-megas', null)
+    }
+})
+
+// ---------- Truck button: empty the box and team (same as "Clear Imported Sets") and put a blank Pikachu on the left ----------
+$(document).on('click keydown', '#truck-reset', function(e) {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    if (!confirm("Clear your whole box and team? This can't be undone.")) return
+    $('#clearSets').click()
+    localStorage.removeItem(BOX_CUSTOM_ORDER_STORAGE_KEY)
+    var blank = 'Pikachu (Blank Set)'
+    if (typeof pokedex !== 'undefined' && pokedex.Pikachu) {
+        $('.player').val(blank)
+        $('.player').change()
+        $('.player .select2-chosen').text(blank)
+    }
+})

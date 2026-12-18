@@ -619,3 +619,14 @@ select:not([multiple]) {
 @media (max-width: 960px) {
     .set-nav-slot { display: none; }
 }
+
+/* Drag to rearrange the party and the box (js/calc_ui/player_box.js) */
+.player-party > .party-card[draggable="true"], .player-poks .box-sort-card, .player-megas .box-sort-card { cursor: grab; }
+.player-party > .party-card.is-reordering, .player-poks .box-sort-card.is-reordering, .player-megas .box-sort-card.is-reordering { opacity: 0.4; }
+
+/* Truck button (next to Save / Remove): resets the left side and empties the box and team */
+#p1 .set-row #player-tags #truck-reset {
+    box-sizing: border-box; height: 34px; padding: 0 8px; margin: 0; display: inline-flex; align-items: center; cursor: pointer;
+}
+#truck-reset img { height: 24px; width: auto; image-rendering: pixelated; display: block; }
+@media (max-width: 960px) { #p1 .set-row #player-tags #truck-reset { height: 32px; } }

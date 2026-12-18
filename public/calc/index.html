@@ -62,7 +62,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg22" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg11" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg70" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg72" />
 
 
 </head>
@@ -617,6 +617,7 @@
                       <div id="save-pok">Save</div>
                       <div id="add-party-pok">+ Party</div>
                       <div id="box-remove">Remove</div>
+                      <div id="truck-reset" role="button" tabindex="0" title="clears everything because you wiped!" aria-label="Reset the left side and clear your box and team"><img src="./img/truck.png" alt=""></div>
                     </div>
 
                     <div id="tags-right">
@@ -1198,6 +1199,7 @@
                 <option value="spe">Sort by: Spe</option>
                 <option value="damage_dealt">Sort by: Damage Dealt</option>
                 <option value="damage_taken">Sort by: Damage Taken</option>
+                <option value="custom">Sort by: Custom (drag)</option>
               </select>
               <button type="button" id="box-sort-direction" aria-label="Toggle ascending sort" title="Ascending">↑</button>
             </div>
@@ -2497,12 +2499,12 @@
     <script type="text/javascript" src="./js/calc_ui/dev_data_override.js?eg4"></script>
     <script type="text/javascript" src="./js/calc_ui/custom_opponent_teams.js?eg2"></script>
     <script type="text/javascript" src="./js/calc_ui/vanilla_defaults.js?eg3"></script>
-    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg5"></script>
+    <script type="text/javascript" src="./js/calc_ui/main_nav.js?eg6"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_dex.js?eg37"></script>
     <script type="text/javascript" src="./js/calc_ui/evergreen_map.js?eg15"></script>
     <script type="module" src="./js/calc_ui/shared_calc.mjs?eg2"></script>
     <script type="text/javascript" src="./js/initialize.js?eg14"></script>
-    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg14"></script>
+    <script type="text/javascript" src="./js/calc_ui/player_box.js?eg17"></script>
     <script type="text/javascript" src="./js/calc_ui/box_filter_colors.js"></script>
 
     <script type="text/javascript" src="./js/calc_ui/switch_preview_ai.js?eg3"></script>
@@ -2511,7 +2513,7 @@
     <script type="text/javascript" src="./js/calc_ui/ai_display.js?eg12"></script>
 
     <script type="text/javascript" src="./js/calc_ui/trainer_preview.js?eg4"></script>
-    <script type="text/javascript" src="./js/showdown_hooks.js?eg10"></script>
+    <script type="text/javascript" src="./js/showdown_hooks.js?eg11"></script>
 
 
     <!-- Uncomment to create orders file -->
