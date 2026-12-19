@@ -1,5 +1,5 @@
 const params = new URLSearchParams(window.location.search);
-const npoint = './data/evergreen_calc.json?v=8'
+const npoint = GAME.calcData
 
 const getBool = (key, truthy = "1") => params.get(key) === truthy;
 
@@ -466,7 +466,7 @@ let dynamicTypeBugActive = true;
 let activeBlankDevConfig = null;
 
 function getDynamicCalcTitle(data) {
-    return "Evergreen";
+    return GAME.title;
 }
 
 function getBackupDataTypeChart(data) {
@@ -953,7 +953,6 @@ function toggleGen3SwitchGuide() {
 }
 
 INC_EM = false
-TITLE = "Evergreen"
 syncGameScopedSwitchSettings(TITLE);
 setGameSettings(TITLE)
 

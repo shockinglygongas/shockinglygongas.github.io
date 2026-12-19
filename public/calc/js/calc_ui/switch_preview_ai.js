@@ -484,7 +484,7 @@ function get_next_in() {
     
 
     if (typeof expYields === "undefined") {
-            expYields = EVERGREEN_EXP_YIELDS
+            expYields = window.GAME_EXP_YIELDS || EVERGREEN_EXP_YIELDS
     }
 
     if (settings.gameSwitchIn == 4) {

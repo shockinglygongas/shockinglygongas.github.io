@@ -223,7 +223,7 @@
         const dexTab = document.getElementById("main-nav-dex");
         if (dexTab) {
             dexTab.style.display = state.showDex ? "inline-flex" : "none";
-            dexTab.textContent = state.title === "Evergreen" ? "Pokédex" : "Dex";
+            dexTab.textContent = "Pokédex";
         }
 
         const fragsheetTab = document.querySelector('.main-view-tab[data-view="fragsheet"]');

@@ -203,7 +203,9 @@ function parseGen3SaveFile(arrayBuffer) {
         showdownImport += g3MonToShowdown(mon);
     }
 
-    const badgeFlags = variant.key === 'FRLG' ? g3ReadU8(buffers.largeBuffer, 0xEE0 + (0x820 >> 3)) : null;
+    const flag = (id) => (g3ReadU8(buffers.largeBuffer, GAME.saveFlags + (id >> 3)) >> (id & 7)) & 1;
+    let badgeFlags = 0;
+    for (let i = 0; i < 8; i++) badgeFlags |= flag(GAME.badgeFlag + i) << i;
 
     return {
         detectedGame: variant.key,
@@ -500,7 +502,7 @@ function g3ResolveLevel(speciesName, exp) {
 }
 
 function g3GetFireRedDeluxeTables() {
-    return window.evergreenSaveConstants || null;
+    return window.gameSaveConstants || null;
 }
 
 function g3ResolveGrowthRate(speciesName) {

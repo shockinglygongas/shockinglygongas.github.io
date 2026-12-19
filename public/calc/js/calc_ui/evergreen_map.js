@@ -1,11 +1,12 @@
 (function () {
 	const ROOT_ID = 'evergreen-map-root';
-	const NATIVE_W = 192, NATIVE_H = 144, CELL = 8;
-	const state = { data: null, mapId: 'kanto', hover: null, selected: null, choices: [], areaIdx: 0, scale: 4, query: '', search: null };
+	const CELL = 8;
+	const state = { data: null, mapId: null, hover: null, selected: null, choices: [], areaIdx: 0, scale: 4, query: '', search: null };
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const api = () => window.evergreenDexApi;
 	const currentMap = () => state.data.maps.find((m) => m.id === state.mapId) || state.data.maps[0];
+	const nativeW = () => currentMap().w * CELL, nativeH = () => currentMap().h * CELL;
 	const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 	function searchIds() {
@@ -89,7 +90,7 @@
 
 	function pickScale(el) {
 		const avail = (el.clientWidth || 1100) - 400;
-		return Math.max(2, Math.min(4, Math.floor(avail / NATIVE_W)));
+		return Math.max(2, Math.min(4, Math.floor(avail / nativeW())));
 	}
 
 	function render() {
@@ -101,7 +102,7 @@
 		}
 		state.scale = pickScale(el);
 		const m = currentMap();
-		const w = NATIVE_W * state.scale, h = NATIVE_H * state.scale;
+		const w = nativeW() * state.scale, h = nativeH() * state.scale;
 		el.innerHTML = `
 			<div class="egmap">
 				<div class="egmap-left">
@@ -270,7 +271,7 @@
 	function cellFromEvent(e) {
 		const img = root().querySelector('.egmap-img');
 		const rect = img.getBoundingClientRect();
-		const s = rect.width / NATIVE_W;
+		const s = rect.width / nativeW();
 		const px = e.clientX - rect.left, py = e.clientY - rect.top;
 		return { x: Math.floor(px / s / CELL), y: Math.floor(py / s / CELL), px, py };
 	}

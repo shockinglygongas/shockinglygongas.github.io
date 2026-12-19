@@ -1,8 +1,5 @@
-var EVERGREEN_EXTRA_ITEMS = ["Gold Razz", "Silver Pinap", "Amulet Coin", "Cleanse Tag", "Smoke Ball", "Everstone", "Lucky Egg", "Stick"];
-var EVERGREEN_FLAT_HEAL_BERRIES = {
-	"Oran Berry": 10, "Berry Juice": 20, "Razz Berry": 20, "Pinap Berry": 25, "Sitrus Berry": 30,
-	"Silver Pinap": 40, "Gold Razz": 50
-};
+var GAME_EXTRA_ITEMS = GAME.extraItems;
+var GAME_FLAT_HEAL_BERRIES = GAME.flatHealBerries;
 
 if (!Array.prototype.indexOf) {
 	Array.prototype.indexOf = function (searchElement, fromIndex) {
@@ -771,7 +768,7 @@ function getBerryHealingEntry(poke, maxHp) {
 		"Figy Berry": "atk", "Wiki Berry": "spa", "Mago Berry": "spe",
 		"Aguav Berry": "spd", "Iapapa Berry": "def"
 	};
-	var flatHealing = EVERGREEN_FLAT_HEAL_BERRIES[item] || 0;
+	var flatHealing = GAME_FLAT_HEAL_BERRIES[item] || 0;
 	if (!maxHp || (!flatHealing && !dislikedStats[item])) {
 		return null;
 	}
@@ -1365,7 +1362,7 @@ function calculateHiddenPowerFromIVs(pokeObj) {
 	}
 
 	var hiddenPower = calc.Stats.getHiddenPower(GENERATION, ivs, true);
-	hiddenPower.power = 60;
+	if (GAME.playerHiddenPower60) hiddenPower.power = 60;
 	return hiddenPower;
 }
 
@@ -1613,7 +1610,7 @@ function getCalcEvolutionLine(speciesName) {
 }
 
 var GEN3_FORMES = ["Castform-Sunny", "Castform-Rainy", "Castform-Snowy", "Deoxys-Attack", "Deoxys-Defense", "Deoxys-Speed"];
-function isEvergreenForme(name) {
+function isGameForme(name) {
 	if (GEN3_FORMES.indexOf(name) !== -1) return true;
 	if (typeof poksData === "undefined" || !poksData) return true;
 	var id = cleanString(name);
@@ -1628,12 +1625,12 @@ function getPokemonAltFormes(pokemon, baseFormeName) {
 	if (pokemon && Array.isArray(pokemon.otherFormes)) {
 		formes = formes.concat(pokemon.otherFormes);
 	}
-	return getUniqueSpeciesList(formes).filter(isEvergreenForme);
+	return getUniqueSpeciesList(formes).filter(isGameForme);
 }
 
 function getLeftPanelFormeGroups(pokemonName, pokemon, baseFormeName) {
 	var altFormes = getPokemonAltFormes(pokemon, baseFormeName);
-	var evoLine = getCalcEvolutionLine(pokemonName).filter(isEvergreenForme);
+	var evoLine = getCalcEvolutionLine(pokemonName).filter(isGameForme);
 	var evoOnly = [];
 
 	for (var i = 0; i < evoLine.length; i++) {
@@ -1678,18 +1675,18 @@ function renderGroupedFormeOptions(formeSelect, groups, selectedSpeciesName) {
 	}
 }
 
-function evergreenSpriteSrc(kind, speciesName) {
-	return `./img/evergreen_sprites/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+function gameSpriteSrc(kind, speciesName) {
+	return `${GAME.sprites}/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 }
-function evergreenBaseSpriteSrc(kind, speciesName) {
+function gameBaseSpriteSrc(kind, speciesName) {
 	var name = String(speciesName || "").split(" (")[0];
 	var entry = typeof pokedex !== "undefined" && pokedex ? pokedex[name] : null;
-	return evergreenSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
+	return gameSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
 }
-function evergreenItemImg(itemName) {
+function gameItemImg(itemName) {
 	var name = String(itemName || "").trim();
 	if (!name || name === "-" || name.toLowerCase().includes("none")) return "";
-	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}" onerror="this.hidden=true">`;
+	return `<img class="trainer-pok-item" src="${GAME.items}/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}" onerror="this.hidden=true">`;
 }
 function placePanelItemIcon(pokeInfo) {
 	var $panel = $(pokeInfo);
@@ -1704,7 +1701,7 @@ function placePanelItemIcon(pokeInfo) {
 		$icon.hide();
 		return;
 	}
-	var src = `./img/evergreen_items/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+	var src = `${GAME.items}/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 	if ($icon.attr('data-item') !== item) {
 		$icon.attr({ 'data-item': item, title: item, src: src }).css('visibility', '');
 	}
@@ -1732,9 +1729,9 @@ $(window).on('resize', placePanelItemIcons);
 document.addEventListener("error", function (event) {
 	var img = event.target;
 	if (!img || img.tagName !== "IMG") return;
-	if (img.src.indexOf("evergreen_items") !== -1) {
+	if (img.getAttribute("src").indexOf(GAME.items) === 0) {
 		img.style.visibility = "hidden";
-	} else if (img.dataset.fallback && img.src.indexOf("evergreen_sprites") !== -1 && img.getAttribute("src") !== img.dataset.fallback) {
+	} else if (img.dataset.fallback && img.getAttribute("src").indexOf(GAME.sprites) === 0 && img.getAttribute("src") !== img.dataset.fallback) {
 		img.src = img.dataset.fallback;
 	}
 }, true);
@@ -1744,8 +1741,8 @@ function updateLeftPokeSprite(pokemonName) {
 		return;
 	}
 	$('#p1 .poke-sprite')
-		.attr('data-fallback', evergreenBaseSpriteSrc('back', pokemonName))
-		.attr('src', evergreenSpriteSrc('back', pokemonName));
+		.attr('data-fallback', gameBaseSpriteSrc('back', pokemonName))
+		.attr('src', gameSpriteSrc('back', pokemonName));
 	$('#p1 .poke-sprite').addClass('no-flip');
 }
 
@@ -2071,9 +2068,9 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
 	var pok = `<div class="trainer-pok-container party-card ${isFainted}"><div class="trainer-pok-art">
-	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="${evergreenBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
+	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${gameSpriteSrc('icons', species)}" data-fallback="${gameBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
 
-	pok += evergreenItemImg(setData["item"])
+	pok += gameItemImg(setData["item"])
 	pok += `</div>`
 
 	if (inactiveTeam) return pok + '</div>'
@@ -2655,8 +2652,8 @@ $(".set-selector").change(function () {
 			$('#trainer-sprite').hide()
 		}
 		$('#p2 .poke-sprite')
-			.attr('data-fallback', evergreenBaseSpriteSrc('front', pokemonName))
-			.attr('src', evergreenSpriteSrc('front', pokemonName))
+			.attr('data-fallback', gameBaseSpriteSrc('front', pokemonName))
+			.attr('src', gameSpriteSrc('front', pokemonName))
 
 		if ($('#player-poks-filter:visible').length > 0 && typeof queueBoxMatchupRefresh === "function") {
 	       queueBoxMatchupRefresh()
@@ -3031,8 +3028,8 @@ $(".forme").change(function () {
 		updateLeftPokeSprite($(this).val());
 	} else {
 		pokeInfo.children('.poke-sprite')
-			.attr('data-fallback', evergreenBaseSpriteSrc('front', $(this).val()))
-			.attr('src', evergreenSpriteSrc('front', $(this).val()));
+			.attr('data-fallback', gameBaseSpriteSrc('front', $(this).val()))
+			.attr('src', gameSpriteSrc('front', $(this).val()));
 	}
 
 	$(this).parent().siblings().find(".type1").val(altForme.types[0]);
@@ -3645,7 +3642,7 @@ function setCalcGeneration(g) {
 	randdex = RANDDEX[gen];
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
-	items = filterEvergreenItemNames(calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; })));
+	items = filterGameItemNames(calc.ITEMS[gen].concat(GAME_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; })));
 	
 	abilities = calc.ABILITIES[gen];
 
@@ -3667,10 +3664,10 @@ function setCalcGeneration(g) {
 	var typeOptions = getSelectOptions(Object.keys(typeChart));
 	$("select.type1, select.move-type").find("option").remove().end().append(typeOptions);
 	$("select.type2").find("option").remove().end().append("<option value=\"\">(none)</option>" + typeOptions);
-	var moveOptions = getSelectOptions(filterEvergreenMoveNames(Object.keys(moves)), true);
+	var moveOptions = getSelectOptions(filterGameMoveNames(Object.keys(moves)), true);
 	setLazySelectOptions($(LAZY_MOVE_SELECTS), moveOptions);
 	$("select.move-selector").not(LAZY_MOVE_SELECTS).find("option").remove().end().append(moveOptions);
-	var abilityOptions = getSelectOptions(filterEvergreenAbilityNames(abilities), true);
+	var abilityOptions = getSelectOptions(filterGameAbilityNames(abilities), true);
 	$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
 	
 	var itemOptions = getSelectOptions(items, true);
@@ -3760,25 +3757,25 @@ function clearField(options) {
 	$("input:checkbox[name='terrain']").prop("checked", false);
 }
 
-function filterEvergreenMoveNames(names) {
-	if (!Array.isArray(window.EVERGREEN_MOVES)) return names;
-	var keep = new Set(window.EVERGREEN_MOVES);
+function filterGameMoveNames(names) {
+	if (!Array.isArray(window.GAME_MOVES)) return names;
+	var keep = new Set(window.GAME_MOVES);
 	return names.filter(function (name) { return keep.has(name) || name === "(No Move)" || name.indexOf("Hidden Power") === 0; });
 }
 
-var EVERGREEN_KEY_ITEMS = ["Bicycle", "Town Map", "Red Orb", "Blue Orb", "Helix Fossil", "Dome Fossil", "Old Amber", "Root Fossil", "Claw Fossil"];
-function filterEvergreenItemNames(names) {
-	var rom = window.evergreenSaveConstants && window.evergreenSaveConstants.items;
+var GAME_KEY_ITEMS = ["Bicycle", "Town Map", "Red Orb", "Blue Orb", "Helix Fossil", "Dome Fossil", "Old Amber", "Root Fossil", "Claw Fossil"];
+function filterGameItemNames(names) {
+	var rom = window.gameSaveConstants && window.gameSaveConstants.items;
 	if (!Array.isArray(rom)) return names;
 	var norm = function (name) { return String(name).toLowerCase().replace(/[^a-z0-9]/g, ""); };
 	var keep = new Set(rom.map(norm));
-	var keyItems = new Set(EVERGREEN_KEY_ITEMS.map(norm));
+	var keyItems = new Set(GAME_KEY_ITEMS.map(norm));
 	return names.filter(function (name) { return keep.has(norm(name)) && !keyItems.has(norm(name)); });
 }
 
-function filterEvergreenAbilityNames(names) {
-	if (!Array.isArray(window.EVERGREEN_ABILITIES)) return names;
-	var keep = new Set(window.EVERGREEN_ABILITIES);
+function filterGameAbilityNames(names) {
+	if (!Array.isArray(window.GAME_ABILITIES)) return names;
+	var keep = new Set(window.GAME_ABILITIES);
 	return names.filter(function (name) { return keep.has(name); });
 }
 
@@ -3789,9 +3786,9 @@ function getSetOptions(sets) {
 	}
 	var pokeNames = Object.keys(setsHolder);
 	if ((typeof poksData !== "undefined") && poksData) {
-		var evergreenSpecies = {};
-		for (var name in poksData) evergreenSpecies[cleanString(name)] = true;
-		pokeNames = pokeNames.filter(function (pokeName) { return evergreenSpecies[cleanString(pokeName)]; });
+		var gameSpecies = {};
+		for (var name in poksData) gameSpecies[cleanString(name)] = true;
+		pokeNames = pokeNames.filter(function (pokeName) { return gameSpecies[cleanString(pokeName)]; });
 	}
 	pokeNames.sort();
 	var setOptions = [];
