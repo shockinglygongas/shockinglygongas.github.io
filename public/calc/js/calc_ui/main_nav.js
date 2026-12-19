@@ -224,8 +224,8 @@
         const dexTab = document.getElementById("main-nav-dex");
         if (dexTab) {
             dexTab.style.display = state.showDex ? "inline-flex" : "none";
-            // Evergreen uses its own in-page Pokédex (js/calc_ui/evergreen_dex.js).
-            dexTab.textContent = state.title === "Evergreen" ? "Pokédex" : "Dex";
+            // The in-page Pokédex (js/calc_ui/evergreen_dex.js).
+            dexTab.textContent = "Pokédex";
         }
 
         const fragsheetTab = document.querySelector('.main-view-tab[data-view="fragsheet"]');

@@ -377,7 +377,7 @@ export const GAMES: Game[] = [
 			},
 			{
 				label: 'Calc',
-				url: 'https://hzla.github.io/Dynamic-Calc-Decomps/?data=bb8579a3798fd63b429d&dmgGen=3&gen=8&switchIn-3=&types=3&view=calculator',
+				url: '/calc/index.html?game=royal-sapphire',
 			},
 			{ label: 'Lua Script', url: 'https://drive.google.com/drive/folders/1hZ0DyIBjwqOarwoLA6NqSvZcf3zpFXHc?usp=sharing' },
 		],

@@ -178,7 +178,7 @@ function setColumnDefs() {
             width: 80,
             cellRenderer: (params) => {
               if (params.data.species) {
-                return `<span class="fragsheet-grid-sprite"><img src="${evergreenSpriteSrc('icons', params.data.species)}" alt="" /></span>`;
+                return `<span class="fragsheet-grid-sprite"><img src="${gameSpriteSrc('icons', params.data.species)}" alt="" /></span>`;
               }
               return '';
             },
@@ -403,7 +403,7 @@ function displayFragHistory(rowData) {
             let wasMegaEvolved = isMegaFragSourceForDisplay(sourceSpeciesName, rowData.species)
 
             let pokName = extractPokemonName(frag)
-            let spritePath = evergreenSpriteSrc('icons', pokName)
+            let spritePath = gameSpriteSrc('icons', pokName)
             let fragMonHtml = `<img src="${spritePath}" alt="${pokName}">`
 
             if (!hasRenderedSplitHeader) {

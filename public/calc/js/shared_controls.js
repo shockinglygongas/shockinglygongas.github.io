@@ -1,14 +1,11 @@
-// Evergreen held items (items with a hold effect in the ROM) that the calc's item list doesn't have. Without them a
-// set holding one loads, or imports, with no item. None change damage in the calc:
+// Held items (items with a hold effect in the ROM) that the calc's item list doesn't have, per game (GAME.extraItems in
+// js/game_config.js). Without them a set holding one loads, or imports, with no item. None change damage in the calc:
 // - Gold Razz / Silver Pinap: Evergreen's healing berries (restore 50 / 40 HP at half HP).
 // - Amulet Coin, Cleanse Tag, Smoke Ball, Everstone, Lucky Egg, Stick: Gen 3 items the modern list dropped or renamed
 //   (Stick is "Leek" since Gen 8); spelled as the save reader writes them.
-var EVERGREEN_EXTRA_ITEMS = ["Gold Razz", "Silver Pinap", "Amulet Coin", "Cleanse Tag", "Smoke Ball", "Everstone", "Lucky Egg", "Stick"];
-// HP restored by Evergreen's flat-healing hold items (ROM hold effect 1), eaten/used at half HP.
-var EVERGREEN_FLAT_HEAL_BERRIES = {
-	"Oran Berry": 10, "Berry Juice": 20, "Razz Berry": 20, "Pinap Berry": 25, "Sitrus Berry": 30,
-	"Silver Pinap": 40, "Gold Razz": 50
-};
+var GAME_EXTRA_ITEMS = GAME.extraItems;
+// HP restored by the game's flat-healing hold items (ROM hold effect 1), eaten/used at half HP.
+var GAME_FLAT_HEAL_BERRIES = GAME.flatHealBerries;
 
 if (!Array.prototype.indexOf) {
 	Array.prototype.indexOf = function (searchElement, fromIndex) { // eslint-disable-line no-extend-native
@@ -772,7 +769,7 @@ function getHealingChipDamage(poke, maxHp) {
 	return createChipHealingEntry(healing, sources);
 }
 
-// Healing berries, from Evergreen's ROM item data: flat-HP items (EVERGREEN_FLAT_HEAL_BERRIES) at half HP, and the
+// Healing berries, from the ROM item data: flat-HP items (GAME_FLAT_HEAL_BERRIES) at half HP, and the
 // confusion berries for 1/8 of max HP.
 function getBerryHealingEntry(poke, maxHp) {
 	var item = getPokeInfoItem(poke);
@@ -780,7 +777,7 @@ function getBerryHealingEntry(poke, maxHp) {
 		"Figy Berry": "atk", "Wiki Berry": "spa", "Mago Berry": "spe",
 		"Aguav Berry": "spd", "Iapapa Berry": "def"
 	};
-	var flatHealing = EVERGREEN_FLAT_HEAL_BERRIES[item] || 0;
+	var flatHealing = GAME_FLAT_HEAL_BERRIES[item] || 0;
 	if (!maxHp || (!flatHealing && !dislikedStats[item])) {
 		return null;
 	}
@@ -1391,7 +1388,7 @@ function calculateHiddenPowerFromIVs(pokeObj) {
 
 	var hiddenPower = calc.Stats.getHiddenPower(GENERATION, ivs, true);
 	// Evergreen: the player's Hidden Power is always 60 BP (the type still comes from IVs).
-	hiddenPower.power = 60;
+	if (GAME.playerHiddenPower60) hiddenPower.power = 60;
 	return hiddenPower;
 }
 
@@ -1642,10 +1639,10 @@ function getCalcEvolutionLine(speciesName) {
 	return getUniqueSpeciesList(getEvolutionChain(speciesName));
 }
 
-// Evergreen: only Gen 3 form changes. Regional forms are separate species there (Raichu-Alola replaces Raichu), so a
-// forme is offered only if it is an Evergreen species or one of these Gen 3 forms; no Megas, Totems, costumes etc.
+// Only Gen 3 form changes. Regional forms are separate species in these hacks (Raichu-Alola replaces Raichu), so a
+// forme is offered only if it is one of the game's species or one of these Gen 3 forms; no Megas, Totems, costumes etc.
 var GEN3_FORMES = ["Castform-Sunny", "Castform-Rainy", "Castform-Snowy", "Deoxys-Attack", "Deoxys-Defense", "Deoxys-Speed"];
-function isEvergreenForme(name) {
+function isGameForme(name) {
 	if (GEN3_FORMES.indexOf(name) !== -1) return true;
 	if (typeof poksData === "undefined" || !poksData) return true;
 	var id = cleanString(name);
@@ -1660,12 +1657,12 @@ function getPokemonAltFormes(pokemon, baseFormeName) {
 	if (pokemon && Array.isArray(pokemon.otherFormes)) {
 		formes = formes.concat(pokemon.otherFormes);
 	}
-	return getUniqueSpeciesList(formes).filter(isEvergreenForme);
+	return getUniqueSpeciesList(formes).filter(isGameForme);
 }
 
 function getLeftPanelFormeGroups(pokemonName, pokemon, baseFormeName) {
 	var altFormes = getPokemonAltFormes(pokemon, baseFormeName);
-	var evoLine = getCalcEvolutionLine(pokemonName).filter(isEvergreenForme);
+	var evoLine = getCalcEvolutionLine(pokemonName).filter(isGameForme);
 	var evoOnly = [];
 
 	for (var i = 0; i < evoLine.length; i++) {
@@ -1710,23 +1707,23 @@ function renderGroupedFormeOptions(formeSelect, groups, selectedSpeciesName) {
 	}
 }
 
-// Gen 3 sprites extracted from Evergreen's ROM: img/evergreen_sprites/{front,back,icons}/<species, lowercase letters and digits>.png.
-// Every Evergreen species has all three; alternate formes without their own file (e.g. Deoxys-Attack) carry
-// data-fallback = the base species' sprite (evergreenBaseSpriteSrc). Castform's weather forms are extracted too.
-function evergreenSpriteSrc(kind, speciesName) {
-	return `./img/evergreen_sprites/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+// Gen 3 sprites extracted from the game's ROM: <GAME.sprites>/{front,back,icons}/<species, lowercase letters and digits>.png.
+// Every species has all three; alternate formes without their own file (e.g. Deoxys-Attack) carry
+// data-fallback = the base species' sprite (gameBaseSpriteSrc). Castform's weather forms are extracted too.
+function gameSpriteSrc(kind, speciesName) {
+	return `${GAME.sprites}/${kind}/${String(speciesName || "").split(" (")[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 }
-function evergreenBaseSpriteSrc(kind, speciesName) {
+function gameBaseSpriteSrc(kind, speciesName) {
 	var name = String(speciesName || "").split(" (")[0];
 	var entry = typeof pokedex !== "undefined" && pokedex ? pokedex[name] : null;
-	return evergreenSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
+	return gameSpriteSrc(kind, (entry && entry.baseSpecies) || name.split("-")[0]);
 }
-// Bag icons from Evergreen's ROM (img/evergreen_items/<name>.png). No item ("", "-", "None") gives no icon; an item
+// Bag icons from the ROM (<GAME.items>/<name>.png). No item ("", "-", "None") gives no icon; an item
 // without an icon file hides itself. Shared by the player's party and the opposing team preview.
-function evergreenItemImg(itemName) {
+function gameItemImg(itemName) {
 	var name = String(itemName || "").trim();
 	if (!name || name === "-" || name.toLowerCase().includes("none")) return "";
-	return `<img class="trainer-pok-item" src="./img/evergreen_items/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}" onerror="this.hidden=true">`;
+	return `<img class="trainer-pok-item" src="${GAME.items}/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png" alt="${name.replace(/"/g, "&quot;")}" title="${name.replace(/"/g, "&quot;")}" onerror="this.hidden=true">`;
 }
 // Held item over the bottom-left corner of the big front/back sprite in each panel. The sprite is positioned
 // differently per layout, so the icon is placed from the sprite's box (on sprite load, item/set change and resize).
@@ -1743,7 +1740,7 @@ function placePanelItemIcon(pokeInfo) {
 		$icon.hide();
 		return;
 	}
-	var src = `./img/evergreen_items/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+	var src = `${GAME.items}/${item.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
 	if ($icon.attr('data-item') !== item) {
 		$icon.attr({ 'data-item': item, title: item, src: src }).css('visibility', '');
 	}
@@ -1771,9 +1768,9 @@ $(window).on('resize', placePanelItemIcons);
 document.addEventListener("error", function (event) {
 	var img = event.target;
 	if (!img || img.tagName !== "IMG") return;
-	if (img.src.indexOf("evergreen_items") !== -1) {
+	if (img.getAttribute("src").indexOf(GAME.items) === 0) {
 		img.style.visibility = "hidden";
-	} else if (img.dataset.fallback && img.src.indexOf("evergreen_sprites") !== -1 && img.getAttribute("src") !== img.dataset.fallback) {
+	} else if (img.dataset.fallback && img.getAttribute("src").indexOf(GAME.sprites) === 0 && img.getAttribute("src") !== img.dataset.fallback) {
 		img.src = img.dataset.fallback;
 	}
 }, true);
@@ -1783,8 +1780,8 @@ function updateLeftPokeSprite(pokemonName) {
 		return;
 	}
 	$('#p1 .poke-sprite')
-		.attr('data-fallback', evergreenBaseSpriteSrc('back', pokemonName))
-		.attr('src', evergreenSpriteSrc('back', pokemonName));
+		.attr('data-fallback', gameBaseSpriteSrc('back', pokemonName))
+		.attr('src', gameSpriteSrc('back', pokemonName));
 	$('#p1 .poke-sprite').addClass('no-flip');
 }
 
@@ -2113,9 +2110,9 @@ function renderTrainerPreviewPok(next_pok, inactiveTeam = false) {
 	var isLead = isTrainerPreviewLead(setData, inactiveTeam) ? "lead" : ""
 
 	var pok = `<div class="trainer-pok-container party-card ${isFainted}"><div class="trainer-pok-art">
-	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${evergreenSpriteSrc('icons', species)}" data-fallback="${evergreenBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
+	<img class="trainer-pok right-side hl-disabled ${isFainted} ${isLead}" src="${gameSpriteSrc('icons', species)}" data-fallback="${gameBaseSpriteSrc('icons', species)}" data-id="${dataID}">`
 
-	pok += evergreenItemImg(setData["item"])
+	pok += gameItemImg(setData["item"])
 	pok += `</div>`
 
 	if (inactiveTeam) return pok + '</div>'
@@ -2705,8 +2702,8 @@ $(".set-selector").change(function () {
 			$('#trainer-sprite').hide()
 		}
 		$('#p2 .poke-sprite')
-			.attr('data-fallback', evergreenBaseSpriteSrc('front', pokemonName))
-			.attr('src', evergreenSpriteSrc('front', pokemonName))
+			.attr('data-fallback', gameBaseSpriteSrc('front', pokemonName))
+			.attr('src', gameSpriteSrc('front', pokemonName))
 
 		if ($('#player-poks-filter:visible').length > 0 && typeof queueBoxMatchupRefresh === "function") {
 	       queueBoxMatchupRefresh()
@@ -3093,8 +3090,8 @@ $(".forme").change(function () {
 		updateLeftPokeSprite($(this).val());
 	} else {
 		pokeInfo.children('.poke-sprite')
-			.attr('data-fallback', evergreenBaseSpriteSrc('front', $(this).val()))
-			.attr('src', evergreenSpriteSrc('front', $(this).val()));
+			.attr('data-fallback', gameBaseSpriteSrc('front', $(this).val()))
+			.attr('src', gameSpriteSrc('front', $(this).val()));
 	}
 
 	$(this).parent().siblings().find(".type1").val(altForme.types[0]);
@@ -3728,7 +3725,7 @@ function setCalcGeneration(g) {
 	randdex = RANDDEX[gen];
 	typeChart = calc.TYPE_CHART[settings.typeChart];
 	
-	items = filterEvergreenItemNames(calc.ITEMS[gen].concat(EVERGREEN_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; })));
+	items = filterGameItemNames(calc.ITEMS[gen].concat(GAME_EXTRA_ITEMS.filter(function (name) { return calc.ITEMS[gen].indexOf(name) === -1; })));
 	
 	abilities = calc.ABILITIES[gen];
 
@@ -3750,12 +3747,12 @@ function setCalcGeneration(g) {
 	var typeOptions = getSelectOptions(Object.keys(typeChart));
 	$("select.type1, select.move-type").find("option").remove().end().append(typeOptions);
 	$("select.type2").find("option").remove().end().append("<option value=\"\">(none)</option>" + typeOptions);
-	var moveOptions = getSelectOptions(filterEvergreenMoveNames(Object.keys(moves)), true);
+	var moveOptions = getSelectOptions(filterGameMoveNames(Object.keys(moves)), true);
 	// The two sides' move lists start with only the moves their sets need, so the remembered sets show without
 	// waiting for ~8,000 options; the full lists fill in after the page has shown them (see setLazySelectOptions).
 	setLazySelectOptions($(LAZY_MOVE_SELECTS), moveOptions);
 	$("select.move-selector").not(LAZY_MOVE_SELECTS).find("option").remove().end().append(moveOptions);
-	var abilityOptions = getSelectOptions(filterEvergreenAbilityNames(abilities), true);
+	var abilityOptions = getSelectOptions(filterGameAbilityNames(abilities), true);
 	$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
 	
 	var itemOptions = getSelectOptions(items, true);
@@ -3845,29 +3842,29 @@ function clearField(options) {
 	$("input:checkbox[name='terrain']").prop("checked", false);
 }
 
-// Evergreen: list only moves/abilities that exist for Evergreen's Pokémon (js/data/evergreen_learnable.js). Typed Hidden
-// Power names stay because the calc picks one from the IVs.
-function filterEvergreenMoveNames(names) {
-	if (!Array.isArray(window.EVERGREEN_MOVES)) return names;
-	var keep = new Set(window.EVERGREEN_MOVES);
+// List only moves/abilities that exist for the game's Pokémon (GAME.learnable, e.g. js/data/evergreen_learnable.js).
+// Typed Hidden Power names stay because the calc picks one from the IVs.
+function filterGameMoveNames(names) {
+	if (!Array.isArray(window.GAME_MOVES)) return names;
+	var keep = new Set(window.GAME_MOVES);
 	return names.filter(function (name) { return keep.has(name) || name === "(No Move)" || name.indexOf("Hidden Power") === 0; });
 }
 
-// Item dropdown: only items in Evergreen's ROM item table (js/savereaders/save_constants/evergreen.js), matched
+// Item dropdown: only items in the game's ROM item table (GAME.saveConstants), matched
 // loosely ("Bright Powder" = "BrightPowder"), minus key items that can't be held.
-var EVERGREEN_KEY_ITEMS = ["Bicycle", "Town Map", "Red Orb", "Blue Orb", "Helix Fossil", "Dome Fossil", "Old Amber", "Root Fossil", "Claw Fossil"];
-function filterEvergreenItemNames(names) {
-	var rom = window.evergreenSaveConstants && window.evergreenSaveConstants.items;
+var GAME_KEY_ITEMS = ["Bicycle", "Town Map", "Red Orb", "Blue Orb", "Helix Fossil", "Dome Fossil", "Old Amber", "Root Fossil", "Claw Fossil"];
+function filterGameItemNames(names) {
+	var rom = window.gameSaveConstants && window.gameSaveConstants.items;
 	if (!Array.isArray(rom)) return names;
 	var norm = function (name) { return String(name).toLowerCase().replace(/[^a-z0-9]/g, ""); };
 	var keep = new Set(rom.map(norm));
-	var keyItems = new Set(EVERGREEN_KEY_ITEMS.map(norm));
+	var keyItems = new Set(GAME_KEY_ITEMS.map(norm));
 	return names.filter(function (name) { return keep.has(norm(name)) && !keyItems.has(norm(name)); });
 }
 
-function filterEvergreenAbilityNames(names) {
-	if (!Array.isArray(window.EVERGREEN_ABILITIES)) return names;
-	var keep = new Set(window.EVERGREEN_ABILITIES);
+function filterGameAbilityNames(names) {
+	if (!Array.isArray(window.GAME_ABILITIES)) return names;
+	var keep = new Set(window.GAME_ABILITIES);
 	return names.filter(function (name) { return keep.has(name); });
 }
 
@@ -3877,11 +3874,11 @@ function getSetOptions(sets) {
 		setsHolder = pokedex;
 	}
 	var pokeNames = Object.keys(setsHolder);
-	// Evergreen: only list species that exist in the game's data.
+	// Only list species that exist in the game's data.
 	if ((typeof poksData !== "undefined") && poksData) {
-		var evergreenSpecies = {};
-		for (var name in poksData) evergreenSpecies[cleanString(name)] = true;
-		pokeNames = pokeNames.filter(function (pokeName) { return evergreenSpecies[cleanString(pokeName)]; });
+		var gameSpecies = {};
+		for (var name in poksData) gameSpecies[cleanString(name)] = true;
+		pokeNames = pokeNames.filter(function (pokeName) { return gameSpecies[cleanString(pokeName)]; });
 	}
 	pokeNames.sort();
 	var setOptions = [];
@@ -4189,7 +4186,7 @@ $(document).ready(async function () {
       }
     }
 
-    // Evergreen: with nothing cached, start on a blank Pikachu (left) and a blank Chikorita (right).
+    // With nothing cached, start on a blank Pikachu (left) and a blank Chikorita (right).
     // (This file runs once before the game data has loaded; only do it on the run after.)
     if (typeof TR_NAMES !== "undefined" && TR_NAMES.length && typeof pokedex !== "undefined") {
       [['.player', !getCalcSpeciesFromSetId(savedLeftSet), 'Pikachu'],

@@ -23,8 +23,8 @@
 		if (state.data) return Promise.resolve(state.data);
 		if (!state.loading) {
 			state.loading = Promise.all([
-				fetch('./data/evergreen_dex.json?v=10').then((r) => r.json()),
-				fetch('./data/evergreen_map.json?v=12').then((r) => r.json())
+				fetch(GAME.dexData).then((r) => r.json()),
+				fetch(GAME.mapData).then((r) => r.json())
 			])
 				.then(([d, mapData]) => {
 					d.maps = mapData.maps;
@@ -98,14 +98,14 @@
 		return el;
 	}
 
-	// Gen 3 sprites and menu icons extracted from Evergreen's ROM (img/evergreen_sprites/{front,icons}/<norm name>.png).
-	// Every species in the dex has an Evergreen ROM sprite (img/evergreen_sprites).
+	// Gen 3 sprites and menu icons extracted from the game's ROM (<GAME.sprites>/{front,icons}/<norm name>.png).
+	// Every species in the dex has a ROM sprite.
 	function spriteImg(name, cls) {
-		return `<img class="${cls}" alt="" loading="lazy" src="./img/evergreen_sprites/front/${norm(name)}.png">`;
+		return `<img class="${cls}" alt="" loading="lazy" src="${GAME.sprites}/front/${norm(name)}.png">`;
 	}
 
 	function iconImg(name, cls) {
-		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="./img/evergreen_sprites/icons/${norm(name)}.png">`;
+		return `<img${cls ? ` class="${cls}"` : ''} alt="" loading="lazy" src="${GAME.sprites}/icons/${norm(name)}.png">`;
 	}
 
 	// ---------- rendering ----------
@@ -263,7 +263,7 @@
 	const ITEM_HOW = { ball: '', hidden: 'Hidden', npc: 'NPC', shop: '' };   // item balls: no tag
 	function itemIcon(name) {
 		const file = (/^[TH]M\d/.test(name) ? name.split(' ')[0] : name).toLowerCase().replace(/[^a-z0-9]/g, '');
-		return `<img src="./img/evergreen_items/${file}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+		return `<img src="${GAME.items}/${file}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 	}
 	function itemsHtml(list) {
 		if (!list || !list.length) return '';

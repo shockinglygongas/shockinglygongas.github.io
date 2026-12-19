@@ -58,13 +58,13 @@
             .replace(/^-|-$/g, "");
     }
 
-    // Evergreen ROM art (img/evergreen_sprites, img/evergreen_items).
+    // ROM art (GAME.sprites, GAME.items).
     function spritePath(species) {
-        return evergreenSpriteSrc("icons", species);
+        return gameSpriteSrc("icons", species);
     }
 
     function animatedFrontSpritePath(species) {
-        return evergreenSpriteSrc("front", species);
+        return gameSpriteSrc("front", species);
     }
 
     function itemSpritePath(itemName) {
@@ -72,7 +72,7 @@
         if (!trimmed || trimmed.toLowerCase() === "none" || trimmed === "-") {
             return "";
         }
-        return `./img/evergreen_items/${trimmed.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+        return `${GAME.items}/${trimmed.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
     }
 
     function getBattleLogMoveType(moveName) {

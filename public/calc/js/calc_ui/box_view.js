@@ -299,7 +299,7 @@
             return "";
         }
         const itemSlug = String(itemName).toLowerCase().replace(/[^a-z0-9]/g, "");
-        return `<img class="box-card-item" src="./img/evergreen_items/${escapeHtml(itemSlug)}.png" alt="${escapeHtml(itemName)}" onerror="this.style.display='none'">`;
+        return `<img class="box-card-item" src="${GAME.items}/${escapeHtml(itemSlug)}.png" alt="${escapeHtml(itemName)}" onerror="this.style.display='none'">`;
     }
 
     function getAbilityDisplayText(setData) {
@@ -742,7 +742,7 @@
                 <div class="box-card-top">
                     <div class="box-card-side">
                         <div class="box-card-sprite-wrap" data-dex-species="${escapeHtml(entry.speciesName)}">
-                            <img class="box-card-sprite" src="${escapeHtml(evergreenSpriteSrc("front", entry.speciesName))}" alt="${escapeHtml(entry.speciesName)}" onerror="this.src='./img/default.png'">
+                            <img class="box-card-sprite" src="${escapeHtml(gameSpriteSrc("front", entry.speciesName))}" alt="${escapeHtml(entry.speciesName)}" onerror="this.src='./img/default.png'">
                             ${getItemSpriteMarkup(entry.setData.item)}
                             ${typeIcons ? `<div class="box-card-sprite-types">${typeIcons}</div>` : ""}
                         </div>

@@ -1,8 +1,9 @@
 // --- Initialization ----------------------------------------------------------
 
 const params = new URLSearchParams(window.location.search);
-// Trainer/species data, bundled with the site (built by Emulation/evergreen-tools/build_calc.py). Bump ?v= on change.
-const npoint = './data/evergreen_calc.json?v=8'
+// Trainer/species data, bundled with the site (GAME.calcData in js/game_config.js, built by the game's tools folder in
+// Emulation/, e.g. evergreen-tools/build_calc.py). Bump ?v= there on change.
+const npoint = GAME.calcData
 
 // Helper for boolean flags
 const getBool = (key, truthy = "1") => params.get(key) === truthy;
@@ -194,7 +195,7 @@ function getDefaultMoveCategoryForName(moveName) {
     return null;
 }
 
-// Evergreen uses Gen 3 damage: no switch-AI info (Gen 4 feature) and no physical/special split by default.
+// Gen 3 damage: no switch-AI info (Gen 4 feature) and no physical/special split by default.
 function canUseSwitchAiInfoForTitle(title) {
     return false;
 }
@@ -478,7 +479,7 @@ let dynamicTypeBugActive = true;
 let activeBlankDevConfig = null;
 
 function getDynamicCalcTitle(data) {
-    return "Evergreen";
+    return GAME.title;
 }
 
 function getBackupDataTypeChart(data) {
@@ -956,7 +957,7 @@ function setGameSettings(title) {
   $('#terrain-bar').toggleClass('hide', false)
   $('#maxL').next().remove()
   $('#maxR').next().remove() 
-  // Evergreen (FireRed base): Gen 3 damage and type chart, Gen 3 switch-ins, Gen 8 move/species data.
+  // Evergreen / Royal Sapphire (FireRed / Sapphire base): Gen 3 damage and type chart, Gen 3 switch-ins, Gen 8 move/species data.
   gameGen = 3
   settings.gen = 8
   settings.gameSwitchIn = 3;
@@ -991,13 +992,12 @@ function toggleGen3SwitchGuide() {
 }
 
 INC_EM = false
-// This fork is an Evergreen-only calc: the title is fixed, so game settings apply before the data loads.
-TITLE = "Evergreen"
+// The game is fixed per page (?game=, js/game_config.js sets TITLE), so game settings apply before the data loads.
 syncGameScopedSwitchSettings(TITLE);
 setGameSettings(TITLE)
 
 function setBaseGame(title) {
-    // Evergreen is a FireRed hack: the Gen 3 save reader (js/savereaders/savereader_g3.js) handles uploads.
+    // Both games are Gen 3 hacks: the Gen 3 save reader (js/savereaders/savereader_g3.js) handles uploads.
     window.baseGame = "g3"
     baseVersion = ""
     $('#rom-title').text(window.getCalcDisplayTitle(TITLE)).show()

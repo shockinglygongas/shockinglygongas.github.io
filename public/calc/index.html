@@ -6,11 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark">
     <title>Evergreen Calculator</title>
+    <!-- Which game (?game=, default Evergreen) and its data files, sprites, badges: sets GAME, TITLE, CALC_SOURCE_ID. -->
+    <script type="text/javascript" src="./js/game_config.js?v=3"></script>
     <script>
-        // Evergreen-only calc; the data is bundled (data/evergreen_calc.json), so there's no ?data= param. CALC_SOURCE_ID
-        // is the key remembered state is stored under (the old npoint bin id, so existing saves still load). Old links
-        // that still carry ?data= are cleaned up.
-        window.CALC_SOURCE_ID = "19280cb763bc08ba5050";
+        // The data is bundled (GAME.calcData), so there's no ?data= param. Old links that still carry ?data= are cleaned up.
         (function () {
             var url = new URL(window.location.href);
             if (url.searchParams.has("data")) {
@@ -36,8 +35,7 @@
     <script>
         params = new URLSearchParams(window.location.search)
         SOURCES = window.romhackSourceTitles || {}
-        // Evergreen-only calc: fixed game title, and the FireRed (Gen 3) save reader.
-        TITLE = "Evergreen"
+        // Gen 3 save reader (TITLE comes from js/game_config.js).
         window.baseGame = "g3"
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
@@ -62,7 +60,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ag-grid/31.0.1/ag-grid-community.min.js"></script>
     <link type="text/css" rel="stylesheet" href="./css/evergreen_dex.css?eg22" />
     <link type="text/css" rel="stylesheet" href="./css/evergreen_map.css?eg13" />
-    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg72" />
+    <link type="text/css" rel="stylesheet" href="./css/evergreen_theme.css?eg73" />
 
 
 </head>
@@ -1730,7 +1728,7 @@
                 <div id="import-1_wrapper" class="dataTables_wrapper no-footer">
                     <form class="import-team">
                         <input class="import-name-text" value="My Box"></input>
-                        <textarea class="import-team-text" placeholder="Paste Showdown sets (e.g. from the Evergreen Lua script) and click Import, or use Read .sav to load your save file"></textarea>
+                        <textarea class="import-team-text" placeholder="Paste Showdown sets (e.g. from the Lua script) and click Import, or use Read .sav to load your save file"></textarea>
                         <!--<button style='position:absolute' class='bs-btn bs-btn-default'>Import</button>-->
                     </form>
                     <label for="save-upload" class="bs-btn" id="read-save">
@@ -2520,7 +2518,7 @@
     <!-- <script type="text/javascript" src="./js/calc_ui/order_builder.js?eg2"></script> -->
 
     <script type="text/javascript" src="./js/savereaders/enums.js?eg3"></script>
-    <script type="text/javascript" src="./js/savereaders/save_constants/evergreen.js?eg3"></script>
+    <script>document.write('<script type="text/javascript" src="' + GAME.saveConstants + '"><\/script>')</script>
     <script type="text/javascript" src="./js/savereaders/savereader_g3.js?eg3"></script>
 
 
@@ -2560,7 +2558,7 @@
     <script type="text/javascript" src="./calc/result.js?eg2"></script>
     <script type="text/javascript" src="./calc/adaptable.js?eg2"></script>
     <script type="text/javascript" src="./calc/index.js?eg2"></script>
-    <script type="text/javascript" src="./js/data/evergreen_learnable.js?eg1"></script>
+    <script>document.write('<script type="text/javascript" src="' + GAME.learnable + '"><\/script>')</script>
     <script type="text/javascript" src="./js/shared_controls.js?eg25"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?eg3"></script>
     <script type="text/javascript" src="./js/moveset_import.js?eg5"></script>
@@ -2573,7 +2571,7 @@
 <div id="footer">
     <div class="credits">
         <br><br>
-        Created by Honko, maintained by Austin and Kris, modified for Pokeweb by Hzla. Custom Evergreen sprites by idilio, goliathgastropod, StarGazaar, weterpete, justalavender. Evergreen fork by 7decibel.
+        Created by Honko, maintained by Austin and Kris, modified for Pokeweb by Hzla. <span class="game-credits">Custom Evergreen sprites by idilio, goliathgastropod, StarGazaar, weterpete, justalavender. Evergreen fork by 7decibel.</span>
         <br><br>
     </div>
 

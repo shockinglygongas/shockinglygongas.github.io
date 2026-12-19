@@ -205,7 +205,10 @@ function parseGen3SaveFile(arrayBuffer) {
         showdownImport += g3MonToShowdown(mon);
     }
 
-    const badgeFlags = variant.key === 'FRLG' ? g3ReadU8(buffers.largeBuffer, 0xEE0 + (0x820 >> 3)) : null;
+    // badges 1-8 are 8 consecutive event flags from GAME.badgeFlag (flags start at GAME.saveFlags in SaveBlock1)
+    const flag = (id) => (g3ReadU8(buffers.largeBuffer, GAME.saveFlags + (id >> 3)) >> (id & 7)) & 1;
+    let badgeFlags = 0;
+    for (let i = 0; i < 8; i++) badgeFlags |= flag(GAME.badgeFlag + i) << i;
 
     return {
         detectedGame: variant.key,
@@ -501,9 +504,9 @@ function g3ResolveLevel(speciesName, exp) {
     }
 }
 
-// Evergreen's species, moves and items by ROM index (js/savereaders/save_constants/evergreen.js).
+// The game's species, moves and items by ROM index (GAME.saveConstants, e.g. js/savereaders/save_constants/evergreen.js).
 function g3GetFireRedDeluxeTables() {
-    return window.evergreenSaveConstants || null;
+    return window.gameSaveConstants || null;
 }
 
 function g3ResolveGrowthRate(speciesName) {

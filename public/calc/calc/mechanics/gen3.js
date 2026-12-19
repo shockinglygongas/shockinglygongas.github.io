@@ -390,7 +390,8 @@ function calculateFinalModsADV(baseDamage, attacker, move, field, desc, isCritic
         }
     }
     if (field.gameType !== 'Singles' && move.target === 'allAdjacentFoes') {
-        baseDamage = Math.floor(baseDamage * 3 / 4);   // in evgrn, spread is 75% not 50 like vanilla
+        // Evergreen: spread moves do 75%; vanilla Gen 3 (Royal Sapphire) halves them
+        baseDamage = typeof GAME !== 'undefined' && !GAME.spreadThreeQuarters ? Math.floor(baseDamage / 2) : Math.floor(baseDamage * 3 / 4);
     }
     if ((field.hasWeather('Sun') && move.hasType('Fire')) ||
         (field.hasWeather('Rain') && move.hasType('Water'))) {

@@ -521,8 +521,9 @@ function get_next_in() {
     
 
     if (typeof expYields === "undefined") {
-        // Evergreen: base exp yields read from the ROM (covers regional forms and new species).
-            expYields = EVERGREEN_EXP_YIELDS
+        // Base exp yields read from the ROM (covers regional forms and new species): the game's learnable file
+        // (window.GAME_EXP_YIELDS), else Evergreen's table below.
+            expYields = window.GAME_EXP_YIELDS || EVERGREEN_EXP_YIELDS
     }
 
     if (settings.gameSwitchIn == 4) {

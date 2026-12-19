@@ -944,7 +944,7 @@ $(document).ready(function() {
         lastClickedWeather = $(this).text()
    })
 
-   // Castform takes its weather form on both panels (sprites: img/evergreen_sprites/{front,back}/castform*.png).
+   // Castform takes its weather form on both panels (sprites: <GAME.sprites>/{front,back}/castform*.png).
    $(document).on('change', "input[name='weather']", function() {
         var forme = {Sun: "Castform-Sunny", Rain: "Castform-Rainy", Hail: "Castform-Snowy"}[this.value] || "Castform"
         $('.poke-info .forme:visible').each(function() {

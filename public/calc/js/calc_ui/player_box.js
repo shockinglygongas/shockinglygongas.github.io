@@ -1318,17 +1318,17 @@ function buildBoxSpriteHTML(setId, highlights) {
     var highlightClasses = highlights ? ` ${highlights.trim()}` : ""
     return `<div class="box-sort-card${highlightClasses}" data-set-id="${setId}" draggable="true">
         <div class="box-sort-metric"></div>
-        <img class="trainer-pok left-side box-mon ${highlights}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${setId}">
+        <img class="trainer-pok left-side box-mon ${highlights}" src="${gameSpriteSrc('icons', speciesName)}" data-fallback="${gameBaseSpriteSrc('icons', speciesName)}" data-id="${setId}">
     </div>`
 }
 
 function generateCompactPreviewHTML({ setData, speciesName, dataId, interactiveClass = "", containerSelector = ".player-party", showItem = true, showMoves = true, showNature = true, showAbility = true }) {
     var imageClass = interactiveClass ? ` ${interactiveClass}` : ""
     var pok = `<div class="trainer-pok-container party-card"><div class="trainer-pok-art">
-        <img class="trainer-pok${imageClass}" src="${evergreenSpriteSrc('icons', speciesName)}" data-fallback="${evergreenBaseSpriteSrc('icons', speciesName)}" data-id="${dataId}">`
+        <img class="trainer-pok${imageClass}" src="${gameSpriteSrc('icons', speciesName)}" data-fallback="${gameBaseSpriteSrc('icons', speciesName)}" data-id="${dataId}">`
 
     if (showItem) {
-        pok += evergreenItemImg(setData['item'])
+        pok += gameItemImg(setData['item'])
     }
     pok += `</div>`
 
