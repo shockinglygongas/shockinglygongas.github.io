@@ -2002,7 +2002,7 @@ $(document).on('dragend', REORDER_CARD_SELECTOR, function() {
 $(document).on('click keydown', '#truck-reset', function(e) {
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return
     e.preventDefault()
-    if (!confirm("Clear your whole box and team? This can't be undone.")) return
+    if (!confirm("Clear your whole box and team and go back to the first fight? This can't be undone.")) return
     $('#clearSets').click()
     localStorage.removeItem(BOX_CUSTOM_ORDER_STORAGE_KEY)
     var blank = 'Pikachu (Blank Set)'
@@ -2011,4 +2011,5 @@ $(document).on('click keydown', '#truck-reset', function(e) {
         $('.player').change()
         $('.player .select2-chosen').text(blank)
     }
+    showFirstFight()
 })

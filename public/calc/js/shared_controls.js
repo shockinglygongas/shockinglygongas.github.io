@@ -3757,6 +3757,21 @@ function clearField(options) {
 	$("input:checkbox[name='terrain']").prop("checked", false);
 }
 
+function getFirstFightLead() {
+	var order = (typeof npoint_data !== "undefined" && npoint_data && npoint_data.order) || {};
+	var first = Object.keys(order).find(function (id) { return order[id].prev == null; });
+	if (!first) return null;
+	if ((typeof customLeads === "undefined" || !customLeads) && typeof get_custom_trainer_names === "function") customLeads = get_custom_trainer_names();
+	return customLeads && customLeads[first] ? customLeads[first].split("[")[0] : null;
+}
+function showFirstFight() {
+	var lead = getFirstFightLead();
+	if (!lead) return;
+	$('.opposing').val(lead);
+	$('.opposing .select2-chosen').text(lead);
+	$('.opposing').change();
+}
+
 function filterGameMoveNames(names) {
 	if (!Array.isArray(window.GAME_MOVES)) return names;
 	var keep = new Set(window.GAME_MOVES);
@@ -4083,14 +4098,12 @@ $(document).ready(async function () {
     }
 
     if (typeof TR_NAMES !== "undefined" && TR_NAMES.length && typeof pokedex !== "undefined") {
-      [['.player', !getCalcSpeciesFromSetId(savedLeftSet), 'Pikachu'],
-       ['.opposing', !restoredOpposingSet, 'Chikorita']].forEach(function ([sel, empty, species]) {
-        if (!empty || !pokedex[species]) return
-        var blank = species + ' (Blank Set)'
-        $(sel).val(blank)
-        $(sel).change()
-        $(sel + ' .select2-chosen').text(blank)
-      })
+      if (!getCalcSpeciesFromSetId(savedLeftSet) && pokedex.Pikachu) {
+        $('.player').val('Pikachu (Blank Set)')
+        $('.player').change()
+        $('.player .select2-chosen').text('Pikachu (Blank Set)')
+      }
+      if (!restoredOpposingSet) showFirstFight()
     }
 
 	$(".terrain-trigger").bind("change keyup", getTerrainEffects);
