@@ -527,19 +527,6 @@
 		for (const r of rows) if (!r[3]) r[2] = r[1];
 		const single = itemStatus(it) !== 'changed';
 		const note = o.name ? `<p class="egdex-note">Replaces <strong>${esc(o.name)}</strong> from vanilla.</p>` : '';
-		const byLoc = new Map();
-		for (const e of d.itemFoundAt[name] || []) {
-			if (!byLoc.has(e.id)) byLoc.set(e.id, []);
-			byLoc.get(e.id).push(e);
-		}
-		const how = (e) => [e.area, { ball: 'Item ball', hidden: 'Hidden', npc: 'NPC', shop: 'Shop' }[e.how] + (e.x > 1 ? ` ×${e.x}` : '')].filter(Boolean).map(esc).join(' · ');
-		const foundHtml = byLoc.size
-			? `<div class="egdex-found">${[...byLoc].map(([id, list]) => `
-				<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${list[0].areaIdx}">
-					<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
-					<span class="egdex-found-how">${list.map(how).join('<br>')}</span>
-				</button>`).join('')}</div>`
-			: '<p class="egdex-muted">Not found on the map or in a shop.</p>';
 		const held = d.heldBy[name] || [];
 		const heldHtml = held.length
 			? `<h4>Held by wild Pokémon <span class="egdex-count">${held.length}</span></h4>
@@ -554,9 +541,27 @@
 					<tbody>${rows.map(([k, now, was, changed]) => `<tr class="${changed && !single ? 'changed' : ''}"><th>${k}</th><td>${now}</td>${single ? '' : `<td>${was}</td>`}</tr>`).join('')}</tbody>
 				</table>
 				<h4>Found at</h4>
-				${foundHtml}
+				${itemFoundHtml(name)}
 				${heldHtml}
 			</div>`;
+	}
+
+	function itemFoundHtml(name) {
+		const d = state.data;
+		const byLoc = new Map();
+		for (const e of d.itemFoundAt[name] || []) {
+			if (!byLoc.has(e.id)) byLoc.set(e.id, []);
+			byLoc.get(e.id).push(e);
+		}
+		const how = (e) => [e.area, { ball: 'Item ball', hidden: 'Hidden', npc: 'NPC', shop: 'Shop' }[e.how] + (e.x > 1 ? ` ×${e.x}` : '')].filter(Boolean).map(esc).join(' · ');
+		const foundHtml = byLoc.size
+			? `<div class="egdex-found">${[...byLoc].map(([id, list]) => `
+				<button type="button" class="egdex-found-row" data-location="${esc(id)}" data-area-idx="${list[0].areaIdx}">
+					<span class="egdex-found-loc">${esc(d.locations[id].name)}</span>
+					<span class="egdex-found-how">${list.map(how).join('<br>')}</span>
+				</button>`).join('')}</div>`
+			: '<p class="egdex-muted">Not found on the map or in a shop.</p>';
+		return foundHtml;
 	}
 
 	// ---------- events ----------
@@ -653,6 +658,10 @@
 	window.evergreenDexApi = {
 		loadData,
 		locationHtml: (id, areaIdx, options) => locationHtml(id, areaIdx, options),
+		foundAtHtml: (name) => foundAtHtml(name),
+		itemFoundHtml: (name) => itemFoundHtml(name),
+		iconImg: (name) => iconImg(name),
+		itemIcon: (name) => itemIcon(name),
 		openLocation(id, areaIdx) {
 			state.tab = 'locations';
 			state.location = id;

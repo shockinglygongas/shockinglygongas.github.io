@@ -24,7 +24,7 @@
 .egmap { display: flex; gap: 10px; align-items: flex-start; }
 .egmap-left, .egmap-panel { background: var(--egdex-surface); border: 1px solid var(--egdex-border); padding: 16px; }
 .egmap-left { flex: 0 0 auto; }
-.egmap-panel { flex: 1 1 340px; min-width: 300px; max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 8px; }
+.egmap-panel { flex: 1 1 340px; min-width: 300px; min-height: min(520px, calc(100vh - 140px)); max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 8px; }
 
 /* Region switcher: the same Showdown-style tab bar as the Pokédex. */
 .egmap-tabs { display: flex; justify-content: center; margin-bottom: 12px; }
@@ -50,6 +50,21 @@
     -webkit-font-smoothing: none; font-smooth: never;
 }
 .egmap-choices { margin-bottom: 10px; }
+
+.egmap-search { position: relative; margin-bottom: 12px; }
+.egmap-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; background: #181818; border: 1px solid var(--egdex-border); border-top: 0; }
+.egmap-suggest:empty { display: none; }
+.egmap-suggest-row {
+    display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 8px; border: 0; background: none; color: var(--egdex-text);
+    text-align: left; cursor: pointer; font-size: 10pt;
+}
+.egmap-suggest-row:hover, .egmap-suggest-row.first { background: rgba(255, 255, 255, 0.08); }
+.egmap-suggest-row img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.egmap-suggest-kind { margin-left: auto; color: var(--egdex-muted); font-size: 9pt; }
+.egmap-result h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.egmap-result h3 img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.egmap-result > .egdex-filter-btn, .egmap-back { margin-bottom: 8px; }
+.egmap-tab-count { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 8px; background: rgba(255, 210, 60, 0.85); color: #222; font-size: 8pt; font-weight: 600; }
 
 @media (max-width: 960px) {
     .egmap { flex-direction: column; }

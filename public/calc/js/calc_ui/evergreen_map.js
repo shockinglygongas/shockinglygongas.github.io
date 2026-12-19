@@ -5,11 +5,55 @@
 (function () {
 	const ROOT_ID = 'evergreen-map-root';
 	const NATIVE_W = 192, NATIVE_H = 144, CELL = 8;
-	const state = { data: null, mapId: 'kanto', hover: null, selected: null, choices: [], areaIdx: 0, scale: 4 };
+	const state = { data: null, mapId: 'kanto', hover: null, selected: null, choices: [], areaIdx: 0, scale: 4, query: '', search: null };
 
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const api = () => window.evergreenDexApi;
 	const currentMap = () => state.data.maps.find((m) => m.id === state.mapId) || state.data.maps[0];
+	const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+	function searchIds() {
+		if (!state.search) return [];
+		const d = state.data;
+		const list = state.search.kind === 'species' ? d.foundAt[state.search.name] : d.itemFoundAt[state.search.name];
+		return [...new Set((list || []).map((e) => e.id))];
+	}
+	function suggestions(q) {
+		q = norm(q);
+		if (!q) return [];
+		const d = state.data;
+		const hit = (name) => norm(name).includes(q);
+		const sp = Object.keys(d.foundAt).filter(hit).sort((a, b) => (d.species[a] ? d.species[a].num : 9999) - (d.species[b] ? d.species[b].num : 9999)).map((name) => ({ kind: 'species', name }));
+		const it = Object.keys(d.itemFoundAt).filter(hit).sort((a, b) => a.localeCompare(b)).map((name) => ({ kind: 'item', name }));
+		return sp.concat(it).slice(0, 12);
+	}
+	function suggestHtml() {
+		return suggestions(state.query).map((x, i) => `
+			<button type="button" class="egmap-suggest-row${i === 0 ? ' first' : ''}" data-search-kind="${x.kind}" data-search-name="${esc(x.name)}">
+				${x.kind === 'species' ? api().iconImg(x.name) : api().itemIcon(x.name)}<span>${esc(x.name)}</span>
+				<span class="egmap-suggest-kind">${x.kind === 'species' ? 'Pokémon' : 'Item'}</span>
+			</button>`).join('');
+	}
+	function renderSuggest() {
+		const box = root().querySelector('.egmap-suggest');
+		if (box) box.innerHTML = suggestHtml();
+	}
+	function pickSearch(kind, name) {
+		state.search = { kind, name };
+		state.query = name;
+		state.selected = null;
+		state.choices = [];
+		const ids = searchIds();
+		// Show the region with results, staying on the current one if it has any.
+		const maps = ids.map((id) => state.data.locations[id].map);
+		if (maps.length && !maps.includes(state.mapId) && state.data.maps.some((m) => m.id === maps[0])) state.mapId = maps[0];
+		render();
+	}
+	function clearSearch() {
+		state.search = null;
+		state.query = '';
+		render();
+	}
 
 	function root() {
 		let el = document.getElementById(ROOT_ID);
@@ -20,6 +64,15 @@
 			el.id = ROOT_ID;
 			view.appendChild(el);
 			el.addEventListener('click', onClick);
+			// Hovering a location in the panel (search results, area choices) outlines it on the map.
+			el.addEventListener('mouseover', (e) => {
+				const t = e.target.closest('[data-location], [data-choose]');
+				const id = t ? (t.dataset.location || t.dataset.choose) : null;
+				if (id !== state.rowHover) { state.rowHover = id; draw(); }
+			});
+			el.addEventListener('mouseleave', () => {
+				if (state.rowHover) { state.rowHover = null; draw(); }
+			});
 		}
 		return el;
 	}
@@ -66,7 +119,10 @@
 			<div class="egmap">
 				<div class="egmap-left">
 					<div class="egmap-tabs" role="tablist" aria-label="Region">
-						${state.data.maps.map((mp) => `<button type="button" class="egmap-tab${mp.id === m.id ? ' active' : ''}" data-map="${esc(mp.id)}" role="tab" aria-selected="${mp.id === m.id}">${esc(mp.name)}</button>`).join('')}
+						${state.data.maps.map((mp) => {
+							const n = searchIds().filter((id) => state.data.locations[id].map === mp.id).length;
+							return `<button type="button" class="egmap-tab${mp.id === m.id ? ' active' : ''}" data-map="${esc(mp.id)}" role="tab" aria-selected="${mp.id === m.id}">${esc(mp.name)}${n ? ` <span class="egmap-tab-count">${n}</span>` : ''}</button>`;
+						}).join('')}
 					</div>
 					<div class="egmap-stage" style="width:${w}px;height:${h}px">
 						<img class="egmap-img" src="./${esc(m.image)}" alt="${esc(m.name)} region map" width="${w}" height="${h}" draggable="false">
@@ -74,25 +130,64 @@
 						<div class="egmap-tip" hidden></div>
 					</div>
 				</div>
-				<aside class="egmap-panel" aria-live="polite">${panelHtml()}</aside>
+				<aside class="egmap-panel">
+					<div class="egmap-search">
+						<input type="search" class="egdex-search egmap-search-input" placeholder="Search Pokémon or items" aria-label="Search Pokémon or items" autocomplete="off" value="${esc(state.query)}">
+						<div class="egmap-suggest"></div>
+					</div>
+					<div class="egmap-panel-body" aria-live="polite">${panelHtml()}</div>
+				</aside>
 			</div>`;
 		bindStage();
+		bindSearch();
 		draw();
+	}
+
+	function bindSearch() {
+		const input = root().querySelector('.egmap-search-input');
+		input.addEventListener('input', () => {
+			state.query = input.value;
+			if (!input.value && state.search) { clearSearch(); return; }
+			renderSuggest();
+		});
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter') {
+				const first = suggestions(state.query)[0];
+				if (first) pickSearch(first.kind, first.name);
+			} else if (e.key === 'Escape') {
+				if (state.query) clearSearch();
+			}
+		});
+	}
+
+	function searchHtml() {
+		const { kind, name } = state.search;
+		const d = state.data;
+		const elsewhere = searchIds().filter((id) => d.locations[id].map !== state.mapId).length;
+		return `
+			<div class="egmap-result">
+				<h3>${kind === 'species' ? api().iconImg(name) : api().itemIcon(name)}${esc(name)}</h3>
+				<button type="button" class="egdex-filter-btn" data-${kind === 'species' ? 'species' : 'goto-item'}="${esc(name)}">Open in Pokédex</button>
+				${elsewhere ? `<p class="egdex-muted">${elsewhere} more in other regions (see the tabs).</p>` : ''}
+				${kind === 'species' ? api().foundAtHtml(name) : `<h4>Found at</h4>${api().itemFoundHtml(name)}`}
+			</div>`;
 	}
 
 	function panelHtml() {
 		if (!state.selected || !state.data.locations[state.selected]) {
+			if (state.search) return searchHtml();
 			return '<div class="egmap-placeholder">Click a location on the map to see its wild Pokémon.</div>';
 		}
+		const back = state.search ? `<button type="button" class="egdex-filter-btn egmap-back" data-search-back="1">← ${esc(state.search.name)}</button>` : '';
 		// A cell with a dungeon on a route offers both, e.g. "Route 2" and "Viridian Forest".
 		const choices = state.choices.length > 1
 			? `<div class="egdex-filter egmap-choices">${state.choices.map((id) => `<button type="button" class="egdex-filter-btn${id === state.selected ? ' active' : ''}" data-choose="${esc(id)}">${esc(state.data.locations[id].name)}</button>`).join('')}</div>`
 			: '';
-		return choices + api().locationHtml(state.selected, state.areaIdx, { dexButton: true });
+		return back + choices + api().locationHtml(state.selected, state.areaIdx, { dexButton: true });
 	}
 
 	function renderPanel() {
-		const panel = root().querySelector('.egmap-panel');
+		const panel = root().querySelector('.egmap-panel-body');
 		if (panel) panel.innerHTML = panelHtml();
 	}
 
@@ -134,7 +229,12 @@
 			shade([...hosts], fill, stroke);
 			shade([id], dunFill, dunStroke);
 		};
+		for (const id of searchIds()) {
+			if (state.data.locations[id].map === m.id && cellOwner(id) !== cellOwner(state.selected)) highlight(id, 'rgba(255, 210, 60, 0.45)', 'rgba(200, 140, 0, 0.95)', 'rgba(255, 210, 60, 0.55)', 'rgba(255, 245, 200, 1)');
+		}
 		if (state.selected) highlight(state.selected, 'rgba(179, 140, 255, 0.45)', 'rgba(110, 60, 220, 0.9)', 'rgba(179, 140, 255, 0.45)', 'rgba(240, 230, 255, 0.95)');
+		const rowLoc = state.rowHover && state.data.locations[state.rowHover];
+		if (rowLoc && rowLoc.map === m.id) highlight(state.rowHover, 'rgba(179, 140, 255, 0.3)', 'rgba(140, 70, 255, 1)', 'rgba(179, 140, 255, 0.4)', 'rgba(140, 70, 255, 1)');
 		const hoverId = state.hover && cellFocus(state.hover.x, state.hover.y);
 		if (hoverId && cellOwner(hoverId) !== cellOwner(state.selected)) {
 			highlight(hoverId, 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.35)', 'rgba(255, 255, 255, 1)');
@@ -240,6 +340,27 @@
 		} else if (t.dataset.area) {
 			state.areaIdx = Number(t.dataset.area);
 			renderPanel();
+		} else if (t.dataset.searchKind) {
+			pickSearch(t.dataset.searchKind, t.dataset.searchName);
+		} else if (t.dataset.searchBack) {
+			state.selected = null;
+			state.choices = [];
+			renderPanel();
+			draw();
+		} else if (t.dataset.location) {
+			const loc = state.data.locations[t.dataset.location];
+			if (!loc) return;
+			const parent = loc.parent && state.data.locations[loc.parent];
+			state.selected = t.dataset.location;
+			state.choices = parent ? parent.children : [t.dataset.location];
+			state.areaIdx = Number(t.dataset.areaIdx) || 0;
+			if (loc.map && loc.map !== state.mapId && state.data.maps.some((mp) => mp.id === loc.map)) {
+				state.mapId = loc.map;
+				render();
+			} else {
+				renderPanel();
+				draw();
+			}
 		} else if (t.dataset.species) {
 			if (typeof window.openEvergreenDex === 'function') window.openEvergreenDex(t.dataset.species);
 		} else if (t.dataset.gotoItem) {
