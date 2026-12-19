@@ -124,6 +124,7 @@ $(document).ready(function () {
                         $('#import').click();
                     }
                 }
+                g3ApplyBadgeBoosts(result.badgeFlags);
             } catch (err) {
                 console.error('Failed to parse vanilla Gen 3 save file.', err);
                 alert('Unable to parse this save. Only raw Emerald/FireRed/LeafGreen .sav/.srm saves are supported right now.');
@@ -133,6 +134,15 @@ $(document).ready(function () {
         reader.readAsArrayBuffer(file);
     });
 });
+
+function g3ApplyBadgeBoosts(badgeFlags) {
+    if (!Number.isFinite(badgeFlags)) return;
+    const boosts = [['#AtkL', 0], ['#SpeL', 2], ['#DefL', 4], ['#SpecL', 6]];
+    for (const [id, bit] of boosts) {
+        $(id).prop('checked', ((badgeFlags >> bit) & 1) === 1);
+    }
+    $('#AtkL').trigger('change');
+}
 
 function g3ShouldHandleSaveUpload() {
     return true;
@@ -193,8 +203,11 @@ function parseGen3SaveFile(arrayBuffer) {
         showdownImport += g3MonToShowdown(mon);
     }
 
+    const badgeFlags = variant.key === 'FRLG' ? g3ReadU8(buffers.largeBuffer, 0xEE0 + (0x820 >> 3)) : null;
+
     return {
         detectedGame: variant.key,
+        badgeFlags,
         partyMons: parsedParty,
         boxMons: parsedBoxes,
         deadMons,
