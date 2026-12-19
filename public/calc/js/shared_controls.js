@@ -3842,6 +3842,22 @@ function clearField(options) {
 	$("input:checkbox[name='terrain']").prop("checked", false);
 }
 
+// The game's first fight: the lead of the trainer with no "prev" in the calc data's order (the Prev/Next buttons' order).
+function getFirstFightLead() {
+	var order = (typeof npoint_data !== "undefined" && npoint_data && npoint_data.order) || {};
+	var first = Object.keys(order).find(function (id) { return order[id].prev == null; });
+	if (!first) return null;
+	if ((typeof customLeads === "undefined" || !customLeads) && typeof get_custom_trainer_names === "function") customLeads = get_custom_trainer_names();
+	return customLeads && customLeads[first] ? customLeads[first].split("[")[0] : null;
+}
+function showFirstFight() {
+	var lead = getFirstFightLead();
+	if (!lead) return;
+	$('.opposing').val(lead);
+	$('.opposing .select2-chosen').text(lead);
+	$('.opposing').change();
+}
+
 // List only moves/abilities that exist for the game's Pokémon (GAME.learnable, e.g. js/data/evergreen_learnable.js).
 // Typed Hidden Power names stay because the calc picks one from the IVs.
 function filterGameMoveNames(names) {
@@ -4186,17 +4202,15 @@ $(document).ready(async function () {
       }
     }
 
-    // With nothing cached, start on a blank Pikachu (left) and a blank Chikorita (right).
+    // With nothing cached, start on a blank Pikachu (left) and the game's first fight (right).
     // (This file runs once before the game data has loaded; only do it on the run after.)
     if (typeof TR_NAMES !== "undefined" && TR_NAMES.length && typeof pokedex !== "undefined") {
-      [['.player', !getCalcSpeciesFromSetId(savedLeftSet), 'Pikachu'],
-       ['.opposing', !restoredOpposingSet, 'Chikorita']].forEach(function ([sel, empty, species]) {
-        if (!empty || !pokedex[species]) return
-        var blank = species + ' (Blank Set)'
-        $(sel).val(blank)
-        $(sel).change()
-        $(sel + ' .select2-chosen').text(blank)
-      })
+      if (!getCalcSpeciesFromSetId(savedLeftSet) && pokedex.Pikachu) {
+        $('.player').val('Pikachu (Blank Set)')
+        $('.player').change()
+        $('.player .select2-chosen').text('Pikachu (Blank Set)')
+      }
+      if (!restoredOpposingSet) showFirstFight()
     }
 
 	$(".terrain-trigger").bind("change keyup", getTerrainEffects);
