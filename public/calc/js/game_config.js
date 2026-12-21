@@ -7,9 +7,9 @@ window.GAMES = {
 		title: 'Evergreen',
 		// key remembered opponents/dev overrides are stored under (the old npoint bin id, so existing saves still load)
 		sourceId: '19280cb763bc08ba5050',
-		calcData: './data/evergreen_calc.json?v=8',
-		dexData: './data/evergreen_dex.json?v=10',
-		mapData: './data/evergreen_map.json?v=12',
+		calcData: './data/evergreen_calc.json?v=10',
+		dexData: './data/evergreen_dex.json?v=12',
+		mapData: './data/evergreen_map.json?v=13',
 		learnable: './js/data/evergreen_learnable.js?eg2',
 		saveConstants: './js/savereaders/save_constants/evergreen.js?eg4',
 		sprites: './img/evergreen_sprites',
