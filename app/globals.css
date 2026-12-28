@@ -105,6 +105,74 @@ main h2::after {
 	margin-bottom: 16px;
 }
 
+.event-banner {
+	margin-bottom: 16px;
+}
+
+.event-banner .logo-twinkles {
+	max-width: 440px;
+}
+
+.event-page {
+	display: grid;
+	gap: 16px;
+}
+
+.event-page h2 {
+	margin-top: 0;
+}
+
+.event-page h3 {
+	margin: 24px 0 8px;
+	color: var(--brand-text);
+	font-size: 1.1rem;
+}
+
+.event-page ol {
+	margin: 0;
+	padding-left: 24px;
+	color: var(--ink-soft);
+	line-height: 1.4;
+}
+
+.event-page li + li {
+	margin-top: 8px;
+}
+
+.event-page li::marker {
+	color: var(--brand);
+}
+
+.event-page li strong {
+	color: var(--ink);
+}
+
+.event-page .rule-warn {
+	color: #ff7b72;
+}
+
+.event-page .rule-allowed {
+	color: #8ab8ff;
+}
+
+.event-date {
+	margin: 0;
+	font-weight: 700;
+}
+
+.event-challenges {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+	gap: 16px;
+}
+
+.event-poster {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--line);
+}
+
 .site-header {
 	position: relative;
 	overflow: hidden;
