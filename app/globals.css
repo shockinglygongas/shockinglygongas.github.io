@@ -699,6 +699,24 @@ main h2::after {
 	font-style: italic;
 }
 
+.countdown {
+	display: flex;
+	justify-content: center;
+	gap: 16px;
+	color: var(--muted);
+	font-size: 0.85em;
+	text-align: center;
+}
+
+.countdown strong {
+	display: block;
+	min-width: 2ch;
+	color: var(--brand-text);
+	font-size: 1.8em;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
 .game-card[data-status='unrevealed'] {
 	border: 1px dashed var(--line);
 	background: none;

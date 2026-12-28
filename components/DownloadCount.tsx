@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { downloads, sum } from '@/lib/downloads';
+import { downloads } from '@/lib/downloads';
 
-export function DownloadCount({ gameId, label }: { gameId?: string; label: string }) {
+export function DownloadCount({ gameId, label }: { gameId: string; label: string }) {
 	const [count, setCount] = useState<number | null>(null);
 
 	useEffect(() => {
@@ -12,7 +12,7 @@ export function DownloadCount({ gameId, label }: { gameId?: string; label: strin
 			.getAll()
 			.then((counts) => {
 				if (!active) return;
-				setCount(gameId ? (counts[gameId] ?? 0) : sum(counts));
+				setCount(counts[gameId] ?? 0);
 			})
 			.catch(() => {
 				if (active) setCount(null);

@@ -105,7 +105,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 							)}
 						</div>
 					</div>
-					<DownloadCount gameId={game.id} label="Number of downloads" />
+					{game.id !== 'royal-sapphire' && <DownloadCount gameId={game.id} label="Number of downloads" />}
 				</div>
 
 				<div className="game-detail">

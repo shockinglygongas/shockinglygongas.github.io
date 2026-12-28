@@ -72,7 +72,3 @@ export const downloads = {
 		}
 	},
 };
-
-export function sum(counts: DownloadCounts): number {
-	return Object.values(counts).reduce((a, b) => a + b, 0);
-}

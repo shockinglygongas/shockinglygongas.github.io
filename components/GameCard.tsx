@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { Game } from '@/lib/games';
+import { Countdown } from '@/components/Countdown';
 import { Bubbles } from '@/components/Bubbles';
 import { LogoTwinkles, ShootingStar } from '@/components/ShootingStar';
 
@@ -30,7 +31,7 @@ export function GameCard({ game }: { game: Game }) {
 						)
 					) : null}
 				</div>
-				<p className="coming-soon">{game.comingText ?? 'coming soon'}</p>
+				{game.releaseAt ? <Countdown to={game.releaseAt} /> : <p className="coming-soon">coming soon</p>}
 			</div>
 		);
 	}
