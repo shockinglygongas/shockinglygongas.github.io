@@ -409,6 +409,170 @@ export const GAMES: Game[] = [
 		releaseAt: '2027-01-09T05:00:00-08:00',
 		baseRom: 'Pokémon FireRed Version (U) (Squirrels)',
 		accent: '#1f6b3a',
+		description: [
+			'Pokemon EVERGREEN is my perfected version of Kanto. It is a Hyper Enhancement Difficulty Hack where every singular map has been remade from scratch, with an entire new story and player-progression path.',
+			'This game stays true to the Generation 3 Mechanics, alongside having the 386 Pokedex with Regional-forms replacing some of the originals.',
+			'The specifics of what parts have been changed are all in the Features tab below!',
+		],
+		features: [
+			{
+				heading: 'Generation 3 Mechanics. (No Physical/Special Split, 1/16 2x Crits)',
+				body: [
+					"Evergreen uses generation 3 mechanics, with the Trainer AI getting tweaked to be updated like Emerald's instead of Fire Red's.",
+					"There's no Physical/Special Split, No Fairy type, Critical Hits are 1/16 and 2x Damage.",
+					'If you want to know why that is, check the FAQ tab.',
+				],
+			},
+			{
+				heading: 'Extremely High, Competitive, Challenging Difficulty!',
+				body: [
+					"Evergreen has over 350 Custom hand-made fights to challenge the player. Over 270 Fights are MANDATORY, and the game's difficulty ramps up.",
+					'Every Gym Leader will have a full party, and the game adds several mini-bosses alongside tough route fights to engage your brain constantly. Be patient and use the Documentation! Additionally, no trainers have Potions.',
+					"The game's difficulty may be comparable to Black Black 2 Challenge Mode and the likes of Emerald Kaizo's difficulty in the lategame, however, the player gets a lot more tools.",
+				],
+			},
+			{
+				heading: 'Documentation',
+				body: [
+					"It is recommended you play with the Documentation open to plan for fights- And if that's not your style, that's fine too. It includes every singular fight in the game and many more details about the game.",
+					'There also exists an Encounter Document, Move Changes Document, and a Learnset Document.',
+				],
+			},
+			{
+				heading: 'Calculator with PokeDex and Interactible Map!',
+				body: [
+					'The Evergreen Calculator includes a PokeDex with Encounter locations, Move Changes, Ability Changes, Learnset Changes, New-Gen Stat Updates, New Evolution Levels and methods.',
+					"Additionally, there is an Interactible Map of EVERGREEN's Kanto Region!",
+					'You can click in any place to see its encounters, gifts, items, and more information!',
+				],
+			},
+			{
+				heading: 'New Starter Selection, Regional Forms, Added/Unavailable Mons',
+				body: [
+					"The starters are now Munna, Riolu, and Noibat! It's a Role-trio with flashy types from generation 4-5-6!",
+					'This trio was caught by Bill, and each one of them is sure to give you a vastly different playing experience. (Tsk, this is for more variety and replayability)',
+				],
+				groups: [
+					{
+						intro: 'This upcoming list of pokemon have been changed to be their Regional Forms (SPOILERS):',
+						list: ['Rattata, Raticate, Voltorb, Electrode, Sandshrew, Sandslash, Raichu, Diglett, Dugtrio, Meowth, Persian, Wooper, Quagsire, Geodude, Graveler, Golem, Grimer, Muk, Marowak, Typhlosion, Articuno, Zapdos, Moltres, Raikou, Suicune, Entei.'],
+					},
+					{
+						intro: 'This Upcoming list of pokemon have been added to the game:',
+						list: ['Riolu, Lucario, Noibat, Noivern, Munna, Musharna.'],
+					},
+					{
+						intro: 'This Upcoming List of pokemon have been removed from the game:',
+						list: ["Farfetch'd, Chimecho, Sunkern, Sunflora, Dunsparce, Delibird."],
+					},
+				],
+			},
+			{
+				heading: 'Every Map is entirely custom!',
+				body: [
+					'I remade every singular Map in Kanto from the ground up.',
+					"They weren't tweaked, they were entirely deconstructed and reconstructed back from the ground up, all with new names and new looks to compliment the new story's path.",
+				],
+			},
+			{
+				heading: 'A Brand New Story!',
+				body: [
+					"There are over 130+ New Events, and this game's story is entirely custom.",
+					'There are more relevant recurring characters as well as some new or returning faces. No spoilers! Have fun!',
+				],
+			},
+			{
+				heading: 'Several Quality of Life Additions!',
+				list: [
+					'The Tutorial with the Parcel has been removed.',
+					'Pokemon no longer give you EVs nor do you receive any.',
+					'Candy Bag and Infinite Healing Kit.',
+					'Lowered Mart Prices.',
+					'HMs can now be forgotten just like TMs.',
+					'All Pokemon have custom Learnsets to make Physical/Special split a NON-Issue.',
+					'Most moves have gotten buffs, especially in Accuracy.',
+					'Evolution methods or levels changed to buff certain pokemon',
+					'Pokemon have had their abilities changed as a way to buff them.',
+					'Ability Slot ingame',
+					'Nature color',
+					'Gen 5 repels',
+					'Spread moves do 75% in doubles instead of 50%',
+					'Party EXP Lifting in-game',
+					'Pre sleep in-game',
+					'GB Sounds and Muffler Key Items',
+					'Return all items to bag option',
+					'Bag size increased from 50 slots to 128 Slots',
+					'Emerald Doubles AI Logic imported',
+					'Ability Storage Removal',
+					'2 Guaranteed 31s on gift mons',
+					'Poison overworld stops at 1hp like gen 4',
+					'Candy bag stops working when you hit the level cap (You still get exp, but cant use candies)',
+				],
+			},
+			{
+				heading: 'Custom Music & Sprites',
+				body: [
+					'Several new songs for trainers & new sprites for several Pokemon!',
+					'There are also new trainer sprites both in-battle and in the overworld.',
+				],
+			},
+			{
+				heading: 'No Stat/Type Changes',
+				body: [
+					"The game does not change any types, however every Pokemon that got their Stat's buffed in later generations (6/7) got their updated stats here. Additionally, all 3 Starters got buffed stat changes as well.",
+				],
+			},
+			{
+				heading: 'Ability-Learnsets-Evolution Changes and Buffs!',
+				body: [
+					'The big changes come in the form of Ability changes! Many Pokemon have had their abilities changed to make them better such as Sharpedo with Speed boost, Slowbro with shell armor, Nidoqueen with Battle Armor, Etc!',
+				],
+			},
+			{
+				heading: 'Several Move Buffs!',
+				body: [
+					'90% Of moves have had their Accuracy changed to be 100%.',
+					"Several moves have had their PP changed to either be lowered or increased due to balance changes (Such as setup being lowered so the AI can't spam it and neither can the player)",
+					'A lot of moves have also been removed in place of others in the game, such as All OHKO Moves being removed.',
+					"There's many more balance changes such as Swallow being an instant heal like Recover, and Teleport acting like Baton pass but with -6 priority, as well as Waterfall and Surf having their base powers swapped due to when you get them. Finally, some moves like Strength and Cut getting their types changed.",
+					'Use the Evergreen Calculator PokeDex or Documentation to know more!',
+				],
+			},
+			{
+				heading: 'PokéMart and Item Modifications!',
+				body: [
+					'All PokéMarts have received changes to include more items like different Pokeballs. Every item has had their prices lowered as well.',
+					'In every town, you will find Berry Tents with cheap berries to buy!',
+					'The game corner TMs have been changed to be cheaper.',
+					"There's no Wild held item's and thief/covet aren't available. All items you get are in the overworld, or Mart NPCs.",
+				],
+			},
+			{
+				heading: 'Heart Scale Economy!',
+				body: [
+					"There is a heart scale shortage in Kanto and Luvdiscs no longer hold any! Make sure you use them wisely, as they are few and far between, and give you access to the Move Tutor in Every PokeCentre where you can obtain powerful moves that you didn't teach or never got the chance to see in your Pokemon's Learnset.",
+				],
+			},
+			{
+				heading: 'Catching Mechanics Modifications!',
+				body: [
+					'Every Pokemon has received buffed catch rates- besides Legendaries!',
+					'This is NOT like Royal Sapphire Catching. Pokemon are NOT guaranteed catches even if their catch rates were severely increased!',
+				],
+			},
+			{
+				heading: 'Full POSTGAME with Rematches and new Events!',
+				body: [
+					"Every Sevii Island that wasn't accessible in the Main Game will be accessible, with a lot of the Post Game involving the new Seven Island: Sevii Nexus! A battle frontier-like spot for the very best trainers in Kanto!",
+				],
+			},
+			{
+				heading: 'Increased Shiny Odds',
+				body: [
+					'Shiny odds have been buffed from 1/8192 to 1/1024!',
+				],
+			},
+		],
 		effect: 'shooting-star',
 		links: [
 			{
