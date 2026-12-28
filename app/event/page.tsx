@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { Countdown } from '@/components/Countdown';
 import { LogoTwinkles } from '@/components/ShootingStar';
 import { getGame } from '@/lib/games';
 
@@ -43,6 +44,9 @@ export default function BountyHuntPage() {
 					width={1920}
 					height={1080}
 				/>
+				<section className="panel" aria-label="Event countdown">
+					<Countdown to="2027-01-03T19:00:00Z" />
+				</section>
 				<section className="panel">
 					<h2>Challenges</h2>
 					<div className="event-challenges">
