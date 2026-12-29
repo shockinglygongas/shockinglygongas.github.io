@@ -1,16 +1,16 @@
 const GEN3_AI_FLAGS = [
     ['Expert', 0x07, 'CheckBadMove - Gives the Type Chart knowledge to the AI.\nCheckViability - Has some sense of strategy with status moves.\n' +
         'TryToKO - If the AI sees a kill with a move, it will go for it.'],
-    ['Double Battle', 0x80, 'In FRLG, double battle opponents flip a coin when choosing who to target. After deciding who to look at between your two slots, ' +
-        'they will then calculate their damage and which attack to use as if it was a single battle. This way, you cannot "bait kills" into one slot, ' +
-        'as they can simply flip a coin and choose the other slot, meaning they\'ll completely ignore your "bait".'],
+    ['Double Battle', 0x80, 'In Evergreen, double battles work like Emerald, NOT FireRed.\n' +
+        'You can bait moves, and doubles have special behaviors like getting incentives to click Earthquake when their partner is flying/levitating, ' +
+        'using Toxic on their partner if they have Guts, and using Skill Swap if their partner has Truant.'],
     ['Risky', 0x10, '50% of the time, the AI will prioritize risky attacks, such as high-crit moves, Explosion, Self-Destruct, and omni-boost moves.'],
     ['Baton Pass', 0x40, 'If the trainer has Baton Pass, it will have a 92% chance to get a +3 incentive to use any status move, period. ' +
         'If the trainer does NOT have Baton Pass, it will have a 63% chance to get a +3 incentive to use any status move, period.'],
     ['Status', 0x08, 'On the very first turn of the fight, the AI will have a 90% chance to get a +10 incentive (over kills) to use status moves with the following effects:\n' +
         '- Status moves that raise your own stats\n- Status moves that lower target\'s stats\n- Reflect & Light Screen\n- Conversion\n' +
         '- Status moves that inflict a status condition\n- Yawn\n- Leech Seed\n- Substitute\n- Curse\n- Torment\n- Ingrain\n- Imprison\n- Spikes'],
-    ['Damage Prio', 0x20, 'The AI will have a 60% chance to get a +2 incentive to use moves with the following effects:\n' +
+    ['Damage Prio', 0x20, 'The AI will have a 61% chance to get a +2 incentive to use moves with the following effects:\n' +
         '- Moves that need recharging\n- Explosion\n- Selfdestruct\n- Dream Eater\n- Solarbeam\n- Focus Punch\n- Superpower\n- Overheat\n- Leaf Storm'],
     ['HP Aware', 0x100, 'Picks moves based on its own and the target\'s remaining HP.'],
 ]
