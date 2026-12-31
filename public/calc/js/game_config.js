@@ -44,7 +44,7 @@ window.GAMES['evergreen-event'] = Object.assign({}, window.GAMES['evergreen'], {
 	title: 'Evergreen Bounty Hunt',
 	sourceId: 'evergreen-event',
 	calcData: './data/evergreen_event_calc.json?v=4',
-	dexData: './data/evergreen_event_dex.json?v=5',
+	dexData: './data/evergreen_event_dex.json?v=7',
 	mapData: './data/evergreen_event_map.json?v=5',
 	learnable: './js/data/evergreen_event_learnable.js?v=1'
 });

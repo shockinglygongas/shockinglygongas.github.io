@@ -485,7 +485,8 @@
 	function itemHtml() {
 		const d = state.data;
 		const name = state.item && d.items[state.item] ? state.item : null;
-		if (!name) return '<div class="egdex-placeholder">Pick an item on the left to see what changed and where to find it.</div>';
+		const showFound = Object.keys(d.itemFoundAt).length > 0;
+		if (!name) return `<div class="egdex-placeholder">Pick an item on the left to see what changed${showFound ? ' and where to find it' : ''}.</div>`;
 		const it = d.items[name];
 		const o = it.old || {};
 		const rows = [
@@ -509,8 +510,7 @@
 					${single ? '' : '<thead><tr><th></th><th>Evergreen</th><th>Vanilla</th></tr></thead>'}
 					<tbody>${rows.map(([k, now, was, changed]) => `<tr class="${changed && !single ? 'changed' : ''}"><th>${k}</th><td>${now}</td>${single ? '' : `<td>${was}</td>`}</tr>`).join('')}</tbody>
 				</table>
-				<h4>Found at</h4>
-				${itemFoundHtml(name)}
+				${showFound ? `<h4>Found at</h4>${itemFoundHtml(name)}` : ''}
 				${heldHtml}
 			</div>`;
 	}
