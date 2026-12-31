@@ -107,6 +107,8 @@
 		}
 		const oldList = el.querySelector('.egdex-list');
 		const keepScroll = oldList && el.dataset.listTab === state.tab ? oldList.scrollTop : null;
+		const hasItems = Object.keys(state.data.items || {}).length > 0;
+		if (!hasItems && state.tab === 'items') state.tab = 'pokemon';
 		el.dataset.listTab = state.tab;
 		el.innerHTML = `
 			<div class="egdex">
@@ -114,7 +116,7 @@
 					<div class="egdex-tabs" role="tablist">
 						<button type="button" class="egdex-tab${state.tab === 'pokemon' ? ' active' : ''}" data-tab="pokemon">Pokémon</button>
 						<button type="button" class="egdex-tab${state.tab === 'moves' ? ' active' : ''}" data-tab="moves">Moves</button>
-						<button type="button" class="egdex-tab${state.tab === 'items' ? ' active' : ''}" data-tab="items">Items</button>
+						${hasItems ? `<button type="button" class="egdex-tab${state.tab === 'items' ? ' active' : ''}" data-tab="items">Items</button>` : ''}
 						<button type="button" class="egdex-tab${state.tab === 'locations' ? ' active' : ''}" data-tab="locations">Locations</button>
 					</div>
 					<input type="search" class="egdex-search" placeholder="${{ pokemon: 'Search Pokémon, type or ability', moves: 'Search moves or type', items: 'Search items', locations: 'Search locations or Pokémon' }[state.tab]}" value="${esc(state.query)}" autocomplete="off">
