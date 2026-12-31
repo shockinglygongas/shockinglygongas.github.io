@@ -39,14 +39,24 @@ window.GAMES = {
 		credits: 'Royal Sapphire by Gongas. Sprites from the Royal Sapphire ROM (StarGazaar, weterpete, bonzosbunker, thedarkdragon11).'
 	}
 };
-window.GAME = window.GAMES[new URLSearchParams(window.location.search).get('game')] || window.GAMES['evergreen'];
+window.GAMES['evergreen-event'] = Object.assign({}, window.GAMES['evergreen'], {
+	id: 'evergreen-event',
+	title: 'Evergreen Bounty Hunt',
+	sourceId: 'evergreen-event',
+	calcData: './data/evergreen_event_calc.json?v=1',
+	dexData: './data/evergreen_event_dex.json?v=2',
+	mapData: './data/evergreen_event_map.json?v=2',
+	learnable: './js/data/evergreen_event_learnable.js?v=1'
+});
+window.DEFAULT_GAME = 'evergreen-event';
+window.GAME = window.GAMES[new URLSearchParams(window.location.search).get('game')] || window.GAMES[window.DEFAULT_GAME];
 TITLE = window.GAME.title;
 window.CALC_SOURCE_ID = window.GAME.sourceId;
 document.title = window.GAME.title + ' Calculator';
 document.documentElement.dataset.game = window.GAME.id;
 window.gameUrl = function (path) {
 	var url = new URL(path || window.location.href, window.location.href);
-	if (window.GAME.id === 'evergreen') url.searchParams.delete('game');
+	if (window.GAME.id === window.DEFAULT_GAME) url.searchParams.delete('game');
 	else url.searchParams.set('game', window.GAME.id);
 	return url.toString();
 };

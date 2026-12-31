@@ -185,6 +185,14 @@
 		const m = currentMap();
 		const s = state.scale * CELL;
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		if (m.dim) {
+			ctx.fillStyle = 'rgba(10, 10, 14, 0.6)';
+			for (let y = 0; y < m.h; y++) {
+				for (let x = 0; x < m.w; x++) {
+					if (!m.grid[y][x] && !m.dungeon[y][x]) ctx.fillRect(x * s, y * s, s, s);
+				}
+			}
+		}
 		const shade = (ids, fill, stroke) => {
 			ids = ids.map(cellOwner);
 			if (!ids.length) return;
